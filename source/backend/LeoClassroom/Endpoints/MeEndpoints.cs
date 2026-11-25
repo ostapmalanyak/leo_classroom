@@ -1,7 +1,9 @@
+using LeoClassroom.Persistence.Model;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Services;
 using LeoClassroom.Services.Auth;
 using LeoClassroom.Services.Forgejo;
+using LeoClassroom.Services.Util;
 using LeoClassroom.Shared;
 using LeoClassroom.Util;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -44,11 +46,14 @@ public static class MeEndpoints
     }
 
     private static async ValueTask<Results<Ok<MeDto>, NotFound>> GetMeAsync(
-        [FromServices] IGitCredentialService credentials, [FromServices] ICurrentUser currentUser)
+        [FromServices] IGitCredentialService credentials, [FromServices] ICurrentUser currentUser,
+        [FromServices] IUnitOfWork uow)
     {
         var result = await credentials.GetStatusAsync();
+        User? user = await uow.UserRepository.GetTrackedByStudentIdAsync(currentUser.StudentId);
 
-        return result.ToOk(status => MeDto.From(currentUser, status));
+        return result.ToOk(status => MeDto.From(
+            currentUser, status, user?.UglyUi ?? false, PrankAccess.Allowed(currentUser)));
     }
 
     private static async ValueTask<ResetResult> ResetGitCredentialAsync(
@@ -83,10 +88,14 @@ public sealed record MeDto(
     string? Class,
     IReadOnlyCollection<Role> Roles,
     Instant? GitCredentialIssuedAt,
-    bool GitCredentialManaged)
+    bool GitCredentialManaged,
+    bool UglyUi,
+    bool CanPrank)
 {
-    public static MeDto From(ICurrentUser currentUser, GitCredentialStatus status) =>
-        new(status.Username, currentUser.Class, [.. currentUser.Roles], status.IssuedAt, status.Managed);
+    public static MeDto From(
+        ICurrentUser currentUser, GitCredentialStatus status, bool uglyUi, bool canPrank) =>
+        new(status.Username, currentUser.Class, [.. currentUser.Roles], status.IssuedAt, status.Managed, uglyUi,
+            canPrank);
 }
 
 /// <param name="Password">

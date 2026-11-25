@@ -4,6 +4,27 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-11-25 — Any teacher may set the prank interface, nobody else
+
+**Status:** accepted.
+
+A boolean on the user row (`User.UglyUi`) is the whole feature: the shell reads it from `/api/me` and puts one
+class on `<html>`, which is where every deliberately broken colour and layout rule lives. Nothing about
+permissions, data or lessons changes for the person who has it on.
+
+Who may switch it on: teachers, checked with the same directory-derived `Role.Teacher` that decides everything
+else. There is deliberately no owner list in configuration - a second list would drift from the staff directory
+the first time somebody joins or leaves.
+
+Everyone who is not a teacher gets **404**, not 403, from `/api/prank`, and never sees the panel: a feature that
+answers "forbidden" still tells the school it exists. The preview button flips the class locally for the teacher
+and is never sent anywhere, so looking costs nothing and punishes nobody.
+
+**What would change it:** a complaint from a class, or a decision that the joke does not belong in a school tool
+at all - then the boolean and the stylesheet go, and nothing else has to.
+
+---
+
 ## 2026-11-24 — The git login step shows the commands instead of a script piped into a shell
 
 **Status:** accepted.
