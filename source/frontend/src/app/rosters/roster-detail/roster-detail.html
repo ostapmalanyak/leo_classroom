@@ -28,32 +28,11 @@
         <section class="card-surface roster-card">
           <h2 class="roster-card__title">Add students</h2>
 
-          <div class="roster-search">
-            <mat-icon class="roster-search__icon" aria-hidden="true">search</mat-icon>
-            <input class="input roster-search__field" type="search" placeholder="Search students"
-                   aria-label="Search students" [value]="searchTerm()"
-                   (input)="handleSearchChange($any($event.target).value)">
-            @if (searching()) {
-              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-            }
-
-            @if (searchResults().length > 0) {
-              <ul class="roster-results">
-                @for (user of searchResults(); track user.id) {
-                  <li>
-                    <button class="roster-result" type="button" (click)="handleAddMember(user)">
-                      <span class="roster-avatar" aria-hidden="true">{{ initials(user) }}</span>
-                      <span class="roster-result__text">
-                        <strong>{{ displayName(user) }}</strong>
-                        <span>{{ user.class ?? user.studentId }}</span>
-                      </span>
-                      <span class="roster-result__add">+ Add</span>
-                    </button>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
+          <app-person-search
+            [term]="searchTerm()" (termChange)="handleSearchChange($event)"
+            [people]="people()" [busy]="searching()" action="Add"
+            label="Search students" placeholder="Search students"
+            (picked)="pickMember($any($event).studentId)" />
 
           <p class="roster-hint">Search everyone at the school, then add them to this roster.</p>
         </section>

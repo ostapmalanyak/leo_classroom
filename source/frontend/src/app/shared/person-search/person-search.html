@@ -1,0 +1,28 @@
+@if (searchable()) {
+  <div class="person-search__field">
+    <mat-icon class="person-search__icon" aria-hidden="true">search</mat-icon>
+    <input class="person-search__input" type="search" autocomplete="off"
+           [attr.aria-label]="label()" [placeholder]="placeholder()"
+           [value]="term()" (input)="term.set($any($event.target).value)">
+    @if (busy()) {
+      <mat-progress-spinner class="person-search__busy" mode="indeterminate" diameter="16" />
+    }
+  </div>
+}
+
+@if (people().length > 0) {
+  <ul class="person-search__list">
+    @for (person of people(); track person.studentId) {
+      <li class="person-row">
+        <span class="person-row__who">
+          <strong class="person-row__name">{{ who(person) }}</strong>
+          <span class="person-row__meta">, {{ details(person) }}</span>
+        </span>
+        <button mat-button type="button" class="person-row__action"
+                [disabled]="isPending(person)" (click)="picked.emit(person)">
+          {{ actionText(person) }}
+        </button>
+      </li>
+    }
+  </ul>
+}
