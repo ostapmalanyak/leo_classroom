@@ -8,6 +8,8 @@ import { backendApiBaseUrl } from '../auth/auth-config';
 export interface PrankTarget {
   readonly studentId: string;
   readonly name: string;
+  /** The directory address. Staff entries frequently have no name, so this is what identifies them. */
+  readonly email: string | null;
   readonly schoolClass: string | null;
   readonly ugly: boolean;
 }
@@ -15,6 +17,7 @@ export interface PrankTarget {
 const targetZod = z.object({
   studentId: z.string(),
   name: z.string(),
+  email: z.string().nullable(),
   class: z.string().nullable(),
   ugly: z.boolean()
 });
@@ -43,6 +46,7 @@ export class PrankService {
       .map(target => ({
         studentId: target.studentId,
         name: target.name,
+        email: target.email,
         schoolClass: target.class,
         ugly: target.ugly
       }));
@@ -53,6 +57,12 @@ export class PrankService {
       this.http.put<unknown>(`${backendApiBaseUrl()}/prank/${encodeURIComponent(studentId)}`, { ugly }));
     const target = targetZod.parse(response);
 
-    return { studentId: target.studentId, name: target.name, schoolClass: target.class, ugly: target.ugly };
+    return {
+      studentId: target.studentId,
+      name: target.name,
+      email: target.email,
+      schoolClass: target.class,
+      ugly: target.ugly
+    };
   }
 }

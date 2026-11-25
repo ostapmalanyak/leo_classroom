@@ -282,8 +282,8 @@
 
 .prank__who {
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+  flex-wrap: wrap;
+  align-items: baseline;
   min-inline-size: 0;
 }
 
