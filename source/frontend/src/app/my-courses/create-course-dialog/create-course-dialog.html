@@ -107,9 +107,9 @@
               <div class="selected-teachers">
                 @for (teacher of selectedCoTeachers(); track teacher.id) {
                   <span class="selected-teacher">
-                    <span>{{ teacher.firstName }} {{ teacher.lastName }}</span>
+                    <span>{{ nameOf(teacher) }}</span>
                     <button type="button" class="selected-teacher__remove"
-                            [attr.aria-label]="'Remove ' + teacher.firstName + ' ' + teacher.lastName"
+                            [attr.aria-label]="'Remove ' + nameOf(teacher)"
                             (click)="removeCoTeacher(teacher)">
                       <mat-icon aria-hidden="true">close</mat-icon>
                     </button>
@@ -120,25 +120,11 @@
           </div>
 
           @if (coTeacherEnabled()) {
-            <div class="co-teacher__search">
-              <mat-icon aria-hidden="true">search</mat-icon>
-              <input [formControl]="teacherSearch" autocomplete="off" aria-label="Search teachers"
-                     placeholder="Search teachers...">
-              @if (teacherSearching()) {
-                <mat-progress-spinner mode="indeterminate" diameter="18"></mat-progress-spinner>
-              }
-            </div>
-          }
-
-          @if (coTeacherEnabled() && teacherResults().length > 0) {
-            <div class="results teacher-results" role="listbox" aria-label="Teacher results">
-              @for (teacher of teacherResults(); track teacher.id) {
-                <button class="result" type="button" role="option" (click)="addCoTeacher(teacher)">
-                  <span>{{ teacher.firstName }} {{ teacher.lastName }}</span>
-                  <span class="result__count">{{ teacher.studentId }}</span>
-                </button>
-              }
-            </div>
+            <app-person-search
+              [term]="teacherSearch.value" (termChange)="teacherSearch.setValue($event)"
+              [people]="people()" [busy]="teacherSearching()" action="Add"
+              label="Search teachers" placeholder="Search teachers"
+              (picked)="pickCoTeacher($any($event).studentId)" />
           }
         </div>
 

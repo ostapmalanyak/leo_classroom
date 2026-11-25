@@ -1,0 +1,94 @@
+// One search affordance for every person picker in the app: co-teachers, roster members, punished students.
+
+.person-search__field {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: var(--radius);
+  display: flex;
+  gap: var(--space-2);
+  padding-inline: var(--space-3) var(--space-2);
+  transition: border-color 140ms ease;
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+}
+
+.person-search__icon {
+  color: var(--color-text-subtle);
+  flex: none;
+  font-size: 1.125rem;
+  height: 1.125rem;
+  width: 1.125rem;
+}
+
+.person-search__input {
+  background: transparent;
+  border: 0;
+  color: var(--color-text);
+  flex: 1;
+  font: inherit;
+  min-inline-size: 0;
+  padding-block: 0.625rem;
+
+  &::placeholder {
+    color: var(--color-text-subtle);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.person-search__busy {
+  flex: none;
+}
+
+.person-search__list {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.person-row {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+
+  & + & {
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 6%, transparent);
+  }
+}
+
+.person-row__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-inline-size: 0;
+}
+
+.person-row__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.person-row__meta {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.person-row__action {
+  flex: none;
+  font-size: 0.875rem;
+  min-inline-size: auto;
+}

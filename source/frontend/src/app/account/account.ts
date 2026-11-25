@@ -9,11 +9,12 @@ import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
 import { forgejoOrigin } from '../../core/auth/auth-config';
 import { GitLoginStep } from '../shared/git-login-step/git-login-step';
+import { Person, PersonSearch } from '../shared/person-search/person-search';
 import { PrankService, PrankTarget } from '../../core/services/prank-service';
 
 @Component({
   selector: 'app-account',
-  imports: [MatButton, MatProgressBar, MatIcon, DatePipe, GitLoginStep],
+  imports: [MatButton, MatProgressBar, MatIcon, DatePipe, GitLoginStep, PersonSearch],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -109,14 +110,14 @@ export class Account implements OnInit {
     }
   }
 
-  /** What the row calls the person: their name, or the directory address when staff rows carry no name. */
-  protected who(target: PrankTarget): string {
-    return target.name.trim() || target.email || target.studentId;
-  }
-
-  /** What follows the name: the school id, and the class when the person has one. */
-  protected details(target: PrankTarget): string {
-    return target.schoolClass ? `${target.studentId} · ${target.schoolClass}` : target.studentId;
+  /** The punish rows are people like any other; the shared picker only needs what it renders. */
+  protected people(targets: readonly PrankTarget[]): Person[] {
+    return targets.map(target => ({
+      studentId: target.studentId,
+      name: target.name,
+      schoolClass: target.schoolClass,
+      email: target.email
+    }));
   }
 
   private async loadTargets(): Promise<void> {
@@ -128,10 +129,15 @@ export class Account implements OnInit {
   }
 
   /** Switches one person onto the broken interface, or takes it away again. */
-  protected async toggle(target: PrankTarget): Promise<void> {
-    this.prankBusy.set(target.studentId);
+  protected async toggle(studentId: string): Promise<void> {
+    const target = this.targets().find(entry => entry.studentId === studentId);
+    if (target === undefined) {
+      return;
+    }
+
+    this.prankBusy.set(studentId);
     try {
-      const updated = await this.prank.set(target.studentId, !target.ugly);
+      const updated = await this.prank.set(studentId, !target.ugly);
       this.targets.update(all => all.map(entry => entry.studentId === updated.studentId ? updated : entry));
       this.search.set('');
     } catch {

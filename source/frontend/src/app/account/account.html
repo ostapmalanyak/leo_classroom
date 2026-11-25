@@ -170,57 +170,26 @@ git push</code></pre>
           <div class="settings__title">
             <h2>Enter Person to Punish</h2>
             <span class="pill pill--danger">Teachers only</span>
-          </div>
-          <p>Only teachers see this. Everyone else's account stays exactly as it is.</p>
-        </header>
-
-        <div class="prank__field">
-          <label class="prank__label" for="prank-search">Person to punish</label>
-          <div class="prank__controls">
-            <input id="prank-search" class="prank__input" type="search" autocomplete="off"
-                   placeholder="Name or school id"
-                   [value]="search()"
-                   (input)="search.set($any($event.target).value)">
-            <button mat-stroked-button type="button" (click)="togglePreview()">
+            <button class="prank__preview" mat-stroked-button type="button" (click)="togglePreview()">
               <mat-icon aria-hidden="true">{{ previewing() ? 'visibility_off' : 'visibility' }}</mat-icon>
               {{ previewing() ? 'Stop preview' : 'Preview' }}
             </button>
           </div>
-        </div>
+          <p>Only teachers see this. Everyone else's account stays exactly as it is.</p>
+        </header>
 
-        @if (matches().length > 0) {
-          <ul class="prank__list">
-            @for (target of matches(); track target.studentId) {
-              <li class="prank__row">
-                <span class="prank__who">
-                  <strong>{{ who(target) }}</strong>
-                  <span class="prank__meta">, {{ details(target) }}</span>
-                </span>
-                <button mat-stroked-button type="button"
-                        [disabled]="prankBusy() === target.studentId"
-                        (click)="toggle(target)">Punish</button>
-              </li>
-            }
-          </ul>
-        }
+        <app-person-search
+          [term]="search()" (termChange)="search.set($event)"
+          [people]="people(matches())" action="Punish"
+          [pending]="prankBusy()" (picked)="toggle($any($event).studentId)" />
 
         <h3 class="prank__heading">Currently punished</h3>
         @if (punished().length === 0) {
           <p class="prank__empty">No one. The school is safe.</p>
         } @else {
-          <ul class="prank__list">
-            @for (target of punished(); track target.studentId) {
-              <li class="prank__row">
-                <span class="prank__who">
-                  <strong>{{ who(target) }}</strong>
-                  <span class="prank__meta">, {{ details(target) }}</span>
-                </span>
-                <button mat-stroked-button type="button"
-                        [disabled]="prankBusy() === target.studentId"
-                        (click)="toggle(target)">Release</button>
-              </li>
-            }
-          </ul>
+          <app-person-search
+            [searchable]="false" [people]="people(punished())" action="Release"
+            [pending]="prankBusy()" (picked)="toggle($any($event).studentId)" />
         }
       </section>
     }

@@ -15,6 +15,7 @@ import { CourseManagementService, RosterSummary } from '../../../core/services/c
 import { CourseTeacherService } from '../../../core/services/course-teacher-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
+import { Person, PersonSearch } from '../../shared/person-search/person-search';
 
 export interface CreateCourseDialogData {
   readonly titleId: string;
@@ -24,7 +25,7 @@ export interface CreateCourseDialogData {
   selector: 'app-create-course-dialog',
   imports: [
     MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggle, MatTooltipModule,
-    ReactiveFormsModule
+    PersonSearch, ReactiveFormsModule
   ],
   templateUrl: './create-course-dialog.html',
   styleUrl: './create-course-dialog.scss'
@@ -206,6 +207,29 @@ export class CreateCourseDialog implements OnDestroy {
     }
   }
 
+  /** What a chip calls the person: their name, or the directory address when staff rows carry no name. */
+  protected nameOf(user: UserSummary): string {
+    return `${user.firstName} ${user.lastName}`.trim() || user.email || user.studentId;
+  }
+
+  /** The teacher results in the shape the shared picker renders. */
+  protected people(): Person[] {
+    return this.teacherResults().map(user => ({
+      studentId: user.studentId,
+      name: `${user.firstName} ${user.lastName}`.trim(),
+      schoolClass: user.class,
+      email: user.email
+    }));
+  }
+
+  /** The picker hands back a school id; the dialog tracks the directory row itself. */
+  protected pickCoTeacher(studentId: string): void {
+    const teacher = this.teacherResults().find(candidate => candidate.studentId === studentId);
+    if (teacher !== undefined) {
+      this.addCoTeacher(teacher);
+    }
+  }
+
   protected addCoTeacher(teacher: UserSummary): void {
     if (!this.selectedCoTeachers().some(selected => selected.id === teacher.id)) {
       this.selectedCoTeachers.update(selected => [...selected, teacher]);
@@ -358,8 +382,7 @@ export class CreateCourseDialog implements OnDestroy {
 
     const selectedIds = new Set(this.selectedCoTeachers().map(teacher => teacher.id));
     this.teacherResults.set(results.filter(user => user.role === UserRole.Teacher
-      && !selectedIds.has(user.id)
-      && `${user.firstName} ${user.lastName}`.trim().length > 0));
+      && !selectedIds.has(user.id)));
   }
 
   private releaseAvatarUrl(): void {

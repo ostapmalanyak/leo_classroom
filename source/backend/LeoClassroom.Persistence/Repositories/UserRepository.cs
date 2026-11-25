@@ -126,13 +126,14 @@ internal sealed class UserRepository(DbSet<User> users) : IUserRepository
             string normalizedTerm = term.ToLower();
             query = query.Where(u => u.StudentId.ToLower().Contains(normalizedTerm)
                                      || u.FirstName.ToLower().Contains(normalizedTerm)
-                                     || u.LastName.ToLower().Contains(normalizedTerm));
+                                     || u.LastName.ToLower().Contains(normalizedTerm)
+                                     || (u.Email != null && u.Email.ToLower().Contains(normalizedTerm)));
         }
 
         List<UserSummary> results = await query.OrderBy(u => u.LastName.ToLower()).ThenBy(u => u.FirstName.ToLower())
                                                .Take(take)
                                                .Select(u => new UserSummary(u.Id, u.StudentId, u.FirstName,
-                                                           u.LastName, u.Class, u.Role))
+                                                           u.LastName, u.Class, u.Role, u.Email))
                                                .ToListAsync();
 
         return results.AsReadOnly();
@@ -149,13 +150,14 @@ internal sealed class UserRepository(DbSet<User> users) : IUserRepository
             string normalizedTerm = term.ToLower();
             query = query.Where(u => u.StudentId.ToLower().Contains(normalizedTerm)
                                      || u.FirstName.ToLower().Contains(normalizedTerm)
-                                     || u.LastName.ToLower().Contains(normalizedTerm));
+                                     || u.LastName.ToLower().Contains(normalizedTerm)
+                                     || (u.Email != null && u.Email.ToLower().Contains(normalizedTerm)));
         }
 
         List<UserSummary> results = await query.OrderBy(u => u.LastName.ToLower()).ThenBy(u => u.FirstName.ToLower())
                                                .Take(take)
                                                .Select(u => new UserSummary(u.Id, u.StudentId, u.FirstName,
-                                                           u.LastName, u.Class, u.Role))
+                                                           u.LastName, u.Class, u.Role, u.Email))
                                                .ToListAsync();
 
         return results.AsReadOnly();
