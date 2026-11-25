@@ -6,9 +6,10 @@ namespace LeoClassroom.Services.Prank;
 
 /// <param name="StudentId">The school id, the only stable handle a teacher types or picks</param>
 /// <param name="Name">First and last name, so the teacher recognises who they are choosing</param>
+/// <param name="Email">The directory address; staff rows often have no name, and then this is the only handle</param>
 /// <param name="Class">The school class, to tell two people with the same name apart</param>
 /// <param name="Ugly">Whether this user currently gets the broken interface</param>
-public sealed record PrankTarget(string StudentId, string Name, string? Class, bool Ugly);
+public sealed record PrankTarget(string StudentId, string Name, string? Email, string? Class, bool Ugly);
 
 /// <summary>
 ///     The list of people whose interface is deliberately broken, and the switch for each
@@ -56,5 +57,5 @@ internal sealed class PrankService(IUnitOfWork uow) : IPrankService
     }
 
     private static PrankTarget ToTarget(User user) =>
-        new(user.StudentId, $"{user.FirstName} {user.LastName}", user.Class, user.UglyUi);
+        new(user.StudentId, $"{user.FirstName} {user.LastName}".Trim(), user.Email, user.Class, user.UglyUi);
 }

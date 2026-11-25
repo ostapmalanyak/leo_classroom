@@ -193,8 +193,8 @@ git push</code></pre>
             @for (target of matches(); track target.studentId) {
               <li class="prank__row">
                 <span class="prank__who">
-                  <strong>{{ target.name }}</strong>
-                  <span class="prank__meta">{{ target.studentId }} · {{ target.schoolClass ?? '—' }}</span>
+                  <strong>{{ who(target) }}</strong>
+                  <span class="prank__meta">, {{ details(target) }}</span>
                 </span>
                 <button mat-stroked-button type="button"
                         [disabled]="prankBusy() === target.studentId"
@@ -212,8 +212,8 @@ git push</code></pre>
             @for (target of punished(); track target.studentId) {
               <li class="prank__row">
                 <span class="prank__who">
-                  <strong>{{ target.name }}</strong>
-                  <span class="prank__meta">{{ target.studentId }} · {{ target.schoolClass ?? '—' }}</span>
+                  <strong>{{ who(target) }}</strong>
+                  <span class="prank__meta">, {{ details(target) }}</span>
                 </span>
                 <button mat-stroked-button type="button"
                         [disabled]="prankBusy() === target.studentId"

@@ -66,6 +66,7 @@ export class Account implements OnInit {
       .filter(target => !target.ugly
         && (target.name.toLowerCase().includes(term)
           || target.studentId.toLowerCase().includes(term)
+          || (target.email ?? '').toLowerCase().includes(term)
           || (target.schoolClass ?? '').toLowerCase().includes(term)))
       .slice(0, 6);
   });
@@ -106,6 +107,16 @@ export class Account implements OnInit {
     if (this.canPrank()) {
       await this.loadTargets();
     }
+  }
+
+  /** What the row calls the person: their name, or the directory address when staff rows carry no name. */
+  protected who(target: PrankTarget): string {
+    return target.name.trim() || target.email || target.studentId;
+  }
+
+  /** What follows the name: the school id, and the class when the person has one. */
+  protected details(target: PrankTarget): string {
+    return target.schoolClass ? `${target.studentId} · ${target.schoolClass}` : target.studentId;
   }
 
   private async loadTargets(): Promise<void> {
