@@ -9,6 +9,7 @@ import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
 import { forgejoOrigin } from '../../core/auth/auth-config';
 import { GitLoginStep } from '../shared/git-login-step/git-login-step';
+import { PrankService, PrankTarget } from '../../core/services/prank-service';
 
 @Component({
   selector: 'app-account',
@@ -20,6 +21,7 @@ export class Account implements OnInit {
   private readonly meService = inject(MeService);
   private readonly session = inject(SessionService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly prank = inject(PrankService);
 
   protected readonly me: Signal<Me | null> = this.meService.value;
   protected readonly identity = this.session.identity;
@@ -28,15 +30,47 @@ export class Account implements OnInit {
   /** Only ever set from the response of a reset; never fetched, because the backend does not keep it. */
   protected readonly issued: WritableSignal<IssuedGitCredential | null> = signal(null);
 
+  /** True only for teachers, the only ones who may use the prank panel. */
+  protected readonly canPrank = computed(() => this.me()?.canPrank === true);
+
   /** The rail mirrors the page: one entry per panel, in the order the panels appear. */
-  protected readonly sections = [
-    { id: 'profile', label: 'Profile', icon: 'person' },
-    { id: 'git-password', label: 'Git password', icon: 'key' },
-    { id: 'git-login', label: 'Git login', icon: 'terminal' }
-  ] as const;
+  protected readonly sections = computed(() => {
+    const base = [
+      { id: 'profile', label: 'Profile', icon: 'person' },
+      { id: 'git-password', label: 'Git password', icon: 'key' },
+      { id: 'git-login', label: 'Git login', icon: 'terminal' }
+    ];
+
+    return this.canPrank()
+      ? [...base, { id: 'punish', label: 'Punish', icon: 'sentiment_very_dissatisfied' }]
+      : base;
+  });
 
   /** The section the reader picked. The rail marks it until another is picked. */
-  protected readonly active = signal<string>(this.sections[0].id);
+  protected readonly active = signal('profile');
+
+  /** Everyone a teacher can punish, as the backend last reported them. */
+  protected readonly targets = signal<PrankTarget[]>([]);
+  protected readonly search = signal('');
+  protected readonly prankBusy = signal<string | null>(null);
+  protected readonly previewing = this.prank.preview;
+
+  /** What the field in the punish panel shows: a few people, not the whole school. */
+  protected readonly matches = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    if (term.length === 0) {
+      return [];
+    }
+
+    return this.targets()
+      .filter(target => !target.ugly
+        && (target.name.toLowerCase().includes(term)
+          || target.studentId.toLowerCase().includes(term)
+          || (target.schoolClass ?? '').toLowerCase().includes(term)))
+      .slice(0, 6);
+  });
+
+  protected readonly punished = computed(() => this.targets().filter(target => target.ugly));
 
   protected readonly neverIssued = computed(() => this.me()?.gitCredentialIssuedAt === null);
   protected readonly forgejoOrigin = signal(forgejoOrigin());
@@ -68,6 +102,37 @@ export class Account implements OnInit {
     if (this.neverIssued() && (this.me()?.gitCredentialManaged ?? false)) {
       await this.reset();
     }
+
+    if (this.canPrank()) {
+      await this.loadTargets();
+    }
+  }
+
+  private async loadTargets(): Promise<void> {
+    try {
+      this.targets.set(await this.prank.list());
+    } catch {
+      this.snackbar.show('Could not load the list of people');
+    }
+  }
+
+  /** Switches one person onto the broken interface, or takes it away again. */
+  protected async toggle(target: PrankTarget): Promise<void> {
+    this.prankBusy.set(target.studentId);
+    try {
+      const updated = await this.prank.set(target.studentId, !target.ugly);
+      this.targets.update(all => all.map(entry => entry.studentId === updated.studentId ? updated : entry));
+      this.search.set('');
+    } catch {
+      this.snackbar.show('Could not change that person');
+    } finally {
+      this.prankBusy.set(null);
+    }
+  }
+
+  /** Looks at the broken interface here, without touching anyone's account. */
+  protected togglePreview(): void {
+    this.prank.preview.update(open => !open);
   }
 
   protected goTo(id: string): void {

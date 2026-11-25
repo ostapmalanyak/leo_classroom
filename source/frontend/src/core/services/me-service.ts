@@ -20,6 +20,10 @@ export interface Me {
   readonly roles: readonly Role[];
   readonly gitCredentialIssuedAt: Instant | null;
   readonly gitCredentialManaged: boolean;
+  /** True when this account was picked for the deliberately broken interface. */
+  readonly uglyUi: boolean;
+  /** True only for the account named in the backend's Prank:Owners. */
+  readonly canPrank: boolean;
 }
 
 export interface IssuedGitCredential {
@@ -33,7 +37,9 @@ const meZod = z.object({
   class: z.string().nullable(),
   roles: z.array(z.enum(Role)),
   gitCredentialIssuedAt: InstantSchema.nullable(),
-  gitCredentialManaged: z.boolean()
+  gitCredentialManaged: z.boolean(),
+  uglyUi: z.boolean(),
+  canPrank: z.boolean()
 });
 
 const issuedZod = z.object({
@@ -86,7 +92,9 @@ export class MeService {
         schoolClass: parsed.class,
         roles: parsed.roles,
         gitCredentialIssuedAt: parsed.gitCredentialIssuedAt,
-        gitCredentialManaged: parsed.gitCredentialManaged
+        gitCredentialManaged: parsed.gitCredentialManaged,
+        uglyUi: parsed.uglyUi,
+        canPrank: parsed.canPrank
       };
       this.me.set(me);
 

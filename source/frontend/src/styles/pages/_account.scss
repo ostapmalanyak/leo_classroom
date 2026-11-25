@@ -234,6 +234,76 @@
   gap: var(--space-2);
 }
 
+/* The owner's punish field: one input, one list, and a preview that never leaves this browser. */
+.prank__field {
+  margin-block: var(--space-3);
+}
+
+.prank__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.prank__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.prank__input {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: var(--radius);
+  background-color: var(--color-bg-input);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.prank__list {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.prank__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.prank__who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.prank__meta {
+  color: var(--color-text-subtle);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+
+.prank__heading {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.prank__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 /* The freshly generated password: a warning strip and three steps, inside the panel it belongs to. */
 .credential {
   margin-block-start: var(--space-4);
