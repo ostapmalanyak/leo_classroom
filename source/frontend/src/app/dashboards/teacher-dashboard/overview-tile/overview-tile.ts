@@ -14,8 +14,6 @@ import { RouterLink } from '@angular/router';
     <a class="stat"
        [routerLink]="link()"
        [queryParams]="queryParams()"
-       [class.stat--warning]="warning() && value() > 0"
-       [class.stat--danger]="danger() && value() > 0"
        [attr.title]="hint() ?? null">
       <span class="stat__value">{{ value() }}</span>
       <span class="stat__label">{{ label() }}</span>
@@ -30,10 +28,6 @@ export class OverviewTile {
   readonly link = input.required<string | readonly (string | number)[]>();
   /** The filter the destination should open with. */
   readonly queryParams = input<Record<string, string> | null>(null);
-  /** A number that deserves the warning colour. */
-  readonly warning = input(false);
-  /** A number that was missed and deserves the danger colour. */
-  readonly danger = input(false);
   /** What the number means, for the tooltip. */
   readonly hint = input<string | null>(null);
 }

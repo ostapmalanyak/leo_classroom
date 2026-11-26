@@ -26,9 +26,9 @@
       <app-overview-tile [value]="activeCount()" label="Active assignments" link="/assignments"
                          hint="Assignments of your courses that have not closed yet" />
       <app-overview-tile [value]="closingIn24h()" label="Close in 24 hours" link="/assignments"
-                         [queryParams]="{ filter: 'closing' }" [warning]="true" />
+                         [queryParams]="{ filter: 'closing' }" />
       <app-overview-tile [value]="recentlyMissed()" label="To review" link="/assignments"
-                         [queryParams]="{ filter: 'review' }" [danger]="true"
+                         [queryParams]="{ filter: 'review' }"
                          hint="Assignments that closed in the last week and are waiting for you" />
     </section>
 
