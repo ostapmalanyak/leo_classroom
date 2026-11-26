@@ -37,7 +37,9 @@
           </span>
         </span>
 
-        <span [class]="pillClass(row)" [attr.title]="row.due">{{ row.due }}</span>
+        <span class="pill pill--due"
+              [class]="'pill pill--due due--' + row.urgency"
+              [attr.title]="row.due">{{ row.due }}</span>
 
         <a class="btn btn--secondary" [routerLink]="target(row)">{{ action(row) }}</a>
       </li>

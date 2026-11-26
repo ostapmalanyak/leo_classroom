@@ -7,7 +7,13 @@ import { AssignmentService, FeedbackState } from '../../../core/services/assignm
 import { CourseService } from '../../../core/services/course-service';
 import { NowService } from '../../../core/services/now-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
-import { isHiddenNow, relativeDue } from '../../../core/util/assignment-state';
+import {
+  DueUrgency,
+  dueUrgency,
+  isHiddenNow,
+  relativeDue,
+  shortRemaining
+} from '../../../core/util/assignment-state';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 
 /** The four states a teacher's assignments are read in. */
@@ -20,8 +26,10 @@ interface Row {
   courseId: number;
   courseTitle: string;
   deadline: Instant | null;
-  /** Relative deadline text: "Due in 3 days", "5 days ago". */
+  /** Badge text: "12 days" while it is open, "5 days ago" once it has passed. */
   due: string;
+  /** Which step of the shared deadline ramp the badge wears. */
+  urgency: DueUrgency;
   /** How many students pushed at least one commit; only counted for assignments that closed. */
   handsIn: number;
   /** Pushed work nobody has looked at yet; only counted for assignments that closed. */
@@ -132,14 +140,6 @@ export class AssignmentOverview implements OnInit {
     return this.target(row)[2] === 'students' ? 'Review' : 'Edit';
   }
 
-  protected pillClass(row: Row): string {
-    if (this.isClosed(row)) {
-      return 'pill pill--danger';
-    }
-
-    return this.inFilter(row, 'closing', this.clock.now()) ? 'pill pill--warning' : 'pill';
-  }
-
   private isClosed(row: Row): boolean {
     return row.deadline !== null && row.deadline.isBefore(this.clock.now());
   }
@@ -147,7 +147,6 @@ export class AssignmentOverview implements OnInit {
   /** One definition of every tab, so the counts, the list and the URL agree. */
   private inFilter(row: Row, filter: AssignmentFilter, now: Instant): boolean {
     const closed = row.deadline !== null && row.deadline.isBefore(now);
-    const weekAgo = now.minus(7, ChronoUnit.DAYS);
 
     switch (filter) {
       case 'open':
@@ -155,7 +154,7 @@ export class AssignmentOverview implements OnInit {
       case 'closing':
         return !closed && row.deadline !== null && now.until(row.deadline, ChronoUnit.MINUTES) <= 24 * 60;
       case 'review':
-        return closed && row.deadline !== null && row.deadline.isAfter(weekAgo) && row.waiting > 0;
+        return closed && row.waiting > 0;
       case 'past-due':
         // Late means nobody handed anything in. Work that arrived is either waiting for
         // review or already reviewed, and neither of those is late.
@@ -191,7 +190,8 @@ export class AssignmentOverview implements OnInit {
             ? 'No due date'
             : assignment.deadline.isBefore(now)
               ? relativeDue(assignment.deadline, now)
-              : `Due ${relativeDue(assignment.deadline, now)}`,
+              : shortRemaining(assignment.deadline, now),
+          urgency: dueUrgency(assignment.deadline, now),
           handsIn: 0,
           waiting: 0
         });

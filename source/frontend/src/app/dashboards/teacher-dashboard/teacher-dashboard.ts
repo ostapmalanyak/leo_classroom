@@ -243,14 +243,12 @@ export class TeacherDashboard implements OnInit {
     return counts;
   }
 
-  /** An assignment needs review while at least one student pushed and nothing was reviewed yet. */
-  private async loadToReview(
-    closed: TeacherPastDue[],
-    handed: Map<number, { handsIn: number; waiting: number }>): Promise<void> {
-    const week = this.clock.now().minus(7, ChronoUnit.DAYS);
-
-    this.toReview.set(closed.filter(entry => entry.deadline.isAfter(week)
-      && (handed.get(entry.id)?.waiting ?? 0) > 0).length);
+  /**
+   * An assignment needs review while at least one student pushed and nothing was reviewed yet.
+   * How long ago that was does not matter: unread work does not become read by waiting.
+   */
+  protected loadToReview(closed: TeacherPastDue[], handed: Map<number, { waiting: number }>): void {
+    this.toReview.set(closed.filter(entry => (handed.get(entry.id)?.waiting ?? 0) > 0).length);
   }
 
   private async loadPastDueCounts(): Promise<void> {

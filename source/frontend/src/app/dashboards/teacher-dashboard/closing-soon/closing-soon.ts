@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Instant } from '@js-joda/core';
 import { ChronoUnit } from '@js-joda/core';
 import { NowService } from '../../../../core/services/now-service';
-import { DueUrgency, dueUrgency } from '../../../../core/util/assignment-state';
+import { DueUrgency, dueUrgency, shortRemaining } from '../../../../core/util/assignment-state';
 
 /** An assignment that is still open, with how many of its students have taken it. */
 export interface ClosingAssignment {
@@ -44,7 +44,7 @@ export class ClosingSoonList {
         urgency,
         // The colour is the shared one, the exclamation marks are not: they are the
         // student's way of saying "this is urgent", a teacher reads the time itself.
-        remaining: this.shortRemaining(minutes),
+        remaining: shortRemaining(item.deadline, now),
         label: this.closingLabel(minutes)
       };
     });
@@ -53,31 +53,6 @@ export class ClosingSoonList {
   /** Where "Open" leads: the students of the assignment, which is what a teacher wants. */
   protected openRoute(id: number): readonly string[] {
     return ['/assignments', String(id), 'students'];
-  }
-
-  /** "22 hours", "1 hour 40 minutes", "1 day" - short enough for a pill. */
-  private shortRemaining(minutes: number): string {
-    if (minutes < 60) {
-      return this.unit(Math.max(1, minutes), 'minute');
-    }
-
-    if (minutes < 120) {
-      const rest = minutes % 60;
-
-      return rest === 0 ? '1 hour' : `1 hour ${this.unit(rest, 'minute')}`;
-    }
-
-    if (minutes < 24 * 60) {
-      return this.unit(Math.floor(minutes / 60), 'hour');
-    }
-
-    const days = Math.round(minutes / (24 * 60));
-
-    return this.unit(days, 'day');
-  }
-
-  private unit(value: number, unit: string): string {
-    return `${value} ${value === 1 ? unit : `${unit}s`}`;
   }
 
   /** The same time, spelled out for a screen reader. */
