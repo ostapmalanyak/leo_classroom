@@ -47,10 +47,18 @@ export class MyCourses implements OnInit {
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly courses: WritableSignal<CourseTile[]> = signal([]);
 
+  /** How the courses are laid out. Cards are the default, as they always have been. */
+  protected readonly view: WritableSignal<'compact' | 'cards' | 'list'> = signal('cards');
+
   private assignmentsFailureNotified = false;
 
   public async ngOnInit(): Promise<void> {
     await this.loadCourses();
+  }
+
+  /** Switches the layout; the choice only lasts for this visit. */
+  protected show(view: 'compact' | 'cards' | 'list'): void {
+    this.view.set(view);
   }
 
   /** The field on the page opens the palette of the shell. */
