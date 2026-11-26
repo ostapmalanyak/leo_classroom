@@ -161,14 +161,14 @@ export class TeacherDashboard implements OnInit {
 
     const now = this.clock.now();
     const open: { assignment: Assignment; courseTitle: string }[] = [];
-    const missed: TeacherPastDue[] = [];
+    const closed: TeacherPastDue[] = [];
 
     for (const course of courses) {
       const assignments = await firstValueFrom(this.assignmentService.listForCourse$(course.id));
       // hidden assignments are still being prepared, so they are neither open nor missed
       for (const assignment of assignments.filter(a => !isHiddenNow(a, now))) {
         if (assignment.deadline !== null && assignment.deadline.isBefore(now)) {
-          missed.push({
+          closed.push({
             id: assignment.id,
             title: assignment.title,
             courseTitle: course.title,
@@ -182,11 +182,17 @@ export class TeacherDashboard implements OnInit {
       }
     }
 
+    // What came in decides what is late: an assignment nobody handed in is past due, work
+    // that arrived is either waiting for review or already reviewed, and neither is late.
+    const handed = await this.countHandIns(closed);
+
     // The most recent deadline first: those are the ones a teacher can still talk about.
-    missed.sort((left, right) => right.deadline.compareTo(left.deadline));
+    const missed = closed
+      .filter(entry => (handed.get(entry.id)?.handsIn ?? 0) === 0)
+      .sort((left, right) => right.deadline.compareTo(left.deadline));
     this.pastDue.set(missed);
 
-    void this.loadToReview(missed);
+    void this.loadToReview(closed, handed);
 
     this.activeCount.set(open.length);
     this.closingIn24h.set(open.filter(entry => entry.assignment.deadline !== null
@@ -217,23 +223,34 @@ export class TeacherDashboard implements OnInit {
     void this.loadPastDueCounts();
   }
 
-  /** Fills the numbers of the past due assignments that are on the page. */
-  /** An assignment needs review while at least one student has pushed and nothing was reviewed yet. */
-  private async loadToReview(closed: TeacherPastDue[]): Promise<void> {
-    const week = this.clock.now().minus(7, ChronoUnit.DAYS);
-    const recent = closed.filter(entry => entry.deadline.isAfter(week));
+  /**
+   * How much work each closed assignment has in it: how many students pushed at least one commit,
+   * and how many of those pushes nobody has looked at yet.
+   */
+  private async countHandIns(closed: TeacherPastDue[]): Promise<Map<number, { handsIn: number; waiting: number }>> {
+    const counts = new Map<number, { handsIn: number; waiting: number }>();
 
-    const waiting = await Promise.all(recent.map(async entry => {
+    await Promise.all(closed.map(async entry => {
       const submissions = await this.assignmentService.getStudents(entry.id);
-      if (submissions === null) {
-        return false;
-      }
+      const pushed = (submissions ?? []).filter(submission => submission.lastPushAt !== null);
 
-      return submissions.some(submission =>
-        submission.feedbackState === FeedbackState.None && submission.lastPushAt !== null);
+      counts.set(entry.id, {
+        handsIn: pushed.length,
+        waiting: pushed.filter(submission => submission.feedbackState === FeedbackState.None).length
+      });
     }));
 
-    this.toReview.set(waiting.filter(Boolean).length);
+    return counts;
+  }
+
+  /** An assignment needs review while at least one student pushed and nothing was reviewed yet. */
+  private async loadToReview(
+    closed: TeacherPastDue[],
+    handed: Map<number, { handsIn: number; waiting: number }>): Promise<void> {
+    const week = this.clock.now().minus(7, ChronoUnit.DAYS);
+
+    this.toReview.set(closed.filter(entry => entry.deadline.isAfter(week)
+      && (handed.get(entry.id)?.waiting ?? 0) > 0).length);
   }
 
   private async loadPastDueCounts(): Promise<void> {

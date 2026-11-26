@@ -22,6 +22,8 @@ interface Row {
   deadline: Instant | null;
   /** Relative deadline text: "Due in 3 days", "5 days ago". */
   due: string;
+  /** How many students pushed at least one commit; only counted for assignments that closed. */
+  handsIn: number;
   /** Pushed work nobody has looked at yet; only counted for assignments that closed. */
   waiting: number;
 }
@@ -83,7 +85,7 @@ export class AssignmentOverview implements OnInit {
       case 'review':
         return 'Nothing is waiting for review.';
       case 'past-due':
-        return 'No assignment has closed yet.';
+        return 'Nothing was missed: every assignment that closed had work in it.';
       default:
         return 'No assignment is open right now.';
     }
@@ -155,7 +157,9 @@ export class AssignmentOverview implements OnInit {
       case 'review':
         return closed && row.deadline !== null && row.deadline.isAfter(weekAgo) && row.waiting > 0;
       case 'past-due':
-        return closed;
+        // Late means nobody handed anything in. Work that arrived is either waiting for
+        // review or already reviewed, and neither of those is late.
+        return closed && row.handsIn === 0;
     }
   }
 
@@ -188,20 +192,23 @@ export class AssignmentOverview implements OnInit {
             : assignment.deadline.isBefore(now)
               ? relativeDue(assignment.deadline, now)
               : `Due ${relativeDue(assignment.deadline, now)}`,
+          handsIn: 0,
           waiting: 0
         });
       }
     }
 
-    // Only closed assignments can wait for review, and only the ones of the last week count.
-    const weekAgo = now.minus(7, ChronoUnit.DAYS);
-    const recent = rows.filter(row => row.deadline !== null
-      && row.deadline.isBefore(now) && row.deadline.isAfter(weekAgo));
+    // What arrived decides what is late, so every closed assignment is asked once whether
+    // anybody pushed. Open ones cannot have a hand-in yet.
+    const closed = rows.filter(row => row.deadline !== null && row.deadline.isBefore(now));
 
-    await Promise.all(recent.map(async row => {
+    await Promise.all(closed.map(async row => {
       const submissions = await this.assignments.getStudents(row.id);
-      row.waiting = submissions?.filter(submission =>
-        submission.feedbackState === FeedbackState.None && submission.lastPushAt !== null).length ?? 0;
+      const pushed = submissions?.filter(submission => submission.lastPushAt !== null) ?? [];
+
+      row.handsIn = pushed.length;
+      row.waiting = pushed.filter(submission =>
+        submission.feedbackState === FeedbackState.None).length;
     }));
 
     this.rows.set(rows);

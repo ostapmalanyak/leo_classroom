@@ -18,6 +18,11 @@ different filters, and one page keeps the counts, the tabs and the link from hom
 The filter lives in the URL so a list can be sent to somebody, and the tab strip shows each count so nobody
 opens a tab to find it empty.
 
+Past due means nobody handed anything in. One push counts as a hand-in, so closed work that arrived is
+either waiting for review or already reviewed - and a review can be finished, a missed deadline cannot.
+The teacher home and this page both read the same submissions before deciding, so the "To review" and
+"Past due" numbers describe the same rows the tabs show.
+
 **What would change it:** if a teacher needs to sort or search across all courses in a way the four states
 cannot express, the page grows a query rather than the home growing more tiles.
 
