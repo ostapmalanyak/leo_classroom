@@ -979,12 +979,12 @@ h2[mat-dialog-title] {
 .mat-mdc-menu-panel.course-menu {
   --mat-menu-container-color: var(--color-bg-input);
   --mat-menu-item-label-text-color: var(--color-text);
-  --mat-menu-item-hover-state-layer-color: var(--color-bg-hover);
+  --mat-menu-item-hover-state-layer-color: transparent;
 
-  min-width: 12rem;
-  max-width: 18rem;
+  min-width: 10rem;
+  max-width: 13rem;
   padding: var(--space-1);
-  border: var(--border-width) solid var(--color-border);
+  border: 0;
   border-radius: var(--radius);
   background-color: var(--color-bg-input);
   box-shadow: 0 0.75rem 1.75rem -1rem rgb(0 0 0 / 80%);
@@ -1016,7 +1016,7 @@ h2[mat-dialog-title] {
 
   &:hover,
   &:focus-visible {
-    background-color: var(--color-bg-hover);
+    background-color: transparent;
     color: var(--color-text-strong);
   }
 }
@@ -1029,15 +1029,17 @@ h2[mat-dialog-title] {
   min-width: 0;
 }
 
-// The destructive row says so, but quietly: a hint of red while the pointer is on it,
-// never a red block.
+// The destructive row is red from the start, so nobody opens it by reflex. In this dark
+// theme danger-text is near-white (it is meant for text on a red block), so the row uses
+// danger-strong, which is the red the rest of the app already reads as "careful".
 .mat-mdc-menu-panel.course-menu button.course-menu__delete {
-  color: var(--color-text-muted);
+  color: var(--color-danger-strong);
 
   &:hover,
   &:focus-visible {
-    background-color: color-mix(in srgb, var(--color-danger-bg) 30%, var(--color-bg-hover));
-    color: var(--color-danger-text);
+    background-color: transparent;
+    color: var(--color-danger-strong);
+    filter: brightness(1.15);
   }
 }
 
