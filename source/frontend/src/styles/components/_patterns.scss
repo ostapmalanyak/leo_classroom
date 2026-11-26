@@ -1041,6 +1041,20 @@ h2[mat-dialog-title] {
   }
 }
 
+// Material lifts a mat-icon into the leading slot of a menu row, so the tick lands before the
+// course icon. It is drawn on every row - empty when the course is not picked - so the names
+// of the menu keep one left edge.
+.course-menu__tick {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  color: transparent;
+}
+
+.course-menu__tick--on {
+  color: var(--color-accent);
+}
+
 .course-menu__label {
   flex: 1;
   min-width: 0;
