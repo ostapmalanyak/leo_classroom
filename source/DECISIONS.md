@@ -18,6 +18,9 @@ different filters, and one page keeps the counts, the tabs and the link from hom
 The filter lives in the URL so a list can be sent to somebody, and the tab strip shows each count so nobody
 opens a tab to find it empty.
 
+To review has no age limit: unread work does not become read by waiting, and a week-old push is exactly
+as unreviewed as a fresh one.
+
 Past due means nobody handed anything in. One push counts as a hand-in, so closed work that arrived is
 either waiting for review or already reviewed - and a review can be finished, a missed deadline cannot.
 The teacher home and this page both read the same submissions before deciding, so the "To review" and
