@@ -37,13 +37,22 @@ interface Row {
   waiting: number;
 }
 
+/** A course and the rows of it that belong to the chosen state. */
+interface Section {
+  id: number;
+  title: string;
+  assignments: Row[];
+}
+
 /**
  * Every assignment of a teacher's courses on one page, split by what it needs: open work,
- * work that closes within a day, closed work with unreviewed pushes, and closed work in general.
+ * work that closes within a day, closed work with unreviewed pushes, and closed work nobody
+ * handed in.
  *
  * <para>
  *     The home page counts these and links here, so the number and the list can never be two
- *     different answers. The state lives in the URL, so a filtered list can be linked to.
+ *     different answers. Rows are grouped by course, the way My Assignments reads for a
+ *     student, and the course can be narrowed to one at a time.
  * </para>
  */
 @Component({
@@ -68,26 +77,61 @@ export class AssignmentOverview implements OnInit {
   ];
 
   protected readonly loading = signal(true);
+  protected readonly filter = signal<AssignmentFilter>('open');
+
+  /** Which course the list is narrowed to; null means every course. */
+  protected readonly courseFilter = signal<number | null>(null);
 
   /** The icon seed of every course, so a row shows the icon that course really has. */
   private readonly iconSeeds = signal<Map<number, string | null>>(new Map());
-  protected readonly filter = signal<AssignmentFilter>('open');
+
   private readonly rows = signal<Row[]>([]);
 
-  /** The rows of the chosen state, newest deadline first. */
-  protected readonly visible: Signal<Row[]> = computed(() => {
+  /** The courses that have a row in the chosen state, so the picker never offers an empty list. */
+  protected readonly courses: Signal<{ id: number; title: string }[]> = computed(() => {
     const now = this.clock.now();
-    const rows = this.rows().filter(row => this.inFilter(row, this.filter(), now));
+    const courses = new Map<number, string>();
 
-    return rows.sort((left, right) => {
-      if (left.deadline === null || right.deadline === null) {
-        return left.title.localeCompare(right.title);
+    for (const row of this.rows()) {
+      if (this.inFilter(row, this.filter(), now)) {
+        courses.set(row.courseId, row.courseTitle);
+      }
+    }
+
+    return [...courses.entries()]
+      .map(([id, title]) => ({ id, title }))
+      .sort((left, right) => left.title.localeCompare(right.title));
+  });
+
+  /** The visible rows, grouped by course: the shape a student already reads their work in. */
+  protected readonly sections: Signal<Section[]> = computed(() => {
+    const now = this.clock.now();
+    const courses = new Map<number, Section>();
+    const filter = this.courseFilter();
+
+    for (const row of this.rows()) {
+      if (!this.inFilter(row, this.filter(), now)) {
+        continue;
+      }
+      if (filter !== null && row.courseId !== filter) {
+        continue;
       }
 
-      return this.filter() === 'open' || this.filter() === 'closing'
-        ? left.deadline.compareTo(right.deadline)
-        : right.deadline.compareTo(left.deadline);
-    });
+      const course = courses.get(row.courseId) ?? {
+        id: row.courseId,
+        title: row.courseTitle,
+        assignments: []
+      };
+      course.assignments.push(row);
+      courses.set(row.courseId, course);
+    }
+
+    return [...courses.values()]
+      .sort((left, right) => left.title.localeCompare(right.title))
+      .map(course => ({
+        ...course,
+        assignments: course.assignments.sort((left, right) => this.byDeadline(left, right))
+      }));
   });
 
   protected readonly emptyMessage: Signal<string> = computed(() => {
@@ -107,6 +151,11 @@ export class AssignmentOverview implements OnInit {
     const requested = this.route.snapshot.queryParamMap.get('filter');
     if (requested !== null && this.tabs.some(tab => tab.id === requested)) {
       this.filter.set(requested as AssignmentFilter);
+    }
+
+    const course = this.route.snapshot.queryParamMap.get('course');
+    if (course !== null && /^\d+$/.test(course)) {
+      this.courseFilter.set(Number(course));
     }
 
     await this.load();
@@ -130,12 +179,13 @@ export class AssignmentOverview implements OnInit {
     }
 
     this.filter.set(filter);
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { filter: filter === 'open' ? null : filter },
-      queryParamsHandling: 'merge',
-      replaceUrl: true
-    });
+    void this.syncUrl();
+  }
+
+  /** Clicking the active course again clears the filter, so the list always has a way out. */
+  protected selectCourse(courseId: number | null): void {
+    this.courseFilter.set(this.courseFilter() === courseId ? null : courseId);
+    void this.syncUrl();
   }
 
   /** Where a row leads: closed work is reviewed, open work is edited. */
@@ -151,6 +201,30 @@ export class AssignmentOverview implements OnInit {
 
   private isClosed(row: Row): boolean {
     return row.deadline !== null && row.deadline.isBefore(this.clock.now());
+  }
+
+  /** The filter and the course live in the URL, so a narrowed list can be sent to somebody. */
+  private async syncUrl(): Promise<void> {
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        filter: this.filter() === 'open' ? null : this.filter(),
+        course: this.courseFilter()
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  /** Soonest deadline first while work is open; the most recent one first once it has closed. */
+  private byDeadline(left: Row, right: Row): number {
+    if (left.deadline === null || right.deadline === null) {
+      return left.title.localeCompare(right.title);
+    }
+
+    return this.filter() === 'open' || this.filter() === 'closing'
+      ? left.deadline.compareTo(right.deadline)
+      : right.deadline.compareTo(left.deadline);
   }
 
   /** One definition of every tab, so the counts, the list and the URL agree. */
