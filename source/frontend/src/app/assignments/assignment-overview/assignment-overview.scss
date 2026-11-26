@@ -112,20 +112,6 @@
   font-weight: 600;
 }
 
-// Material moves a mat-icon to the leading slot of a menu row, so the tick sits before the
-// course icon. It is drawn on every row, empty when the course is not picked, so the names
-// of the menu keep one left edge.
-.overview-picker .overview-check {
-  width: 1.125rem;
-  height: 1.125rem;
-  font-size: 1.125rem;
-  color: transparent;
-}
-
-.overview-picker .overview-check--on {
-  color: var(--color-accent);
-}
-
 .overview-menu__label {
   flex: 1;
   min-width: 0;

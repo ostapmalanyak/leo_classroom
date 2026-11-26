@@ -39,7 +39,7 @@
       <mat-menu #courseMenu="matMenu" class="course-menu">
         @for (course of courses(); track course.id) {
           <button mat-menu-item type="button" (click)="toggleCourse(course.id)">
-            <mat-icon class="overview-check" [class.overview-check--on]="isChosen(course.id)">{{ isChosen(course.id) ? 'check' : '' }}</mat-icon>
+            <mat-icon class="course-menu__tick" [class.course-menu__tick--on]="isChosen(course.id)">{{ isChosen(course.id) ? 'check' : '' }}</mat-icon>
             <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
                              [name]="course.title"></app-course-icon>
             <span class="overview-menu__label" [title]="course.title">{{ course.title }}</span>

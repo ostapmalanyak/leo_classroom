@@ -23,36 +23,32 @@
     </div>
 
     @if (courses().length > 1) {
-      <!-- The picker is a single button: the horizontal dots open the list of courses, and
-           picking one narrows the list. Clicking the chosen course again clears the filter. -->
+      <!-- The picker is a single button: the horizontal dots open the list of courses and
+           tick any number of them. Unticking the last one shows every course again. -->
       <div class="course-filter" role="group" aria-label="Filter by course">
-        @if (selectedCourse(); as course) {
+        @if (chosen().length > 0) {
           <button type="button" class="course-filter__current"
                   title="Show every course again"
-                  (click)="setCourse(null)">
-            <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
-                             [name]="course.title"></app-course-icon>
-            <span class="course-filter__label">{{ course.title }}</span>
+                  (click)="clearCourses()">
+            <span class="course-filter__label">{{ courseSummary() }}</span>
           </button>
         }
 
         <button type="button" class="course-filter__more"
-                [class.is-active]="selectedCourse() !== null"
+                [class.is-active]="chosen().length > 0"
                 [matMenuTriggerFor]="courseMenu"
-                aria-label="Choose a course"
-                title="Choose a course">
+                [attr.aria-label]="'Course filter: ' + courseSummary()"
+                [attr.title]="'Course filter: ' + courseSummary()">
           <mat-icon>more_horiz</mat-icon>
         </button>
 
         <mat-menu #courseMenu="matMenu" class="course-menu">
           @for (course of courses(); track course.id) {
-            <button mat-menu-item type="button" (click)="setCourse(course.id)">
+            <button mat-menu-item type="button" (click)="toggleCourse(course.id)">
+              <mat-icon class="course-menu__tick" [class.course-menu__tick--on]="isChosen(course.id)">{{ isChosen(course.id) ? 'check' : '' }}</mat-icon>
               <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
                                [name]="course.title"></app-course-icon>
               <span class="course-menu__label" [title]="course.title">{{ course.title }}</span>
-              @if (courseFilter() === course.id) {
-                <mat-icon class="course-menu__check">check</mat-icon>
-              }
             </button>
           }
         </mat-menu>

@@ -98,14 +98,14 @@ export class StudentAssignments implements OnInit {
   protected readonly pushedCount: Signal<number> = computed(() => this.countFor('pushed'));
   protected readonly pastDueCount: Signal<number> = computed(() => this.countFor('past-due'));
 
-  /** Which course the list is narrowed to; null means every course. */
-  protected readonly courseFilter: WritableSignal<number | null> = signal(null);
+  /** The courses the list is narrowed to; empty means every course. */
+  protected readonly courseFilter: WritableSignal<readonly number[]> = signal([]);
 
-  /** The course the chip shows, so the chip always names the filter that is active. */
-  protected readonly selectedCourse: Signal<{ id: number; title: string } | null> = computed(() => {
+  /** The courses the picker has ticked, so its label always names what is shown. */
+  protected readonly chosen: Signal<{ id: number; title: string }[]> = computed(() => {
     const filter = this.courseFilter();
 
-    return filter === null ? null : this.courses().find(course => course.id === filter) ?? null;
+    return this.courses().filter(course => filter.includes(course.id));
   });
 
   /** The courses the student actually has work in, so the filter never offers an empty list. */
@@ -129,7 +129,7 @@ export class StudentAssignments implements OnInit {
       if (row.view !== this.view()) {
         continue;
       }
-      if (filter !== null && row.courseId !== filter) {
+      if (filter.length > 0 && !filter.includes(row.courseId)) {
         continue;
       }
 
@@ -165,8 +165,11 @@ export class StudentAssignments implements OnInit {
   public async ngOnInit(): Promise<void> {
     // The course page links here with ?course=<id>, so the list can open narrowed to one course.
     const requested = this.route.snapshot.queryParamMap.get('course');
-    if (requested !== null && /^\d+$/.test(requested)) {
-      this.courseFilter.set(Number(requested));
+    if (requested !== null) {
+      this.courseFilter.set(requested.split(',')
+        .map(part => part.trim())
+        .filter(part => /^\d+$/.test(part))
+        .map(Number));
     }
 
     // Home links into a tab, so the state the list shows is part of the URL as well.
@@ -184,10 +187,39 @@ export class StudentAssignments implements OnInit {
     void this.syncViewParam();
   }
 
-  /** Clicking the active course again clears the filter, so the row always has a way out. */
-  protected setCourse(courseId: number | null): void {
-    this.courseFilter.set(this.courseFilter() === courseId ? null : courseId);
+  /**
+   * Ticks a course or unticks it again. Unticking the last one leaves every course visible,
+   * so the way back is the same click that narrowed the list.
+   */
+  protected toggleCourse(courseId: number): void {
+    const picked = this.courseFilter();
+
+    this.courseFilter.set(picked.includes(courseId)
+      ? picked.filter(id => id !== courseId)
+      : [...picked, courseId]);
+
     void this.syncCourseParam();
+  }
+
+  /** Back to every course, from the label beside the dots. */
+  protected clearCourses(): void {
+    this.courseFilter.set([]);
+    void this.syncCourseParam();
+  }
+
+  /** The label of the picker: one course by name, or how many are ticked. */
+  protected courseSummary(): string {
+    const chosen = this.chosen();
+
+    if (chosen.length === 0) {
+      return 'All courses';
+    }
+
+    return chosen.length === 1 ? chosen[0].title : `${chosen.length} courses`;
+  }
+
+  protected isChosen(courseId: number): boolean {
+    return this.courseFilter().includes(courseId);
   }
 
   /** The seed of a course's icon, so a course always shows the icon it really has. */
@@ -199,7 +231,7 @@ export class StudentAssignments implements OnInit {
   private async syncCourseParam(): Promise<void> {
     await this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { course: this.courseFilter() },
+      queryParams: { course: this.courseFilter().length > 0 ? this.courseFilter().join(',') : null },
       queryParamsHandling: 'merge',
       replaceUrl: true
     });
@@ -255,7 +287,7 @@ export class StudentAssignments implements OnInit {
     const filter = this.courseFilter();
 
     return this.rows().filter(row => row.view === view
-      && (filter === null || row.courseId === filter)).length;
+      && (filter.length === 0 || filter.includes(row.courseId))).length;
   }
 
   /** The deadline is relative, so a card says "Due in 3 days" instead of a bare date. */
