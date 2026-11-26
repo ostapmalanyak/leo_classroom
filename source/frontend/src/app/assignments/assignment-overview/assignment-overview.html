@@ -5,38 +5,50 @@
   </div>
 </div>
 
-<nav class="tabs overview-tabs" aria-label="Assignment states">
-  @for (tab of tabs; track tab.id) {
-    <button type="button" class="tabs__item"
-            [class.is-active]="filter() === tab.id"
-            [attr.aria-pressed]="filter() === tab.id"
-            (click)="select(tab.id)">
-      {{ tab.label }}
-      <span class="overview-tabs__count">{{ count(tab.id) }}</span>
-    </button>
-  }
-</nav>
-
-@if (!loading() && courses().length > 1) {
-  <div class="overview-courses" role="group" aria-label="Filter by course">
-    <button type="button" class="overview-course-chip"
-            [class.overview-course-chip--active]="courseFilter() === null"
-            (click)="selectCourse(null)">
-      All courses
-    </button>
-
-    @for (course of courses(); track course.id) {
-      <button type="button" class="overview-course-chip"
-              [class.overview-course-chip--active]="courseFilter() === course.id"
-              [attr.aria-pressed]="courseFilter() === course.id"
-              (click)="selectCourse(course.id)">
-        <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
-                         [name]="course.title"></app-course-icon>
-        {{ course.title }}
+<div class="overview-controls">
+  <nav class="tabs overview-tabs" aria-label="Assignment states">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" class="tabs__item"
+              [class.is-active]="filter() === tab.id"
+              [attr.aria-pressed]="filter() === tab.id"
+              (click)="select(tab.id)">
+        {{ tab.label }}
+        <span class="overview-tabs__count">{{ count(tab.id) }}</span>
       </button>
     }
-  </div>
-}
+  </nav>
+
+  @if (!loading() && courses().length > 1) {
+    <div class="overview-picker" role="group" aria-label="Filter by course">
+      @if (chosen().length > 0) {
+        <button type="button" class="overview-picker__summary"
+                title="Show every course again"
+                (click)="clearCourses()">
+          {{ courseSummary() }}
+        </button>
+      }
+
+      <button type="button" class="overview-picker__more"
+              [class.is-active]="chosen().length > 0"
+              [matMenuTriggerFor]="courseMenu"
+              [attr.aria-label]="'Course filter: ' + courseSummary()"
+              [attr.title]="'Course filter: ' + courseSummary()">
+        <mat-icon>more_horiz</mat-icon>
+      </button>
+
+      <mat-menu #courseMenu="matMenu" class="course-menu">
+        @for (course of courses(); track course.id) {
+          <button mat-menu-item type="button" (click)="toggleCourse(course.id)">
+            <mat-icon class="overview-check" [class.overview-check--on]="isChosen(course.id)">{{ isChosen(course.id) ? 'check' : '' }}</mat-icon>
+            <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
+                             [name]="course.title"></app-course-icon>
+            <span class="overview-menu__label" [title]="course.title">{{ course.title }}</span>
+          </button>
+        }
+      </mat-menu>
+    </div>
+  }
+</div>
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate"></mat-progress-bar>

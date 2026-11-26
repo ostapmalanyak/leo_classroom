@@ -1,5 +1,7 @@
 import { Component, computed, inject, OnInit, signal, Signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { ChronoUnit, Instant } from '@js-joda/core';
 import { firstValueFrom } from 'rxjs';
@@ -52,12 +54,12 @@ interface Section {
  * <para>
  *     The home page counts these and links here, so the number and the list can never be two
  *     different answers. Rows are grouped by course, the way My Assignments reads for a
- *     student, and the course can be narrowed to one at a time.
+ *     student, and the three dots beside the tabs narrow the list to any set of courses.
  * </para>
  */
 @Component({
   selector: 'app-assignment-overview',
-  imports: [RouterLink, MatProgressBar, CourseIcon, EmptyState],
+  imports: [RouterLink, MatIcon, MatMenuModule, MatProgressBar, CourseIcon, EmptyState],
   templateUrl: './assignment-overview.html',
   styleUrl: './assignment-overview.scss'
 })
@@ -79,8 +81,8 @@ export class AssignmentOverview implements OnInit {
   protected readonly loading = signal(true);
   protected readonly filter = signal<AssignmentFilter>('open');
 
-  /** Which course the list is narrowed to; null means every course. */
-  protected readonly courseFilter = signal<number | null>(null);
+  /** The courses the list is narrowed to; empty means every course. */
+  protected readonly courseFilter = signal<readonly number[]>([]);
 
   /** The icon seed of every course, so a row shows the icon that course really has. */
   private readonly iconSeeds = signal<Map<number, string | null>>(new Map());
@@ -113,7 +115,7 @@ export class AssignmentOverview implements OnInit {
       if (!this.inFilter(row, this.filter(), now)) {
         continue;
       }
-      if (filter !== null && row.courseId !== filter) {
+      if (filter.length > 0 && !filter.includes(row.courseId)) {
         continue;
       }
 
@@ -132,6 +134,13 @@ export class AssignmentOverview implements OnInit {
         ...course,
         assignments: course.assignments.sort((left, right) => this.byDeadline(left, right))
       }));
+  });
+
+  /** The courses currently picked, in the order the picker shows them. */
+  protected readonly chosen: Signal<{ id: number; title: string }[]> = computed(() => {
+    const filter = this.courseFilter();
+
+    return this.courses().filter(course => filter.includes(course.id));
   });
 
   protected readonly emptyMessage: Signal<string> = computed(() => {
@@ -154,8 +163,13 @@ export class AssignmentOverview implements OnInit {
     }
 
     const course = this.route.snapshot.queryParamMap.get('course');
-    if (course !== null && /^\d+$/.test(course)) {
-      this.courseFilter.set(Number(course));
+    if (course !== null) {
+      const ids = course.split(',')
+        .map(part => part.trim())
+        .filter(part => /^\d+$/.test(part))
+        .map(Number);
+
+      this.courseFilter.set(ids);
     }
 
     await this.load();
@@ -182,10 +196,40 @@ export class AssignmentOverview implements OnInit {
     void this.syncUrl();
   }
 
-  /** Clicking the active course again clears the filter, so the list always has a way out. */
-  protected selectCourse(courseId: number | null): void {
-    this.courseFilter.set(this.courseFilter() === courseId ? null : courseId);
+  /**
+   * One course in the set, the next one out again. Unticking the last one leaves every course
+   * visible, so the way back is always the same click that brought the reader in.
+   */
+  protected toggleCourse(courseId: number): void {
+    const picked = this.courseFilter();
+
+    this.courseFilter.set(
+      picked.includes(courseId)
+        ? picked.filter(id => id !== courseId)
+        : [...picked, courseId]);
+
     void this.syncUrl();
+  }
+
+  /** The label of the picker: "All courses", one course, or how many are picked. */
+  protected courseSummary(): string {
+    const chosen = this.chosen();
+
+    if (chosen.length === 0) {
+      return 'All courses';
+    }
+
+    return chosen.length === 1 ? chosen[0].title : `${chosen.length} courses`;
+  }
+
+  /** Back to every course, from the label or from unticking the last one. */
+  protected clearCourses(): void {
+    this.courseFilter.set([]);
+    void this.syncUrl();
+  }
+
+  protected isChosen(courseId: number): boolean {
+    return this.courseFilter().includes(courseId);
   }
 
   /** Where a row leads: closed work is reviewed, open work is edited. */
@@ -209,7 +253,7 @@ export class AssignmentOverview implements OnInit {
       relativeTo: this.route,
       queryParams: {
         filter: this.filter() === 'open' ? null : this.filter(),
-        course: this.courseFilter()
+        course: this.courseFilter().length > 0 ? this.courseFilter().join(',') : null
       },
       queryParamsHandling: 'merge',
       replaceUrl: true
