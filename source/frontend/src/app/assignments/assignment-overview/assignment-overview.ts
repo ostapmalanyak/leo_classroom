@@ -14,6 +14,7 @@ import {
   relativeDue,
   shortRemaining
 } from '../../../core/util/assignment-state';
+import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 
 /** The four states a teacher's assignments are read in. */
@@ -47,7 +48,7 @@ interface Row {
  */
 @Component({
   selector: 'app-assignment-overview',
-  imports: [RouterLink, MatProgressBar, EmptyState],
+  imports: [RouterLink, MatProgressBar, CourseIcon, EmptyState],
   templateUrl: './assignment-overview.html',
   styleUrl: './assignment-overview.scss'
 })
@@ -67,6 +68,9 @@ export class AssignmentOverview implements OnInit {
   ];
 
   protected readonly loading = signal(true);
+
+  /** The icon seed of every course, so a row shows the icon that course really has. */
+  private readonly iconSeeds = signal<Map<number, string | null>>(new Map());
   protected readonly filter = signal<AssignmentFilter>('open');
   private readonly rows = signal<Row[]>([]);
 
@@ -106,6 +110,11 @@ export class AssignmentOverview implements OnInit {
     }
 
     await this.load();
+  }
+
+  /** The icon seed of a course, so the row and the course list agree. */
+  protected iconSeed(courseId: number): string | null {
+    return this.iconSeeds().get(courseId) ?? null;
   }
 
   protected count(filter: AssignmentFilter): number {
@@ -171,6 +180,8 @@ export class AssignmentOverview implements OnInit {
 
       return;
     }
+
+    this.iconSeeds.set(new Map(courses.map(course => [course.id, course.iconSeed ?? null])));
 
     const now = this.clock.now();
     const rows: Row[] = [];

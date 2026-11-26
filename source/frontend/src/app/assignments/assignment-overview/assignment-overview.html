@@ -29,10 +29,12 @@
       <li class="next-row">
         <span class="next-row__text">
           <strong>{{ row.title }}</strong>
-          <span class="next-row__course">
-            {{ row.courseTitle }}
+          <span class="next-row__course overview-course">
+            <app-course-icon size="sm" [courseId]="row.courseId" [iconSeed]="iconSeed(row.courseId)"
+                             [name]="row.courseTitle"></app-course-icon>
+            <span>{{ row.courseTitle }}</span>
             @if (row.waiting > 0) {
-              · {{ row.waiting }} waiting for review
+              <span>· {{ row.waiting }} waiting for review</span>
             }
           </span>
         </span>
