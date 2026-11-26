@@ -1,0 +1,28 @@
+// The heading and the state strip read as one block; the list starts below them.
+.overview-head {
+  margin-block-end: var(--space-3);
+}
+
+.overview-lead {
+  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0;
+}
+
+// The tab strip carries the counts of each state, so a reader never has to open one to
+// learn it is empty.
+.overview-tabs {
+  margin-block-end: var(--space-5);
+}
+
+.overview-tabs__count {
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-tabs .tabs__item.is-active .overview-tabs__count {
+  color: var(--color-text-muted);
+}
+
+.overview-list {
+  margin-block-start: var(--space-4);
+}

@@ -1140,6 +1140,7 @@ h2[mat-dialog-title] {
 }
 
 .stat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -1164,6 +1165,24 @@ h2[mat-dialog-title] {
   }
 }
 
+// The arrow that says the number is a way in. It stays faint until the tile is hovered,
+// so four tiles still read as four numbers, not four links.
+.stat__go {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.stat:hover .stat__go,
+.stat:focus-visible .stat__go {
+  opacity: 1;
+  transform: translateX(0.125rem);
+}
+
 .stat__value {
   color: var(--color-text-strong);
   font-size: 1.75rem;
@@ -1174,15 +1193,69 @@ h2[mat-dialog-title] {
 // Only the numbers that ask for attention change colour.
 // The number that is due within a day wears the warm end of the urgency ramp, so the tile
 // and the deadline badges below it read as the same scale.
-.stat--warning .stat__value {
+.stat--warning // The arrow that says the number is a way in. It stays faint until the tile is hovered,
+// so four tiles still read as four numbers, not four links.
+.stat__go {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.stat:hover .stat__go,
+.stat:focus-visible .stat__go {
+  opacity: 1;
+  transform: translateX(0.125rem);
+}
+
+.stat__value {
   color: var(--color-urgency-soon);
 }
 
-.stat--urgent .stat__value {
+.stat--urgent // The arrow that says the number is a way in. It stays faint until the tile is hovered,
+// so four tiles still read as four numbers, not four links.
+.stat__go {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.stat:hover .stat__go,
+.stat:focus-visible .stat__go {
+  opacity: 1;
+  transform: translateX(0.125rem);
+}
+
+.stat__value {
   color: var(--color-urgency-warm);
 }
 
-.stat--danger .stat__value {
+.stat--danger // The arrow that says the number is a way in. It stays faint until the tile is hovered,
+// so four tiles still read as four numbers, not four links.
+.stat__go {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.stat:hover .stat__go,
+.stat:focus-visible .stat__go {
+  opacity: 1;
+  transform: translateX(0.125rem);
+}
+
+.stat__value {
   color: var(--color-urgency-overdue);
 }
 
