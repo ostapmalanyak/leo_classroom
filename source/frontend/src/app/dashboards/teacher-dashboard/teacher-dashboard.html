@@ -22,10 +22,13 @@
     </section>
 
     <section class="teacher-tiles" aria-label="Overview">
-      <app-overview-tile [value]="courses().length" label="Courses" />
-      <app-overview-tile [value]="activeCount()" label="Active assignments" />
-      <app-overview-tile [value]="closingIn24h()" label="Close in 24 hours" [warning]="true" />
-      <app-overview-tile [value]="recentlyMissed()" label="To review" [danger]="true"
+      <app-overview-tile [value]="courses().length" label="Courses" link="/my-courses" />
+      <app-overview-tile [value]="activeCount()" label="Active assignments" link="/assignments"
+                         hint="Assignments of your courses that have not closed yet" />
+      <app-overview-tile [value]="closingIn24h()" label="Close in 24 hours" link="/assignments"
+                         [queryParams]="{ filter: 'closing' }" [warning]="true" />
+      <app-overview-tile [value]="recentlyMissed()" label="To review" link="/assignments"
+                         [queryParams]="{ filter: 'review' }" [danger]="true"
                          hint="Assignments that closed in the last week and are waiting for you" />
     </section>
 

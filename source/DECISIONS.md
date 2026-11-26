@@ -4,6 +4,25 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-11-26 — The overview numbers are links into one assignments page
+
+**Status:** accepted.
+
+The teacher home shows four numbers: courses, open assignments, work closing within a day, and closed work
+waiting for review. A number you cannot open is a dead end - you read "3 to review" and then hunt for which
+three - so every tile now leads to a list, and the two state numbers carry their filter in the URL
+(`/assignments?filter=closing`, `?filter=review`).
+
+There is one page for all four states instead of four pages, because they are the same rows read through
+different filters, and one page keeps the counts, the tabs and the link from home from ever disagreeing.
+The filter lives in the URL so a list can be sent to somebody, and the tab strip shows each count so nobody
+opens a tab to find it empty.
+
+**What would change it:** if a teacher needs to sort or search across all courses in a way the four states
+cannot express, the page grows a query rather than the home growing more tiles.
+
+---
+
 ## 2026-11-25 — Any teacher may set the prank interface, nobody else
 
 **Status:** accepted.
