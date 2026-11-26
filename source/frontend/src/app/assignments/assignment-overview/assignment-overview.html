@@ -17,34 +17,60 @@
   }
 </nav>
 
+@if (!loading() && courses().length > 1) {
+  <div class="overview-courses" role="group" aria-label="Filter by course">
+    <button type="button" class="overview-course-chip"
+            [class.overview-course-chip--active]="courseFilter() === null"
+            (click)="selectCourse(null)">
+      All courses
+    </button>
+
+    @for (course of courses(); track course.id) {
+      <button type="button" class="overview-course-chip"
+              [class.overview-course-chip--active]="courseFilter() === course.id"
+              [attr.aria-pressed]="courseFilter() === course.id"
+              (click)="selectCourse(course.id)">
+        <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
+                         [name]="course.title"></app-course-icon>
+        {{ course.title }}
+      </button>
+    }
+  </div>
+}
+
 @if (loading()) {
   <mat-progress-bar mode="indeterminate"></mat-progress-bar>
 }
 
-@if (!loading() && visible().length === 0) {
+@if (!loading() && sections().length === 0) {
   <app-empty-state [message]="emptyMessage()" icon="task_alt" />
 } @else {
-  <ul class="next-list overview-list">
-    @for (row of visible(); track row.id) {
-      <li class="next-row">
-        <span class="next-row__text">
-          <strong>{{ row.title }}</strong>
-          <span class="next-row__course overview-course">
-            <app-course-icon size="sm" [courseId]="row.courseId" [iconSeed]="iconSeed(row.courseId)"
-                             [name]="row.courseTitle"></app-course-icon>
-            <span>{{ row.courseTitle }}</span>
-            @if (row.waiting > 0) {
-              <span>· {{ row.waiting }} waiting for review</span>
-            }
-          </span>
-        </span>
+  @for (section of sections(); track section.id) {
+    <section class="overview-course">
+      <h2 class="overview-course__title">
+        <app-course-icon size="sm" [courseId]="section.id" [iconSeed]="iconSeed(section.id)"
+                         [name]="section.title"></app-course-icon>
+        <span>{{ section.title }}</span>
+      </h2>
 
-        <span class="pill pill--due"
-              [class]="'pill pill--due due--' + row.urgency"
-              [attr.title]="row.due">{{ row.due }}</span>
+      <ul class="next-list">
+        @for (row of section.assignments; track row.id) {
+          <li class="next-row">
+            <span class="next-row__text">
+              <strong>{{ row.title }}</strong>
+              @if (row.waiting > 0) {
+                <span class="next-row__course">{{ row.waiting }} waiting for review</span>
+              }
+            </span>
 
-        <a class="btn btn--secondary" [routerLink]="target(row)">{{ action(row) }}</a>
-      </li>
-    }
-  </ul>
+            <span class="pill pill--due"
+                  [class]="'pill pill--due due--' + row.urgency"
+                  [attr.title]="row.due">{{ row.due }}</span>
+
+            <a class="btn btn--secondary" [routerLink]="target(row)">{{ action(row) }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 }
