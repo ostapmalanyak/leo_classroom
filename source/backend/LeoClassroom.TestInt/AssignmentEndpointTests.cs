@@ -72,6 +72,62 @@ public sealed class AssignmentEndpointTests(WebApiTestFixture fixture) : WebApiT
     }
 
     [Fact]
+    public async Task PostShare_CopiesTheAssignmentAndTheLastCopyOwnsTheStarter()
+    {
+        AssignmentDto created = await CreateAsOwnerAsync();
+        long otherCourseId = 0;
+        string archive = Path.Combine(StarterArchiveStoragePath, "assignments", "shared.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+        await File.WriteAllTextAsync(archive, "zip", TestCancellationToken);
+        await ModifyDatabaseContentAsync(async context =>
+        {
+            Course first = await context.Courses.FindAsync([_courseId], TestCancellationToken)
+                           ?? throw new InvalidOperationException("seed course is missing");
+            var second = new Course
+            {
+                Title = "Databases", RosterId = first.RosterId, OwnerId = first.OwnerId,
+                CreatedAt = TestClock.GetCurrentInstant()
+            };
+            context.Courses.Add(second);
+            Assignment source = await context.Assignments.FindAsync([created.Id], TestCancellationToken)
+                                ?? throw new InvalidOperationException("created assignment is missing");
+            source.ArchivePath = archive;
+            await context.SaveChangesAsync(TestCancellationToken);
+            otherCourseId = second.Id;
+        });
+
+        var response = await ApiClient.PostAsJsonAsync($"api/assignments/{created.Id}/share",
+                                                       new AssignmentShareRequest([otherCourseId]), JsonOptions,
+                                                       TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        AssignmentDto copy = (await response.Content.ReadFromJsonAsync<AssignmentDto[]>(JsonOptions,
+                                  TestCancellationToken))!.Single();
+        copy.CourseId.Should().Be(otherCourseId);
+        copy.Title.Should().Be(created.Title);
+
+        (await ApiClient.DeleteAsync($"api/assignments/{created.Id}", TestCancellationToken))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        File.Exists(archive).Should().BeTrue("the copy still uses it");
+
+        (await ApiClient.DeleteAsync($"api/assignments/{copy.Id}", TestCancellationToken))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        File.Exists(archive).Should().BeFalse("the last assignment using it is gone");
+    }
+
+    [Fact]
+    public async Task PostShare_WithoutCourses_Returns400()
+    {
+        AssignmentDto created = await CreateAsOwnerAsync();
+
+        var response = await ApiClient.PostAsJsonAsync($"api/assignments/{created.Id}/share",
+                                                       new AssignmentShareRequest([]), JsonOptions,
+                                                       TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task PostArchivePreview_AsOwner_ReturnsPromotedFileList()
     {
         AuthenticateAsTeacher(OwnerIf);

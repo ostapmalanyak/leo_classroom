@@ -4,6 +4,30 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-11-29 — Sharing an assignment makes one copy per course
+
+**Status:** accepted.
+
+`POST /api/assignments/{id}/share` puts a copy of an assignment into each of the given courses. The caller has to
+teach the source assignment and every target course, and owns the copies. It is all or nothing: one failing course
+rolls back the others. A copy keeps the source's settings, deadline and visibility, but not its co-teachers. A
+source whose deadline has passed is refused, like creating an assignment that is born expired.
+
+An assignment still belongs to exactly one course. Acceptances, rosters, access reconciliation, Moodle items and
+downloads all hang off that, so each copy gets its own and no schema change was needed. The price is that the
+copies are independent: editing one does not edit the others.
+
+Copies do share the retained starter ZIP and the starter template repository, because the upload is gone once the
+template exists. The deletion cascade therefore leaves both in place while a surviving assignment names them
+(`GetExternalResourcesByIdsAsync`). A template lives in the organisation of the course that created it, so
+deleting that course while a copy elsewhere survives leaves the organisation behind, which the cascade counts as a
+Forgejo failure.
+
+**What would change it:** teachers needing one edit to reach every course. That means a shared definition the
+per-course assignments point at.
+
+---
+
 ## 2026-11-24 — The git login step shows the commands instead of a script piped into a shell
 
 **Status:** accepted.
