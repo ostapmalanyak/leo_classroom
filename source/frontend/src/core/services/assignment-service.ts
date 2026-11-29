@@ -116,6 +116,11 @@ export class AssignmentService extends BackendServiceBase {
     return this.action(this.http.post(this.buildUrl(`${id}/publish`), {}));
   }
 
+  /** Puts an independent copy into each of the courses; either every course gets one or none does. */
+  public async share(id: number, courseIds: number[]): Promise<ActionResult> {
+    return this.action(this.http.post(this.buildUrl(`${id}/share`), { courseIds }));
+  }
+
   public async remove(id: number): Promise<ActionResult> {
     return this.action(this.http.delete(this.buildUrl(`${id}`)));
   }
