@@ -1,0 +1,16 @@
+<ul class="tiles">
+  @for (course of courses(); track course.id) {
+    <li>
+      <label class="tile">
+        <input class="tile__input" type="checkbox" [checked]="selected().includes(course.id)"
+               (change)="toggle(course.id)">
+        <app-course-icon [courseId]="course.id" [iconSeed]="course.iconSeed ?? null"></app-course-icon>
+        <span class="tile__text">
+          <span class="tile__title" [title]="course.title">{{ course.title }}</span>
+          <span class="tile__roster">{{ course.rosterName }}</span>
+        </span>
+        <mat-icon class="tile__check" aria-hidden="true">check_circle</mat-icon>
+      </label>
+    </li>
+  }
+</ul>
