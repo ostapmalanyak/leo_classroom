@@ -68,12 +68,7 @@
           @if (otherCourses().length > 0) {
             <fieldset class="course-picks">
               <legend class="field__label">Also create in</legend>
-              @for (course of otherCourses(); track course.id) {
-                <label>
-                  <input type="checkbox" [checked]="alsoIn().includes(course.id)" (change)="toggleCourse(course.id)">
-                  <span>{{ course.title }} · {{ course.rosterName }}</span>
-                </label>
-              }
+              <app-course-picker [courses]="otherCourses()" [(selected)]="alsoIn" />
               <p class="edit-hint">Each course gets its own copy. Editing one later does not change the others.</p>
             </fieldset>
           }

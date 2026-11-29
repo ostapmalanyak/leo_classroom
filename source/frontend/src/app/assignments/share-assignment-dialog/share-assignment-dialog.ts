@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { CourseOverview } from '../../../core/services/course-service';
+import { CoursePicker } from '../../shared/course-picker/course-picker';
 
 export interface ShareAssignmentDialogData {
   readonly title: string;
@@ -11,7 +12,7 @@ export interface ShareAssignmentDialogData {
 /** Asks which other courses get a copy of the assignment; closes with their ids. */
 @Component({
   selector: 'app-share-assignment-dialog',
-  imports: [MatButtonModule, MatDialogModule],
+  imports: [MatButtonModule, MatDialogModule, CoursePicker],
   template: `
     <div class="share-dialog">
       <h2 mat-dialog-title>Share to other courses</h2>
@@ -21,16 +22,7 @@ export interface ShareAssignmentDialogData {
           <p>You have no other course to share this assignment with.</p>
         } @else {
           <p>Each course gets its own copy of “{{ data.title }}”. Editing one copy does not change the others.</p>
-          <ul>
-            @for (course of data.courses; track course.id) {
-              <li>
-                <label>
-                  <input type="checkbox" [checked]="selected().includes(course.id)" (change)="toggle(course.id)">
-                  <span>{{ course.title }} · {{ course.rosterName }}</span>
-                </label>
-              </li>
-            }
-          </ul>
+          <app-course-picker [courses]="data.courses" [(selected)]="selected" />
         }
       </mat-dialog-content>
 
@@ -60,20 +52,8 @@ export interface ShareAssignmentDialogData {
         padding: 0;
       }
 
-      ul {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        list-style: none;
-        margin: var(--space-3) 0 0;
-        padding: 0;
-      }
-
-      label {
-        align-items: center;
-        cursor: pointer;
-        display: flex;
-        gap: var(--space-2);
+      app-course-picker {
+        margin-top: var(--space-3);
       }
 
       mat-dialog-actions {
@@ -88,8 +68,4 @@ export interface ShareAssignmentDialogData {
 export class ShareAssignmentDialog {
   protected readonly data = inject<ShareAssignmentDialogData>(MAT_DIALOG_DATA);
   protected readonly selected = signal<number[]>([]);
-
-  protected toggle(id: number): void {
-    this.selected.update(ids => ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id]);
-  }
 }
