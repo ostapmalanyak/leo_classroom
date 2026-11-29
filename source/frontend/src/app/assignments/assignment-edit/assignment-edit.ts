@@ -12,6 +12,7 @@ import {
 import { CourseOverview, CourseService } from '../../../core/services/course-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { isHiddenNow } from '../../../core/util/assignment-state';
+import { CoursePicker } from '../../shared/course-picker/course-picker';
 import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
 
 /** How many issues the form has: the summary and the save button use it. */
@@ -30,7 +31,7 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, MatProgressBar, MarkdownEditor],
+  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, MatProgressBar, MarkdownEditor, CoursePicker],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
@@ -574,10 +575,6 @@ export class AssignmentEdit implements OnInit {
       return;
     }
     this.apply(result);
-  }
-
-  protected toggleCourse(id: number): void {
-    this.alsoIn.update(ids => ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id]);
   }
 
   protected goTo(step: number): void {
