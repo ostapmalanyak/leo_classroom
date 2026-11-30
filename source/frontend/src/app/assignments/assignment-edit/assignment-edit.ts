@@ -9,8 +9,10 @@ import {
   Assignment, AssignmentService, AssignmentWrite, DeadlineKind, DownloadSnapshotMode, RepositoryPreview,
   StarterArchivePreview, StarterSourceKind,
 } from '../../../core/services/assignment-service';
+import { CourseOverview, CourseService } from '../../../core/services/course-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { isHiddenNow } from '../../../core/util/assignment-state';
+import { CoursePicker } from '../../shared/course-picker/course-picker';
 import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
 
 /** How many issues the form has: the summary and the save button use it. */
@@ -29,12 +31,13 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, MatProgressBar, MarkdownEditor],
+  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, MatProgressBar, MarkdownEditor, CoursePicker],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
 export class AssignmentEdit implements OnInit {
   private readonly service = inject(AssignmentService);
+  private readonly courses = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
   private readonly router = inject(Router);
 
@@ -76,6 +79,10 @@ export class AssignmentEdit implements OnInit {
   protected readonly publishTime: WritableSignal<string> = signal('');
   /** A published assignment stays published: students may already have accepted it. */
   protected readonly alreadyPublished: WritableSignal<boolean> = signal(false);
+
+  /** The teacher's other courses: a new assignment can be created in them at the same time. */
+  protected readonly otherCourses: WritableSignal<CourseOverview[]> = signal([]);
+  protected readonly alsoIn: WritableSignal<number[]> = signal([]);
 
   /** Today, so the date input cannot offer a day that has already passed. */
   protected readonly minDate = computed(() => this.formatDate(new Date()));
@@ -545,6 +552,10 @@ export class AssignmentEdit implements OnInit {
 
   public async ngOnInit(): Promise<void> {
     if (!this.isEditMode()) {
+      const courses = await this.courses.getCourses();
+      this.otherCourses.set(
+        (courses ?? []).filter(course => course.id !== Number(this.courseId()) && !course.isReadOnly));
+
       return;
     }
 
@@ -662,7 +673,11 @@ export class AssignmentEdit implements OnInit {
 
       return;
     }
-    this.snackbar.show('Assignment saved');
+    const others = this.alsoIn();
+    const shared = others.length === 0 ? 'ok' : await this.service.share(result.id, others);
+    this.snackbar.show(shared === 'ok'
+      ? 'Assignment saved'
+      : 'Saved here, but not in the other courses. Share it again from this page.');
     await this.router.navigate(['assignments', result.id, 'students']);
   }
 

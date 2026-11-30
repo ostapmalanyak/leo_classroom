@@ -65,6 +65,64 @@ public sealed class AssignmentServiceTests
         new("Algorithms", null, null, deadline, kind, false, StarterSourceKind.DescriptionOnly, null, null,
             false, null, DownloadSnapshotMode.Deadline);
 
+    [Fact]
+    public async Task Share_CopiesIntoEachOtherCourseOnce()
+    {
+        Assignment source = SharedSource();
+        _courseRepo.GetWithTeachersAsync(Arg.Any<long>()).Returns(new ValueTask<Course?>(CourseOwnedByCurrent()));
+
+        var result = await _sut.ShareAsync(AssignmentId, [CourseId, 8, 9, 9]);
+
+        var copies = result.ShouldBe<Success<IReadOnlyCollection<Assignment>>>().Value;
+        copies.Select(c => c.CourseId).Should().Equal(8, 9);
+        copies.Should().OnlyContain(c => c.Title == source.Title && c.ArchivePath == source.ArchivePath
+                                         && c.StarterTemplateRepoUrl == source.StarterTemplateRepoUrl
+                                         && !c.IsPublished);
+        // the source is hidden, so no student of the other courses hears about the copies yet
+        await _notifications.DidNotReceive().EnqueueAssignmentCreatedAsync(Arg.Any<Assignment>());
+    }
+
+    [Fact]
+    public async Task Share_CourseTheCallerDoesNotTeach_IsForbidden()
+    {
+        SharedSource();
+        Course foreign = CourseOwnedByCurrent();
+        foreign.Owner = new User { StudentId = OtherStudentId, FirstName = "O", LastName = "T" };
+        _courseRepo.GetWithTeachersAsync(8).Returns(new ValueTask<Course?>(foreign));
+
+        var result = await _sut.ShareAsync(AssignmentId, [8]);
+
+        result.ShouldBe<Forbidden>();
+        _assignmentRepo.DidNotReceive().Add(Arg.Any<Assignment>());
+    }
+
+    [Fact]
+    public async Task Share_AfterTheDeadline_CreatesNothing()
+    {
+        Assignment source = SharedSource();
+        source.DeadlineKind = DeadlineKind.Soft;
+        source.Deadline = Instant.FromUtc(2026, 6, 12, 12, 0);
+
+        var result = await _sut.ShareAsync(AssignmentId, [8]);
+
+        result.ShouldBe<DeadlinePassed>();
+        _assignmentRepo.DidNotReceive().Add(Arg.Any<Assignment>());
+    }
+
+    private Assignment SharedSource()
+    {
+        var source = new Assignment
+        {
+            Id = AssignmentId, CourseId = CourseId, Title = "Sorting", Slug = "sorting", OwnerId = OwnerId,
+            Owner = new User { StudentId = OwnerStudentId, FirstName = "O", LastName = "W" },
+            ArchivePath = "/archives/a.zip", StarterTemplateRepoUrl = "http://forgejo.test/org/starter.git",
+            IsPublished = false
+        };
+        _assignmentRepo.GetWithTeachersAsync(AssignmentId).Returns(new ValueTask<Assignment?>(source));
+
+        return source;
+    }
+
     [Theory]
     [InlineData(DeadlineKind.Hard, 1)]
     [InlineData(DeadlineKind.Soft, 0)]

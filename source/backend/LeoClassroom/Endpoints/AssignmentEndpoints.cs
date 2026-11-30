@@ -49,6 +49,7 @@ public static class AssignmentEndpoints
             assignments.MapPut("/{id:long:min(1)}", UpdateAssignmentAsync);
             assignments.MapDelete("/{id:long:min(1)}", DeleteAssignmentAsync);
             assignments.MapPost("/{id:long:min(1)}/publish", PublishAssignmentAsync);
+            assignments.MapPost("/{id:long:min(1)}/share", ShareAssignmentAsync);
             assignments.MapPost("/{id:long:min(1)}/teachers", AddCoTeacherAsync);
             assignments.MapDelete("/{id:long:min(1)}/teachers/{userId:long:min(1)}", RemoveCoTeacherAsync);
             assignments.MapGet("/{id:long:min(1)}/students", GetStudentListAsync);
@@ -393,6 +394,37 @@ public static class AssignmentEndpoints
                                                    success => AssignmentDto.FromAssignment(success.Value));
     }
 
+    private static async ValueTask<Results<Ok<IReadOnlyCollection<AssignmentDto>>, ValidationProblem, NotFound,
+            ProblemHttpResult>>
+        ShareAssignmentAsync([FromRoute] long id, [FromBody] AssignmentShareRequest request,
+                             [FromServices] IAssignmentService service,
+                             [FromServices] ITransactionProvider transaction)
+    {
+        if (new AssignmentShareRequest.Validator().Check(request) is { } validationProblem)
+        {
+            return validationProblem;
+        }
+
+        await transaction.BeginTransactionAsync();
+        var result = await service.ShareAsync(id, request.CourseIds);
+
+        // only the success commits, so a failure for one course leaves no copy in any of them
+        return await result.Match<ValueTask<Results<Ok<IReadOnlyCollection<AssignmentDto>>, ValidationProblem,
+            NotFound, ProblemHttpResult>>>(
+            async success =>
+            {
+                await transaction.CommitAsync();
+
+                return TypedResults.Ok<IReadOnlyCollection<AssignmentDto>>(
+                    success.Value.Select(AssignmentDto.FromAssignment).ToArray());
+            },
+            notFound => new(TypedResults.NotFound()),
+            forbidden => new(ApiResults.Forbidden()),
+            error => new(ApiResults.BadGateway(error.Reason)),
+            deadlinePassed => new(TypedResults.ValidationProblem(Validation.Failure(
+                "deadline", "The deadline has passed. Set a new one before sharing."))));
+    }
+
     private static async ValueTask<Results<NoContent, NotFound, ProblemHttpResult>> PublishAssignmentAsync(
         [FromRoute] long id, [FromServices] IAssignmentService service,
         [FromServices] ITransactionProvider transaction)
@@ -510,6 +542,18 @@ public sealed record StarterArchivePreviewDto(string UploadId, string FileName,
                                               IReadOnlyCollection<string> Entries);
 
 public sealed record AcceptLinkDto(long AssignmentId, string AcceptLink);
+
+public sealed record AssignmentShareRequest(IReadOnlyCollection<long> CourseIds)
+{
+    public sealed class Validator : AbstractValidator<AssignmentShareRequest>
+    {
+        public Validator()
+        {
+            RuleFor(r => r.CourseIds).NotEmpty();
+            RuleForEach(r => r.CourseIds).GreaterThan(0);
+        }
+    }
+}
 
 public sealed record AssignmentTeacherRequest(long UserId)
 {

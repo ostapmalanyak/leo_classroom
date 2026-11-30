@@ -10,6 +10,12 @@ using LeoClassroom.Persistence.Util;
 using LeoClassroom.Shared;
 using OneOf;
 using OneOf.Types;
+using ShareResult = OneOf.OneOf<
+    OneOf.Types.Success<System.Collections.Generic.IReadOnlyCollection<LeoClassroom.Persistence.Model.Assignment>>,
+    OneOf.Types.NotFound,
+    LeoClassroom.Shared.Forbidden,
+    LeoClassroom.Services.Forgejo.ForgejoError,
+    LeoClassroom.Services.DeadlinePassed>;
 
 namespace LeoClassroom.Services;
 
@@ -31,10 +37,15 @@ public sealed record AssignmentSettings(
     string? ArchivePath = null,
     string? StarterTemplateRepoUrl = null);
 
+/// <summary>The assignment cannot be shared, because the copies would be born past their deadline</summary>
+public readonly record struct DeadlinePassed;
+
 public interface IAssignmentService
 {
     public ValueTask<OneOf<IReadOnlyCollection<Assignment>, NotFound, Forbidden>> GetForCourseAsync(long courseId);
     public ValueTask<OneOf<Success<Assignment>, NotFound, Forbidden, ForgejoError>> CreateAsync(long courseId, AssignmentSettings settings);
+    /// <summary>Puts an independent copy of the assignment into each of the other courses</summary>
+    public ValueTask<ShareResult> ShareAsync(long id, IReadOnlyCollection<long> courseIds);
     public ValueTask<OneOf<Success<Assignment>, NotFound, Forbidden>> EditAsync(long id, AssignmentSettings settings);
     public ValueTask<OneOf<Assignment, NotFound, Forbidden>> GetForEditAsync(long id);
     public ValueTask<OneOf<Success, NotFound, Forbidden>> PublishAsync(long id);
@@ -125,6 +136,55 @@ internal sealed class AssignmentService(
         }
 
         return new Success<Assignment>(assignment);
+    }
+
+    public async ValueTask<ShareResult> ShareAsync(long id, IReadOnlyCollection<long> courseIds)
+    {
+        Assignment? source = await uow.AssignmentRepository.GetWithTeachersAsync(id);
+        if (source is null)
+        {
+            return new NotFound();
+        }
+        if (!IsOwnerOrCoTeacherOrAdmin(source))
+        {
+            return new Forbidden();
+        }
+
+        Instant now = clock.GetCurrentInstant();
+        if (source.DeadlineKind != DeadlineKind.None && source.Deadline <= now)
+        {
+            return new DeadlinePassed();
+        }
+
+        bool visible = source.IsVisibleAt(now);
+        var settings = new AssignmentSettings(
+            source.Title, source.Description, source.HintsInstructions, source.Deadline, source.DeadlineKind,
+            source.HardDeadlineRevokesRead, source.StarterSourceKind, source.StarterRepoUrl, source.ReadmeMarkdown,
+            source.AutoDeleteEnabled, source.AutoDeleteOn, source.DownloadSnapshotMode,
+            visible, visible ? null : source.PublishAt, source.ArchivePath, source.StarterTemplateRepoUrl);
+
+        var copies = new List<Assignment>();
+        foreach (long courseId in courseIds.Distinct().Where(courseId => courseId != source.CourseId))
+        {
+            // the first failure ends it: the caller's transaction rolls back the copies made before it
+            var created = await CreateAsync(courseId, settings);
+            ShareResult? failure = created.Match<ShareResult?>(
+                success =>
+                {
+                    copies.Add(success.Value);
+
+                    return null;
+                },
+                notFound => (ShareResult) notFound,
+                forbidden => (ShareResult) forbidden,
+                error => (ShareResult) error);
+            if (failure is { } failed)
+            {
+                return failed;
+            }
+        }
+
+        return new Success<IReadOnlyCollection<Assignment>>(copies);
     }
 
     public async ValueTask<OneOf<Success<Assignment>, NotFound, Forbidden>> EditAsync(long id, AssignmentSettings settings)

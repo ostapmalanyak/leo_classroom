@@ -64,6 +64,14 @@
 
           <app-markdown-editor label="Description" [value]="description()" (valueChange)="description.set($event)" />
           <app-markdown-editor label="Hints" [value]="hints()" (valueChange)="hints.set($event)" />
+
+          @if (otherCourses().length > 0) {
+            <fieldset class="course-picks">
+              <legend class="field__label">Also create in</legend>
+              <app-course-picker [courses]="otherCourses()" [(selected)]="alsoIn" />
+              <p class="edit-hint">Each course gets its own copy. Editing one later does not change the others.</p>
+            </fieldset>
+          }
         </section>
       }
 
@@ -393,6 +401,12 @@
             <dt>Title</dt>
             <dd>{{ title().trim() === '' ? '—' : title().trim() }}</dd>
           </div>
+          @if (alsoIn().length > 0) {
+            <div class="summary__row">
+              <dt>Courses</dt>
+              <dd>{{ alsoIn().length + 1 }}</dd>
+            </div>
+          }
           <div class="summary__row">
             <dt>Deadline</dt>
             <dd [class.is-invalid]="deadlineError() !== null">{{ deadlineSummary() }}</dd>
