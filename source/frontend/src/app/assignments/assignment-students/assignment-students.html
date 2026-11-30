@@ -23,6 +23,10 @@
       <mat-menu #moreMenu="matMenu">
         <button type="button" mat-menu-item (click)="handleDownloadAllClicked()">Download all</button>
         <button type="button" mat-menu-item (click)="handleEditClicked()">Edit assignment</button>
+        <!-- a copy would be born expired, so the server refuses it -->
+        <button type="button" mat-menu-item [disabled]="deadlinePassed()" (click)="handleShareClicked()">
+          {{ deadlinePassed() ? 'Share (deadline has passed)' : 'Share to other courses' }}
+        </button>
       </mat-menu>
     </div>
   </header>

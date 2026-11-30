@@ -2,9 +2,11 @@ import {
   Component, computed, DestroyRef, inject, input, InputSignal, OnInit, signal, WritableSignal
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { firstValueFrom } from 'rxjs';
 import {
   Assignment, AssignmentService, CommitSummary, DeadlineKind, FeedbackState, StudentSubmission, SubmissionStatus
 } from '../../../core/services/assignment-service';
@@ -13,6 +15,7 @@ import { NowService } from '../../../core/services/now-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeline';
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
+import { ShareAssignmentDialog } from '../share-assignment-dialog/share-assignment-dialog';
 
 type BadgeTone = 'neutral' | 'danger';
 
@@ -51,6 +54,7 @@ export class AssignmentStudents implements OnInit {
   private readonly courses = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   private readonly clock = inject(NowService);
   private readonly destroyRef = inject(DestroyRef);
   private loadingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -157,6 +161,33 @@ export class AssignmentStudents implements OnInit {
 
   protected async handleDownloadAllClicked(): Promise<void> {
     await this.router.navigate(['assignments', this.id(), 'download']);
+  }
+
+  protected async handleShareClicked(): Promise<void> {
+    const assignment = this.assignment();
+    if (assignment === null) {
+      return;
+    }
+    const courses = await this.courses.getCourses();
+    if (courses === null) {
+      this.snackbar.show('Could not load your courses');
+
+      return;
+    }
+    const picked: number[] | undefined = await firstValueFrom(this.dialog.open(ShareAssignmentDialog, {
+      data: {
+        title: assignment.title,
+        courses: courses.filter(course => course.id !== assignment.courseId && !course.isReadOnly)
+      },
+      width: '32rem'
+    }).afterClosed());
+    if (!picked?.length) {
+      return;
+    }
+    const result = await this.service.share(assignment.id, picked);
+    this.snackbar.show(result === 'ok'
+      ? `Shared to ${picked.length} ${picked.length === 1 ? 'course' : 'courses'}`
+      : 'Could not share the assignment; no course got a copy');
   }
 
   protected async viewAnalytics(row: StudentRow): Promise<void> {

@@ -110,10 +110,18 @@ internal sealed class AssignmentRepository(DbSet<Assignment> assignments) : IAss
     {
         List<AssignmentExternalResources> resources = await assignments.AsNoTracking()
             .Where(a => ids.Contains(a.Id))
-            .Select(a => new AssignmentExternalResources(a.ArchivePath, a.StarterTemplateRepoUrl))
+            // shared copies point at the same starter material: while a surviving assignment uses it, it stays
+            .Select(a => new AssignmentExternalResources(
+                assignments.Any(o => !ids.Contains(o.Id) && o.ArchivePath == a.ArchivePath)
+                    ? null
+                    : a.ArchivePath,
+                assignments.Any(o => !ids.Contains(o.Id) && o.StarterTemplateRepoUrl == a.StarterTemplateRepoUrl)
+                    ? null
+                    : a.StarterTemplateRepoUrl))
             .ToListAsync();
 
-        return resources.AsReadOnly();
+        // two copies deleted together name the same resource, which can only be deleted once
+        return resources.Distinct().ToArray();
     }
 
     public async ValueTask<int> DeleteByIdsAsync(IReadOnlyCollection<long> ids) =>

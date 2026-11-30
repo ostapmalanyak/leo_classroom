@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.tiles {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tile {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  position: relative;
+  transition: background-color var(--transition), border-color var(--transition);
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+  }
+
+  &:has(:checked) {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-input));
+    border-color: var(--color-accent);
+  }
+
+  &:has(:focus-visible) {
+    outline: var(--border-width) solid var(--color-accent);
+  }
+}
+
+// Hidden from sight only: the tile stays a real checkbox for keyboard and screen readers.
+.tile__input {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.tile__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tile__title,
+.tile__roster {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile__title {
+  color: var(--color-text-strong);
+}
+
+.tile__roster {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.tile__check {
+  color: var(--color-accent);
+  flex: none;
+  font-size: var(--icon-md);
+  height: var(--icon-md);
+  visibility: hidden;
+  width: var(--icon-md);
+}
+
+.tile__input:checked ~ .tile__check {
+  visibility: visible;
+}
