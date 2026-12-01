@@ -63,7 +63,6 @@ export class AssignmentEdit implements OnInit {
   protected readonly hardRevokesRead: WritableSignal<boolean> = signal(false);
   protected readonly starterSource: WritableSignal<StarterSourceKind> = signal(StarterSourceKind.DescriptionOnly);
   protected readonly starterRepoUrl: WritableSignal<string> = signal('');
-  protected readonly repoStarterMode: WritableSignal<'repository' | 'archive'> = signal('repository');
   protected readonly archivePreview: WritableSignal<StarterArchivePreview | null> = signal(null);
   protected readonly archiveUploading: WritableSignal<boolean> = signal(false);
   protected readonly archiveUploadError: WritableSignal<string | null> = signal(null);
@@ -95,10 +94,10 @@ export class AssignmentEdit implements OnInit {
   protected readonly isForkRepo = computed(() => this.starterSource() === StarterSourceKind.ForkOwnRepo);
   protected readonly isArchive = computed(() => this.starterSource() === StarterSourceKind.Archive);
 
-  /** Copy and fork starters use either a repository URL or a ZIP upload. */
+  /** A fork starter uses either a repository link or a ZIP upload; a copy only takes a link. */
   protected readonly needsRepoUrl = computed(() => this.isCopyRepo() || this.isForkRepo());
   protected readonly usesArchiveUpload = computed(() =>
-    this.isArchive() || (!this.isEditMode() && this.needsRepoUrl() && this.repoStarterMode() === 'archive'));
+    this.isArchive() || (!this.isEditMode() && this.isForkRepo() && this.archivePreview() !== null));
 
   /**
    * A hard deadline closes the repository, so a fork that keeps receiving pushes from the
@@ -318,19 +317,18 @@ export class AssignmentEdit implements OnInit {
   private dragDepth = 0;
 
   protected readonly starterFilled = computed(() =>
-    this.isArchive() ? this.archivePreview() !== null : this.repoPreview() !== null);
+    this.archivePreview() !== null || (!this.isArchive() && this.repoPreview() !== null));
 
   protected readonly starterPlaceholder = computed(() =>
     this.isArchive() ? 'Drop a ZIP here' : 'Drop a ZIP or paste a repository link');
 
-  protected readonly starterIcon = computed(() => this.isArchive() ? 'folder_zip' : 'repository');
+  protected readonly starterIcon = computed(() => this.archivePreview() !== null ? 'folder_zip' : 'repository');
 
-  protected readonly starterName = computed(() => this.isArchive()
-    ? (this.archivePreview()?.fileName ?? '')
-    : (this.repoPreview()?.fullName ?? ''));
+  protected readonly starterName = computed(() =>
+    this.archivePreview()?.fileName ?? this.repoPreview()?.fullName ?? '');
 
   protected readonly starterMeta = computed(() => {
-    if (this.isArchive()) {
+    if (this.archivePreview() !== null) {
       const bytes = this.archiveBytes();
       const entries = this.archivePreview()?.entries.length ?? 0;
 
@@ -449,7 +447,7 @@ export class AssignmentEdit implements OnInit {
 
   /** Step two is never blocked; the reason lives next to the starter bar instead. */
   protected next(): void {
-    if (this.step() === 1 && (this.isArchive() || this.isForkRepo()) && !this.starterFilled()) {
+    if (this.step() === 1 && !this.isEditMode() && (this.isArchive() || this.isForkRepo()) && !this.starterFilled()) {
       this.starterMessage.set(this.isArchive()
         ? 'Choose a ZIP to continue'
         : 'Choose a ZIP or paste a link to continue');
@@ -512,10 +510,6 @@ export class AssignmentEdit implements OnInit {
     if (kind === StarterSourceKind.ForkOwnRepo && this.deadlineKind() === DeadlineKind.Hard) {
       this.setDeadlineKind(DeadlineKind.Soft);
     }
-  }
-
-  protected setRepoStarterMode(mode: 'repository' | 'archive'): void {
-    this.repoStarterMode.set(mode);
   }
 
   protected async handleArchiveFileChanged(event: Event): Promise<void> {
