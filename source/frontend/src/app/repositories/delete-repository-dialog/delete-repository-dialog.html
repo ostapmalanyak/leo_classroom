@@ -1,0 +1,28 @@
+<div class="delete-dialog">
+  <h2 mat-dialog-title id="delete-repository-title">Delete {{ data.fullName }}</h2>
+
+  <mat-dialog-content>
+    @if (data.assignmentCount === 1) {
+      <p>One of your assignments starts from this repository. Students who have not accepted it yet will no
+        longer be able to.</p>
+    } @else if (data.assignmentCount > 1) {
+      <p>{{ data.assignmentCount }} of your assignments start from this repository. Students who have not
+        accepted them yet will no longer be able to.</p>
+    }
+    <p>The repository is deleted from Forgejo. This cannot be undone.</p>
+    @if (error()) {
+      <p class="delete-dialog__error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="deleting()" (click)="close()">Cancel</button>
+    <button mat-flat-button class="delete-dialog__confirm" type="button" [disabled]="deleting()" (click)="delete()">
+      @if (deleting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" aria-label="Deleting"></mat-progress-spinner>
+      } @else {
+        Delete
+      }
+    </button>
+  </mat-dialog-actions>
+</div>

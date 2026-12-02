@@ -1,116 +1,146 @@
-.intro {
-  color: var(--color-text-muted);
-  margin: 0 0 var(--space-5);
-  max-inline-size: 70ch;
-}
-
-.muted {
-  color: var(--color-text-muted);
-}
+// The rows reuse the shared `next-row` cards of the home pages; only the columns and the lead differ.
 
 .repo-section {
-  margin-block-end: var(--space-6);
-
-  h2 {
-    align-items: center;
-    color: var(--color-text-strong);
-    display: flex;
-    font-size: var(--font-size-h2);
-    gap: var(--space-2);
-    margin: 0 0 var(--space-3);
-  }
-
-  > .muted {
-    margin: 0 0 var(--space-3);
-  }
+  margin-block: var(--space-5) var(--space-6);
 }
 
-.repo-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  list-style: none;
+// The same quiet section heading as "Closing soon" on the teacher's home page.
+.repo-section__head {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+  margin: 0 0 var(--space-3);
+}
+
+.repo-section__empty {
+  color: var(--color-text-muted);
   margin: 0;
-  padding: 0;
 }
 
-// The name and what it is used for on the left, the deletion clock on the right; on a phone the
-// clock drops under the name.
 .repo-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-3) var(--space-4);
+  grid-template-areas: 'lead text delete';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-block: var(--space-2);
 }
 
-.repo-row__main {
-  display: flex;
-  flex: 1 1 20rem;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
+.repo-row--starter {
+  grid-template-areas: 'lead text clock keep delete';
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+}
+
+// The course icon, which opens the course; a repository in the teacher's own account has a plain tile
+// of the same size instead, so the names line up.
+.repo-row__lead {
+  display: inline-flex;
+  grid-area: lead;
+  border-radius: var(--course-avatar-radius);
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+  }
+}
+
+.repo-row__lead--plain {
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: var(--color-bg-input);
+  color: var(--color-text-subtle);
+
+  mat-icon {
+    font-size: 1.25rem;
+    height: 1.25rem;
+    width: 1.25rem;
+  }
+}
+
+.next-row__text {
+  grid-area: text;
 }
 
 .repo-row__name {
-  align-items: center;
-  color: var(--color-text-strong);
-  display: inline-flex;
-  font-weight: var(--font-weight-semibold);
-  gap: var(--space-2);
+  color: inherit;
   min-width: 0;
+  overflow: hidden;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  mat-icon {
-    color: var(--color-text-subtle);
-    flex: none;
-    font-size: 1.125rem;
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
-  &:hover span {
-    text-decoration: underline;
-  }
-}
-
-.repo-row__meta,
-.repo-row__assignments {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.repo-row__assignments a {
-  color: var(--color-accent-hover);
-}
-
-.repo-row__clock {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  justify-content: flex-end;
-
-  .pill {
-    align-self: center;
-
-    mat-icon {
-      font-size: 1rem;
-      height: 1rem;
-      width: 1rem;
+  @media (hover: hover) {
+    &:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
   }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+    border-radius: var(--radius);
+  }
 }
 
-.repo-row__extended {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+.next-row__course {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill--due {
+  grid-area: clock;
+  font-variant-numeric: tabular-nums;
+}
+
+.repo-row__keep {
+  grid-area: keep;
+}
+
+// Deleting is final, so the button stays quiet until it is aimed at.
+.repo-row__delete {
+  grid-area: delete;
+  color: var(--color-text-subtle);
+
+  mat-icon {
+    font-size: 1.25rem;
+    height: 1.25rem;
+    width: 1.25rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+}
+
+// On a phone the clock and "Keep a year" move to a line of their own under the name; the delete button
+// stays on the first line, away from "Keep a year", so neither is hit on the way to the other.
+@media (width <= 36rem) {
+  .repo-row--starter {
+    grid-template-areas:
+      'lead text text delete'
+      'clock clock keep keep';
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .repo-row--starter .pill--due {
+    justify-self: start;
+  }
+
+  .repo-row--starter .repo-row__keep {
+    justify-self: end;
+  }
+
+  // the shared rows give every button a full line of its own on a phone; these keep their cell
+  .repo-row .repo-row__keep {
+    grid-area: keep;
+  }
+
+  .repo-row .repo-row__delete {
+    grid-area: delete;
+  }
 }
 
 .empty {

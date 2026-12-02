@@ -30,7 +30,13 @@ the row only once no assignment uses the repository any more - from then on it i
 never deleted automatically.
 
 The *Repositories* page also lists every repository in the teacher's own Forgejo account with its fork count,
-without a clock. Students do not get the page and their repositories are never deleted by this.
+without a clock. Students do not get the page and their repositories are never deleted by this. From the same
+page a teacher can delete a repository at once: one in their own account, or a starter they teach with, with
+the same effect on its assignments as the automatic deletion.
+
+The assignment form no longer offers the per-assignment *Auto-delete* switch, which deleted the students'
+repositories; cleaning up is now the starters' clock. The stored setting and its job are untouched, so an
+assignment that had it switched on keeps it.
 
 **What would change it:** courses needing a starter kept regardless of use (a per-course exemption), or Forgejo
 storage pressure calling for a shorter period.

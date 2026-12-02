@@ -11,14 +11,13 @@ using OneOf.Types;
 
 namespace LeoClassroom.Services;
 
-public sealed record StarterAssignment(long Id, string Title, long CourseId, string CourseTitle);
+/// <param name="CourseIconSeed">The seed of the course's icon; null for a course that predates seeds</param>
+public sealed record StarterAssignment(long Id, string Title, long CourseId, string CourseTitle, string? CourseIconSeed);
 
-/// <param name="StudentCount">How many students accepted an assignment seeded from it, in every course</param>
-/// <param name="LastUsedAt">When the last of them accepted; null while nobody has</param>
+/// <param name="LastUsedAt">When a student last accepted an assignment seeded from it; null while nobody has</param>
 /// <param name="IsExtended">Whether a teacher's extension, not the last use, decides the deletion date</param>
 /// <param name="Assignments">The caller's assignments that use it</param>
 public sealed record StarterRetention(
-    int StudentCount,
     Instant? LastUsedAt,
     Instant DeleteOn,
     bool IsExtended,
@@ -52,6 +51,16 @@ public interface IStarterRepoService
     ///     is not such a starter, so the answer does not reveal other teachers' starters
     /// </summary>
     public ValueTask<OneOf<StarterRetentionExtended, NotFound>> ExtendAsync(string owner, string name);
+
+    /// <summary>
+    ///     Deletes a repository in the caller's own account, or a starter of an assignment the caller teaches, now
+    ///     rather than when its clock runs out; NotFound for anything else, like <see cref="ExtendAsync" />
+    /// </summary>
+    /// <remarks>
+    ///     A deleted starter leaves its assignments in place, exactly as the automatic deletion does: a student who
+    ///     accepts one afterwards gets a provisioning failure.
+    /// </remarks>
+    public ValueTask<OneOf<Success, NotFound, ForgejoError>> DeleteAsync(string owner, string name);
 }
 
 internal sealed class StarterRepoService(
@@ -110,6 +119,33 @@ internal sealed class StarterRepoService(
                                 });
 
         return new StarterRetentionExtended(extended);
+    }
+
+    public async ValueTask<OneOf<Success, NotFound, ForgejoError>> DeleteAsync(string owner, string name)
+    {
+        var repo = new LocalRepo(owner, name).Normalized();
+        bool isMine = string.Equals(repo.Owner, currentUser.StudentId, StringComparison.OrdinalIgnoreCase);
+        StarterGroup? starter = (await GetTaughtStartersAsync()).FirstOrDefault(g => g.Repo == repo);
+        if (!isMine && starter is null)
+        {
+            return new NotFound();
+        }
+
+        OneOf<Success, ForgejoError> deleted = await forgejo.DeleteRepoAsync(repo.Owner, repo.Name);
+        if (deleted.Failure is { } failed)
+        {
+            return failed;
+        }
+
+        var metadata = new Dictionary<string, string> { ["reason"] = "deleted by hand" };
+        if (starter is not null)
+        {
+            metadata["assignments"] = string.Join(',', starter.Usages.Select(u => u.AssignmentId));
+        }
+
+        await audit.RecordAsync(AuditAction.RepositoryDeleted, "Repository", repo.FullName, metadata);
+
+        return new Success();
     }
 
     private async ValueTask<IReadOnlyList<StarterGroup>> GetTaughtStartersAsync()
@@ -187,11 +223,10 @@ internal sealed class StarterRepoService(
                     .OrderBy(u => u.CourseTitle)
                     .ThenBy(u => u.AssignmentTitle)
                     .Select(u => new StarterAssignment(u.AssignmentId, u.AssignmentTitle, u.CourseId,
-                                                       u.CourseTitle))
+                                                       u.CourseTitle, u.CourseIconSeed))
         ];
 
-        return new StarterRetention(group.StudentCount, group.LastUsedAt, deleteOn, deleteOn > computed,
-                                    assignments);
+        return new StarterRetention(group.LastUsedAt, deleteOn, deleteOn > computed, assignments);
     }
 
     private static LocalRepo KeyOf(ForgejoRepo repo)

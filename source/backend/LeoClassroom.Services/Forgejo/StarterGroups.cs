@@ -11,8 +11,6 @@ public sealed record StarterGroup(LocalRepo Repo, IReadOnlyList<StarterUsage> Us
 {
     public Instant? LastUsedAt => Usages.Max(u => u.LastAcceptedAt);
 
-    public int StudentCount => Usages.Sum(u => u.AcceptanceCount);
-
     public bool IsTaughtByTeacher => Usages.Any(u => u.TaughtByTeacher);
 }
 

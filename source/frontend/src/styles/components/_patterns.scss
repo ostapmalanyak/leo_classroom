@@ -186,6 +186,15 @@
   padding-inline: 0;
 }
 
+// After the variants, so a disabled primary does not keep its accent fill or hover; matches the Material buttons.
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  border-color: var(--color-border);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
 .input {
   @include mixins.field-box;
   @include mixins.focus-ring;

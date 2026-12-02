@@ -7,6 +7,7 @@ import { BackendServiceBase } from './backend-service-base';
 import { InstantSchema } from '../util/zod-schemas';
 
 export type ExtendResult = { deleteOn: Instant } | 'not-found' | null;
+export type DeleteResult = 'deleted' | 'not-found' | null;
 
 /** The teacher's repositories and the deletion clock of the starter repositories among them. */
 @Injectable({
@@ -45,18 +46,33 @@ export class RepositoryService extends BackendServiceBase {
       throw error;
     }
   }
+
+  /** Deletes the repository in Forgejo right away; 'not-found' when the caller may not (any more). */
+  public async delete(owner: string, name: string): Promise<DeleteResult> {
+    const action = `${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+    try {
+      await firstValueFrom(this.http.delete(this.buildUrl(action)));
+
+      return 'deleted';
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        return error.status === 404 ? 'not-found' : null;
+      }
+      throw error;
+    }
+  }
 }
 
 const starterAssignmentZod = z.object({
   id: z.number(),
   title: z.string(),
   courseId: z.number(),
-  courseTitle: z.string()
+  courseTitle: z.string(),
+  courseIconSeed: z.string().nullable()
 });
 export type StarterAssignment = z.infer<typeof starterAssignmentZod>;
 
 const starterRetentionZod = z.object({
-  studentCount: z.number(),
   lastUsedAt: InstantSchema.nullable(),
   deleteOn: InstantSchema,
   isExtended: z.boolean(),

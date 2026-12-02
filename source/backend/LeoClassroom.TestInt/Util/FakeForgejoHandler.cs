@@ -4,9 +4,9 @@ using System.Text;
 namespace LeoClassroom.TestInt.Util;
 
 /// <summary>
-///     Stands in for Forgejo, which is never reachable in a test. It answers only the read-only lookups the
-///     endpoints under test depend on - every user has an account owning one repository called <c>notes</c>,
-///     every repository exists and has no commits yet - and every other call fails the same way the unreachable
+///     Stands in for Forgejo, which is never reachable in a test. It answers only the calls the endpoints under
+///     test depend on - every user has an account owning one repository called <c>notes</c>, every repository
+///     exists, has no commits yet and can be deleted - and every other call fails the same way the unreachable
 ///     test host does.
 /// </summary>
 internal sealed class FakeForgejoHandler : HttpMessageHandler
@@ -42,6 +42,11 @@ internal sealed class FakeForgejoHandler : HttpMessageHandler
             {
                 return Json(Repo(segments[0], segments[1]));
             }
+        }
+        if (request.Method == HttpMethod.Delete && path.StartsWith(ReposPrefix, StringComparison.Ordinal)
+                                                && path[ReposPrefix.Length..].Split('/').Length == 2)
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
         }
 
         throw new HttpRequestException($"Forgejo is not available in tests ({request.Method} {path})");

@@ -22,7 +22,30 @@ public static class StarterRepoEndpoints
 
             repos.MapGet("/", ListAsync);
             repos.MapPost("/{owner:minlength(1)}/{name:minlength(1)}/extend", ExtendAsync);
+            repos.MapDelete("/{owner:minlength(1)}/{name:minlength(1)}", DeleteAsync);
         }
+    }
+
+    private static async ValueTask<Results<NoContent, NotFound, ProblemHttpResult>> DeleteAsync(
+        [FromRoute] string owner, [FromRoute] string name, [FromServices] IStarterRepoService service,
+        [FromServices] ITransactionProvider transaction)
+    {
+        // the transaction only covers the audit record: like deleting an assignment, the Forgejo deletion
+        // cannot be rolled back, and a repository that is already gone counts as deleted
+        await transaction.BeginTransactionAsync();
+        var result = await service.DeleteAsync(owner, name);
+
+        return await result.Match<ValueTask<Results<NoContent, NotFound, ProblemHttpResult>>>(
+            async deleted =>
+            {
+                await transaction.CommitAsync();
+
+                return TypedResults.NoContent();
+            },
+            notFound => ValueTask.FromResult<Results<NoContent, NotFound, ProblemHttpResult>>(
+                TypedResults.NotFound()),
+            error => ValueTask.FromResult<Results<NoContent, NotFound, ProblemHttpResult>>(
+                ApiResults.BadGateway("Forgejo could not delete the repository.")));
     }
 
     private static async ValueTask<Results<Ok<IReadOnlyList<OwnedRepository>>, ProblemHttpResult>> ListAsync(
