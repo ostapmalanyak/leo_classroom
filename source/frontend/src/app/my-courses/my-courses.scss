@@ -204,7 +204,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 
   .course-card__heading {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 2.25rem;
   }
 }
 
@@ -244,6 +244,9 @@
     justify-content: space-between;
     min-width: 0;
     width: 100%;
+
+    // The dots float over the card, so the name stops before them instead of running underneath.
+    padding-inline-end: 2.25rem;
   }
 
   // A narrow column has no room for "Operating Systems" on one line, and an ellipsis hides
@@ -316,6 +319,7 @@
   &__meta {
     color: var(--color-text-muted);
     font-size: var(--course-meta-font-size);
+    margin-block-start: 0.35rem;
   }
 }
 
