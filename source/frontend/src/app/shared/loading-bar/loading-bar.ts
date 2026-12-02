@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, InputSignal, signal
 } from '@angular/core';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingService } from '../../../core/services/loading-service';
 
 /**
  * Only `inline` and `compact` take room in the layout; every other variant overlays it, so a bar that
@@ -97,6 +98,14 @@ export class LoadingBar {
   protected readonly showsText = computed(() => this.variant() === 'inline' || this.variant() === 'compact');
 
   public constructor() {
+    const loadingService = inject(LoadingService);
+    // While this bar is on, the global one stays away (see LoadingService). It claims from the moment it
+    // is loading, not from when it appears: during its delay neither bar shows, which is what the delay is for.
+    effect(onCleanup => {
+      if (this.variant() !== 'global' && this.loading()) {
+        onCleanup(loadingService.claimLocal());
+      }
+    });
     effect(() => {
       const loading = this.loading();
       const delay = this.delay();
