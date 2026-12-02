@@ -1,36 +1,31 @@
-.cards {
-  display: flex;
-  flex-wrap: wrap;
+.choices {
+  display: grid;
   gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  max-inline-size: 48rem;
 }
 
-.card-link {
-  text-decoration: none;
-  color: inherit;
-}
-
-.card-link mat-card {
-  width: var(--card-width);
-}
-
-mat-card-content {
+.choice {
+  align-items: center;
+  color: var(--color-text-strong);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
-}
-
-mat-icon {
-  width: var(--icon-lg);
-  height: var(--icon-lg);
-  font-size: var(--icon-lg);
-}
-
-.title {
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-}
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  text-decoration: none;
 
-.description {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  mat-icon {
+    color: var(--color-accent-hover);
+    font-size: 2.5rem;
+    height: 2.5rem;
+    width: 2.5rem;
+  }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+  }
 }

@@ -1,0 +1,93 @@
+<div class="page-header">
+  <h1>Repositories</h1>
+</div>
+
+<p class="intro">
+  A starter repository is the one your students' repositories are copied or forked from. Once no student has
+  accepted an assignment that uses it for two years, it is deleted automatically, and you get an e-mail a month
+  before. Keep one for another year at any time.
+</p>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (failed()) {
+  <div class="empty card-surface" role="alert">
+    <span class="empty__icon" aria-hidden="true">
+      <mat-icon>cloud_off</mat-icon>
+    </span>
+    <p class="empty__text">Your repositories could not be loaded from Forgejo.</p>
+    <button class="btn btn--secondary" type="button" (click)="load()">Try again</button>
+  </div>
+} @else if (!loading()) {
+  <section class="repo-section" aria-labelledby="starters-heading">
+    <h2 id="starters-heading">Starter repositories <span class="pill">{{ starters().length }}</span></h2>
+
+    @if (starters().length === 0) {
+      <p class="muted">None of the assignments you teach copy or fork a repository.</p>
+    } @else {
+      <ul class="repo-list">
+        @for (repo of starters(); track repo.fullName) {
+          <li class="repo-row card-surface">
+            <div class="repo-row__main">
+              <a class="repo-row__name" [href]="repo.htmlUrl" target="_blank" rel="noopener">
+                <mat-icon aria-hidden="true">{{ repo.isOwnedByMe ? 'person' : 'groups' }}</mat-icon>
+                <span>{{ repo.fullName }}</span>
+              </a>
+              <span class="repo-row__meta">
+                {{ studentsLabel(repo.starter) }} · {{ forksLabel(repo) }} · {{ lastUsedLabel(repo.starter) }}
+              </span>
+              @if (repo.starter.assignments.length > 0) {
+                <span class="repo-row__assignments">
+                  Used by
+                  @for (assignment of repo.starter.assignments; track assignment.id; let last = $last) {
+                    <a [routerLink]="['/assignments', assignment.id, 'students']">{{ assignment.title }}</a>
+                    <span class="muted"> ({{ assignment.courseTitle }})</span>{{ last ? '' : ', ' }}
+                  }
+                </span>
+              }
+            </div>
+
+            <div class="repo-row__clock">
+              <span class="pill pill--{{ urgency(repo) }}" [matTooltip]="'Deleted on ' + dateLabel(repo.starter.deleteOn)">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                Deleted {{ countdown(repo.starter.deleteOn) }}
+              </span>
+              @if (repo.starter.isExtended) {
+                <span class="repo-row__extended">Extended</span>
+              }
+              <button class="btn btn--secondary" type="button"
+                      [disabled]="isExtending(repo) || !canExtend(repo)"
+                      [matTooltip]="canExtend(repo) ? '' : 'Already kept as long as possible'"
+                      (click)="extend(repo)">
+                {{ isExtending(repo) ? 'Extending…' : 'Keep 1 more year' }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="repo-section" aria-labelledby="others-heading">
+    <h2 id="others-heading">Other repositories in your account <span class="pill">{{ others().length }}</span></h2>
+    <p class="muted">These are not starters of any assignment, so they are never deleted automatically.</p>
+
+    @if (others().length > 0) {
+      <ul class="repo-list">
+        @for (repo of others(); track repo.fullName) {
+          <li class="repo-row card-surface">
+            <div class="repo-row__main">
+              <a class="repo-row__name" [href]="repo.htmlUrl" target="_blank" rel="noopener">
+                <mat-icon aria-hidden="true">{{ repo.isPrivate ? 'lock' : 'public' }}</mat-icon>
+                <span>{{ repo.fullName }}</span>
+              </a>
+              <span class="repo-row__meta">{{ repo.isPrivate ? 'Private' : 'Public' }} · {{ forksLabel(repo) }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
