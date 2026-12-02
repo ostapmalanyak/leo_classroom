@@ -180,7 +180,7 @@
 
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
 
   @media (width <= 24rem) {
     .course-card {
@@ -190,17 +190,32 @@
   }
 }
 
-// The compact size: a step down from the classic tile, so three or four fit across a laptop
-// screen without the icon and title shrinking into nothing.
+// The normal tile is the biggest size there is. This is the step below it: clearly narrower,
+// two more across a laptop screen. The name gets two lines instead of an ellipsis, because a
+// narrow tile has no room for one.
 .course-grid--compact {
-  --course-avatar-size: 4rem;
-  --course-content-gap: 0.875rem;
-  --course-card-padding: 1rem;
-  --course-title-font-size: 1.05rem;
-  --course-meta-font-size: 0.8125rem;
+  --course-avatar-size: 3rem;
+  --course-content-gap: 0.75rem;
+  --course-card-padding: 0.875rem;
+  --course-title-font-size: 0.95rem;
+  --course-meta-font-size: 0.75rem;
 
   gap: var(--space-3);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+
+  .course-card__heading {
+    padding-inline-end: 1.75rem;
+  }
+
+  .course-card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }
 
 // The card surface itself comes from the shared card style, so a course tile looks like
