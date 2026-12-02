@@ -21,6 +21,7 @@ import {
 } from 'keycloak-angular';
 import { routes } from './app.routes';
 import { backendOrigin, keycloakConfig } from '../core/auth/auth-config';
+import { loadingInterceptor } from '../core/services/loading-service';
 
 registerLocaleData(localeDeAt, 'de-AT');
 
@@ -68,7 +69,7 @@ export function createAppConfig(): ApplicationConfig {
       },
       provideZonelessChangeDetection(),
       provideRouter(routes, withComponentInputBinding()),
-      provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),
+      provideHttpClient(withInterceptors([loadingInterceptor, includeBearerTokenInterceptor])),
       provideDateFnsAdapter(),
       // The interface is English and there is no translation system, but the users are at an Austrian
       // school: dates, numbers and the euro amounts below read natively in de-AT. Change this one line to

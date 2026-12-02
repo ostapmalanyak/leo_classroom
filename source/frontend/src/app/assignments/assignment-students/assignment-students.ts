@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { firstValueFrom } from 'rxjs';
 import {
   Assignment, AssignmentService, CommitSummary, DeadlineKind, FeedbackState, StudentSubmission, SubmissionStatus
@@ -45,7 +45,7 @@ const AVATAR_STACK = 3;
  */
 @Component({
   selector: 'app-assignment-students',
-  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatProgressBar, DeadlineTimeline, GitLoginStep],
+  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep],
   templateUrl: './assignment-students.html',
   styleUrl: './assignment-students.scss'
 })
@@ -62,6 +62,9 @@ export class AssignmentStudents implements OnInit {
   public readonly id: InputSignal<string> = input.required<string>();
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
+  /** The row whose review pull request is being opened; Forgejo takes a moment to create it. */
+  protected readonly openingPr: WritableSignal<number | null> = signal(null);
+  protected readonly sharing: WritableSignal<boolean> = signal(false);
   /** Only a load that actually takes a moment earns a bar; anything faster would just flash. */
   protected readonly showLoading: WritableSignal<boolean> = signal(false);
   protected readonly assignment: WritableSignal<Assignment | null> = signal(null);
@@ -184,7 +187,9 @@ export class AssignmentStudents implements OnInit {
     if (!picked?.length) {
       return;
     }
+    this.sharing.set(true);
     const result = await this.service.share(assignment.id, picked);
+    this.sharing.set(false);
     this.snackbar.show(result === 'ok'
       ? `Shared to ${picked.length} ${picked.length === 1 ? 'course' : 'courses'}`
       : 'Could not share the assignment; no course got a copy');
@@ -219,7 +224,9 @@ export class AssignmentStudents implements OnInit {
     if (row.acceptanceId === null) {
       return;
     }
+    this.openingPr.set(row.acceptanceId);
     const result = await this.service.openFeedbackPr(row.acceptanceId);
+    this.openingPr.set(null);
     if (result === 'forbidden' || result === 'not-found' || result === null) {
       this.snackbar.show('Could not open the review pull request');
 

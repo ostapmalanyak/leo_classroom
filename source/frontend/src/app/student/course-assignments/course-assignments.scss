@@ -438,3 +438,8 @@
   align-items: center;
   justify-content: center;
 }
+
+// "Publish now" and "Publishing…" take the same room, so the card does not reflow on click.
+.publish-action {
+  min-inline-size: 8.5rem;
+}

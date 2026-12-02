@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CourseManagementService } from '../../../core/services/course-management-service';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
 export interface DeleteCourseDialogData {
@@ -15,7 +15,7 @@ export interface DeleteCourseDialogData {
 
 @Component({
   selector: 'app-delete-course-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatProgressSpinnerModule, CourseIcon],
+  imports: [MatButtonModule, MatDialogModule, LoadingBar, CourseIcon],
   templateUrl: './delete-course-dialog.html',
   styleUrl: './delete-course-dialog.scss'
 })

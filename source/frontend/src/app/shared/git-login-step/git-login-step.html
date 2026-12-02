@@ -102,9 +102,12 @@
         }
 
         @if (phase() === 'fresh' && !mac()) {
-          <button type="button" class="git-step__confirm" (click)="done()" [disabled]="saving()">
-            Done, I ran it
-          </button>
+          <span class="git-step__confirm-wrap loading-edge-wrap">
+            <button type="button" class="git-step__confirm" (click)="done()" [disabled]="saving()">
+              {{ saving() ? 'Checking…' : 'Done, I ran it' }}
+            </button>
+            <app-loading-bar variant="edge" [loading]="saving()" message="Checking your git login" />
+          </span>
         }
 
         @if (allowSkip() && !ready()) {

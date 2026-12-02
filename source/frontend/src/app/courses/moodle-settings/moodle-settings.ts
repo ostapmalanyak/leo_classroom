@@ -4,13 +4,13 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { MoodleService } from '../../../core/services/moodle-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
 @Component({
   selector: 'app-moodle-settings',
-  imports: [FormsModule, MatSlideToggle, MatFormField, MatLabel, MatInput, MatButton, MatProgressBar],
+  imports: [FormsModule, MatSlideToggle, MatFormField, MatLabel, MatInput, MatButton, LoadingBar],
   templateUrl: './moodle-settings.html',
   styleUrl: './moodle-settings.scss'
 })

@@ -113,19 +113,7 @@ mat-dialog-content {
     }
   }
 
-  &__spinner {
-    display: grid;
-    inset: 0;
-    place-items: center;
-    position: absolute;
 
-    mat-progress-spinner {
-      box-sizing: border-box;
-      height: 2.5rem;
-      transform-origin: center;
-      width: 2.5rem;
-    }
-  }
 
   h3 {
     color: var(--color-text-strong);
