@@ -74,16 +74,37 @@
     }
 
     @case ('clone') {
-      <section class="next" [class.next--locked]="!gitReady()" [attr.inert]="gitReady() ? null : ''">
+      <section class="next">
         <p class="next__label">
-          Next: clone your repository
+          Next: clone your repository with
           @if (gitIcon(); as icon) {
             <mat-icon class="next__git-lock" [class.next__git-lock--accent]="gitReady()"
                       aria-hidden="true">{{ icon }}</mat-icon>
           }
         </p>
 
-        <div class="code" [class.code--dim]="locked()">
+        <div class="protocol-choice" role="group" aria-label="Git connection method">
+          <button type="button" class="protocol-choice__option"
+                  [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
+                  [attr.aria-pressed]="cloneProtocol() === 'https'"
+                  (click)="setCloneProtocol('https')">HTTPS</button>
+          @if (sshUrl()) {
+            <button type="button" class="protocol-choice__option"
+                    [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
+                    [attr.aria-pressed]="cloneProtocol() === 'ssh'"
+                    (click)="setCloneProtocol('ssh')">SSH</button>
+          }
+        </div>
+        @if (cloneProtocol() === 'ssh') {
+          <p class="next__hint">
+            SSH uses a key from your computer, not your git password.
+            <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
+            before cloning. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
+            only the <code>.pub</code> file. Never share your private key.
+          </p>
+        }
+
+        <div class="code" [class.code--dim]="locked() || !gitReady()" [attr.inert]="gitReady() ? null : ''">
           <code class="code__text">{{ cloneCommands() }}</code>
           <button type="button" class="code__copy" (click)="copyBlock(cloneCommands())"
                   [attr.aria-label]="copied() ? 'Copied' : 'Copy clone commands'">
@@ -109,11 +130,31 @@
 
     @case ('push') {
       <section class="next">
-        <p class="next__label">Next: push your work</p>
+        <p class="next__label">Next: push your work with</p>
+        <div class="protocol-choice" role="group" aria-label="Git connection method">
+          <button type="button" class="protocol-choice__option"
+                  [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
+                  [attr.aria-pressed]="cloneProtocol() === 'https'"
+                  (click)="setCloneProtocol('https')">HTTPS</button>
+          @if (sshUrl()) {
+            <button type="button" class="protocol-choice__option"
+                    [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
+                    [attr.aria-pressed]="cloneProtocol() === 'ssh'"
+                    (click)="setCloneProtocol('ssh')">SSH</button>
+          }
+        </div>
+        @if (cloneProtocol() === 'ssh') {
+          <p class="next__hint">
+            SSH uses a key from your computer, not your git password.
+            <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
+            before pushing. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
+            only the <code>.pub</code> file. Never share your private key.
+          </p>
+        }
 
         <div class="code" [class.code--dim]="locked()">
-          <code class="code__text">{{ pushCommands }}</code>
-          <button type="button" class="code__copy" (click)="copyBlock(pushCommands)"
+          <code class="code__text">{{ pushCommands() }}</code>
+          <button type="button" class="code__copy" (click)="copyBlock(pushCommands())"
                   [attr.aria-label]="copied() ? 'Copied' : 'Copy push commands'">
             <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
           </button>
