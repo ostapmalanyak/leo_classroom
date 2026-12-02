@@ -21,6 +21,15 @@ type Issue = { message: string; field: 'title' | 'date' | 'time' | 'url' | 'publ
 /** When students get to see the assignment. */
 type Visibility = 'now' | 'date' | 'manual';
 
+/** One line of the starter archive tree: a name with the depth it sits at. */
+interface ArchiveRow {
+  path: string;
+  name: string;
+  depth: number;
+  folder: boolean;
+  icon: string;
+}
+
 const MAX_TITLE_LENGTH = 100;
 const MAX_YEARS_AHEAD = 5;
 
@@ -105,6 +114,30 @@ export class AssignmentEdit implements OnInit {
 
   /** A fork starter uses either a repository link or a ZIP upload; a copy only takes a link. */
   protected readonly needsRepoUrl = computed(() => this.isCopyRepo() || this.isForkRepo());
+
+  /**
+   * One sentence that says what the chosen starter leaves the students with.
+   * A ZIP means two different things in this form - a file students download, or the source of the
+   * shared starter repository - so the sentence is always on screen, not only in the drop hint.
+   */
+  protected readonly starterOutcome = computed(() => {
+    if (this.isArchive()) {
+      return 'Students download this ZIP. No repository is created and nothing is committed.';
+    }
+    if (this.usesArchiveUpload()) {
+      return this.isForkRepo()
+        ? 'A starter repository is created from this ZIP; each student forks it.'
+        : 'A starter repository is created from this ZIP; each student gets a private copy.';
+    }
+    if (this.isForkRepo()) {
+      return 'Each student forks this repository into their own account.';
+    }
+    if (this.isCopyRepo()) {
+      return 'Each student gets a private copy of this repository.';
+    }
+
+    return 'No repository and no ZIP: students work from the description alone.';
+  });
   protected readonly usesArchiveUpload = computed(() =>
     this.isArchive() || (!this.isEditMode() && this.isForkRepo() && this.archivePreview() !== null));
 
@@ -301,12 +334,12 @@ export class AssignmentEdit implements OnInit {
 
   protected readonly starterSummary = computed(() => {
     if (this.isArchive()) {
-      const entries = this.archivePreview()?.entries.length;
-
-      return entries === undefined ? 'Downloadable ZIP archive' : `Downloadable ZIP · ${entries} entries`;
+      return 'Download-only ZIP';
     }
     if (this.usesArchiveUpload()) {
-      return this.isForkRepo() ? 'Fork repository from ZIP' : 'Copy repository from ZIP';
+      return this.isForkRepo()
+        ? 'Fork repository, built from your ZIP'
+        : 'Copy repository, built from your ZIP';
     }
     if (this.isForkRepo()) {
       return 'Fork own repository';
@@ -339,11 +372,11 @@ export class AssignmentEdit implements OnInit {
   protected readonly starterMeta = computed(() => {
     if (this.archivePreview() !== null) {
       const bytes = this.archiveBytes();
-      const entries = this.archivePreview()?.entries.length ?? 0;
+      const files = AssignmentEdit.plural(this.fileCount(), 'file');
+      const folders = AssignmentEdit.plural(this.folderCount(), 'folder');
+      const size = bytes === null ? null : AssignmentEdit.sizeLabel(bytes);
 
-      return [bytes === null ? null : AssignmentEdit.sizeLabel(bytes), `${entries} ${entries === 1 ? 'entry' : 'entries'}`]
-        .filter(part => part !== null)
-        .join(' · ');
+      return [files, folders, size].filter(part => part !== null).join(' · ');
     }
 
     const repo = this.repoPreview();
@@ -354,19 +387,52 @@ export class AssignmentEdit implements OnInit {
     return `${repo.defaultBranch} · ${repo.private ? 'private' : 'public'} · ${AssignmentEdit.plural(repo.files, 'file')}`;
   });
 
-  protected readonly treeShown = computed(() => (this.archivePreview()?.entries ?? []).slice(0, 12));
+  protected readonly treeEntries = computed<ArchiveRow[]>(() =>
+    (this.archivePreview()?.entries ?? []).map(entry => {
+      const folder = entry.endsWith('/');
+      const path = folder ? entry.slice(0, -1) : entry;
+      const cut = path.lastIndexOf('/');
 
-  protected readonly treeHidden = computed(() => Math.max(0, (this.archivePreview()?.entries.length ?? 0) - 12));
+      return {
+        path: entry,
+        name: cut === -1 ? path : path.slice(cut + 1),
+        depth: path.split('/').length - 1,
+        folder,
+        icon: AssignmentEdit.entryIcon(path, folder)
+      };
+    }));
 
-  protected readonly treeTotal = computed(() => {
-    const entries = this.archivePreview()?.entries ?? [];
-    const folders = entries.filter(entry => entry.endsWith('/')).length;
+  protected readonly fileCount = computed(() =>
+    (this.archivePreview()?.entries ?? []).filter(entry => !entry.endsWith('/')).length);
 
-    return `${AssignmentEdit.plural(entries.length - folders, 'file')} · ${AssignmentEdit.plural(folders, 'folder')}`;
-  });
+  protected readonly folderCount = computed(() =>
+    (this.archivePreview()?.entries ?? []).filter(entry => entry.endsWith('/')).length);
 
   private static plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
+  }
+
+  /** A rough type per file, so the list can be scanned without reading every name. */
+  private static entryIcon(path: string, folder: boolean): string {
+    if (folder) {
+      return 'folder';
+    }
+    const extension = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
+
+    if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(extension)) {
+      return 'image';
+    }
+    if (['py', 'ipynb', 'js', 'ts', 'cs', 'java', 'c', 'cpp', 'h', 'sh'].includes(extension)) {
+      return 'code';
+    }
+    if (['json', 'csv', 'xml', 'yml', 'yaml'].includes(extension)) {
+      return 'data_object';
+    }
+    if (['md', 'txt', 'pdf'].includes(extension)) {
+      return 'description';
+    }
+
+    return 'draft';
   }
 
   protected onDragEnter(event: DragEvent): void {
@@ -515,7 +581,27 @@ export class AssignmentEdit implements OnInit {
   }
 
   protected setStarterSource(kind: StarterSourceKind): void {
+    const previous = this.starterSource();
     this.starterSource.set(kind);
+
+    if (previous !== kind) {
+      // A mode only keeps what it can actually use. A pasted link means nothing to a download-only
+      // ZIP, and an uploaded ZIP means nothing to a copy of an existing repository.
+      if (kind === StarterSourceKind.Archive) {
+        this.starterRepoUrl.set('');
+        this.repoPreview.set(null);
+      }
+
+      if (kind === StarterSourceKind.CopyRepo || kind === StarterSourceKind.DescriptionOnly) {
+        this.archivePreview.set(null);
+        this.archiveConfirmed.set(false);
+        this.archiveBytes.set(null);
+        this.archiveUploadError.set(null);
+      }
+    }
+
+    this.starterMessage.set(null);
+
     if (kind === StarterSourceKind.ForkOwnRepo && this.deadlineKind() === DeadlineKind.Hard) {
       this.setDeadlineKind(DeadlineKind.Soft);
     }
