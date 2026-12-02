@@ -592,6 +592,36 @@ namespace LeoClassroom.Persistence.Migrations
                     b.ToTable("Roster", "leo_classroom");
                 });
 
+            modelBuilder.Entity("LeoClassroom.Persistence.Model.StarterRepoRetention", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Instant?>("ExtendedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Owner")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Instant>("TrackedSince")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Owner", "Name")
+                        .IsUnique();
+
+                    b.ToTable("StarterRepoRetention", "leo_classroom");
+                });
+
             modelBuilder.Entity("LeoClassroom.Persistence.Model.User", b =>
                 {
                     b.Property<long>("Id")

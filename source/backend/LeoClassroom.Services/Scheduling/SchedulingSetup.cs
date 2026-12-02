@@ -30,6 +30,9 @@ public static class SchedulingSetup
             q.AddJob<AssignmentAutoDeleteJob>(j => j.WithIdentity(AssignmentAutoDeleteJob.Key));
             q.AddTrigger(t => t.ForJob(AssignmentAutoDeleteJob.Key).WithCronSchedule("0 30 2 * * ?"));
 
+            q.AddJob<StarterRepoRetentionJob>(j => j.WithIdentity(StarterRepoRetentionJob.Key));
+            q.AddTrigger(t => t.ForJob(StarterRepoRetentionJob.Key).WithCronSchedule("0 45 2 * * ?"));
+
             q.AddJob<AuditRetentionJob>(j => j.WithIdentity(AuditRetentionJob.Key));
             q.AddTrigger(t => t.ForJob(AuditRetentionJob.Key).WithCronSchedule(auditCron));
 
