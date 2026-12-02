@@ -21,6 +21,30 @@ import { CreateCourseDialog } from './create-course-dialog/create-course-dialog'
 import { DeleteCourseDialog } from './delete-course-dialog/delete-course-dialog';
 
 
+type CourseView = 'compact' | 'cards' | 'list';
+
+const VIEW_KEY = 'my-courses-view';
+const VIEWS: readonly CourseView[] = ['compact', 'cards', 'list'];
+
+/** The last layout the reader picked, or the classic cards on a first visit. */
+function readView(): CourseView {
+  try {
+    const stored = localStorage.getItem(VIEW_KEY) as CourseView | null;
+
+    return stored && VIEWS.includes(stored) ? stored : 'cards';
+  } catch {
+    return 'cards';
+  }
+}
+
+function rememberView(view: CourseView): void {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Storage can be refused (private mode, quota); the layout then simply resets next time.
+  }
+}
+
 interface CourseTile {
   id: number;
   title: string;
@@ -50,7 +74,11 @@ export class MyCourses implements OnInit {
   protected readonly courses: WritableSignal<CourseTile[]> = signal([]);
 
   /** How the courses are laid out. Cards are the default, as they always have been. */
-  protected readonly view: WritableSignal<'compact' | 'cards' | 'list'> = signal('cards');
+  /**
+   * How the courses are shown. Kept in local storage so opening a course and coming back, or
+   * reloading, does not silently put the page back into the layout the reader did not choose.
+   */
+  protected readonly view: WritableSignal<CourseView> = signal(readView());
 
   private assignmentsFailureNotified = false;
   private readonly clock = inject(NowService);
@@ -66,8 +94,9 @@ export class MyCourses implements OnInit {
   }
 
   /** Switches the layout; the choice only lasts for this visit. */
-  protected show(view: 'compact' | 'cards' | 'list'): void {
+  protected show(view: CourseView): void {
     this.view.set(view);
+    rememberView(view);
   }
 
   /** The field on the page opens the palette of the shell. */

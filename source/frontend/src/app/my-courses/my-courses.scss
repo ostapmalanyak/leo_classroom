@@ -180,7 +180,7 @@
 
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 
   @media (width <= 24rem) {
     .course-card {
@@ -205,16 +205,6 @@
 
   .course-card__heading {
     padding-inline-end: 1.75rem;
-  }
-
-  .course-card__title {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-height: 1.2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    white-space: normal;
   }
 }
 
@@ -256,15 +246,21 @@
     width: 100%;
   }
 
+  // A narrow column has no room for "Operating Systems" on one line, and an ellipsis hides
+  // the one word that tells two courses apart. Two lines instead, cut only past that.
   &__title {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     color: var(--color-text-strong);
+    display: -webkit-box;
     flex: 1 1 auto;
     font-size: var(--course-title-font-size);
     font-weight: 700;
+    line-height: 1.2;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   &__menu-button {
@@ -354,6 +350,8 @@
 // actions that are not "open it". Rows instead of tiles, so a long course name still fits
 // without being cut and each course costs a single line of the page.
 .course-list {
+  --course-meta-font-size: 0.95rem;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -388,22 +386,13 @@
     white-space: nowrap;
   }
 
-  // The count sits in a capsule so a glance down the list compares like with like, and the
-  // settled course does not shout.
+  // Plain muted text, exactly like the count under a card title: a bubble here would be a
+  // second, louder language for the same number.
   &__meta {
-    background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
-    border-radius: var(--radius-pill);
-    color: var(--color-accent-text, var(--color-text-strong));
+    color: var(--color-text-muted);
     flex: none;
-    font-size: var(--font-size-sm);
+    font-size: var(--course-meta-font-size);
     font-variant-numeric: tabular-nums;
-    padding: 0.125rem var(--space-2);
-
-    &--clear {
-      background-color: transparent;
-      border: var(--border-width) solid var(--color-border);
-      color: var(--color-text-muted);
-    }
   }
 
   &__menu {
@@ -425,18 +414,32 @@
   }
 }
 
+// Same surface as the rows below it, so the list reads as one stack; only the dashed edge
+// says that this one is not a course yet.
+// The shared icon-button frame would put a bordered box around the dots in every row; the
+// list wants a quiet control that only changes colour on hover.
+.course-row .course-row__menu {
+  background-color: transparent;
+  border-color: transparent;
+  height: 2rem;
+  width: 2rem;
+}
+
 .course-row--add {
   appearance: none;
-  background-color: transparent;
+  background-color: var(--color-bg-surface);
   border: var(--border-width) dashed color-mix(in srgb, var(--color-text-muted) 50%, transparent);
   border-radius: var(--course-card-radius);
+  color: var(--color-text-muted);
   cursor: pointer;
   font: inherit;
   justify-content: flex-start;
   text-align: start;
+  transition: background-color var(--transition);
 
   &:hover,
   &:focus-visible {
+    background-color: var(--color-bg-hover);
     border-color: color-mix(in srgb, var(--color-text-muted) 80%, transparent);
     color: var(--color-text-strong);
   }

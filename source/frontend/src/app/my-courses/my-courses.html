@@ -1,17 +1,17 @@
 <div class="page-header">
   <h1>My Courses</h1>
   <div class="course-view" role="group" aria-label="Layout">
-    <button type="button" class="course-view__option" title="Compact cards"
-            [class.course-view__option--on]="view() === 'compact'"
-            [attr.aria-pressed]="view() === 'compact'" (click)="show('compact')">
-      <mat-icon aria-hidden="true">grid_view</mat-icon>
-      <span class="visually-hidden">Compact cards</span>
-    </button>
     <button type="button" class="course-view__option" title="Cards"
             [class.course-view__option--on]="view() === 'cards'"
             [attr.aria-pressed]="view() === 'cards'" (click)="show('cards')">
-      <mat-icon aria-hidden="true">view_comfy</mat-icon>
+      <mat-icon aria-hidden="true">grid_view</mat-icon>
       <span class="visually-hidden">Cards</span>
+    </button>
+    <button type="button" class="course-view__option" title="Compact cards"
+            [class.course-view__option--on]="view() === 'compact'"
+            [attr.aria-pressed]="view() === 'compact'" (click)="show('compact')">
+      <mat-icon aria-hidden="true">view_comfy</mat-icon>
+      <span class="visually-hidden">Compact cards</span>
     </button>
     <button type="button" class="course-view__option" title="List"
             [class.course-view__option--on]="view() === 'list'"
@@ -59,7 +59,7 @@
       <a class="course-row card-surface card-surface--interactive" [routerLink]="courseRoute(course)">
         <img class="course-row__avatar" [src]="course.avatarUrl" [alt]="course.title + ' icon'">
         <span class="course-row__title">{{ course.title }}</span>
-        <span class="course-row__meta" [class.course-row__meta--clear]="openCount(course) === 0">
+        <span class="course-row__meta">
           @if (openCount(course) > 0) {
             {{ openCount(course) }} open
           } @else {
