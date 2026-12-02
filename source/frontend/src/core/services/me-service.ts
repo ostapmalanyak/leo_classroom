@@ -22,8 +22,13 @@ export interface Me {
   readonly gitCredentialManaged: boolean;
   /** True when this account was picked for the deliberately broken interface. */
   readonly uglyUi: boolean;
-  /** True only for the account named in the backend's Prank:Owners. */
+  /** True for teachers, the only ones who may use the prank panel. */
   readonly canPrank: boolean;
+  /**
+   * True for accounts the backend names in `Ui:AlwaysShow`. Those keep the steps everybody else loses once
+   * they are done - the git login block, the git notice - so the person checking them can look again.
+   */
+  readonly fullView: boolean;
 }
 
 export interface IssuedGitCredential {
@@ -39,7 +44,8 @@ const meZod = z.object({
   gitCredentialIssuedAt: InstantSchema.nullable(),
   gitCredentialManaged: z.boolean(),
   uglyUi: z.boolean(),
-  canPrank: z.boolean()
+  canPrank: z.boolean(),
+  fullView: z.boolean()
 });
 
 const issuedZod = z.object({
@@ -59,6 +65,9 @@ export class MeService {
 
   public readonly value: Signal<Me | null> = this.me.asReadonly();
   public readonly roles: Signal<readonly Role[]> = computed(() => this.me()?.roles ?? []);
+
+  /** True for accounts that always see the steps the app normally hides once they are done. */
+  public readonly fullView: Signal<boolean> = computed(() => this.me()?.fullView === true);
 
   /** Loads the account once and caches it; concurrent callers share the same request. */
   public load(): Promise<Me | null> {
@@ -94,7 +103,8 @@ export class MeService {
         gitCredentialIssuedAt: parsed.gitCredentialIssuedAt,
         gitCredentialManaged: parsed.gitCredentialManaged,
         uglyUi: parsed.uglyUi,
-        canPrank: parsed.canPrank
+        canPrank: parsed.canPrank,
+        fullView: parsed.fullView
       };
       this.me.set(me);
 
