@@ -18,7 +18,7 @@ first:  consult it before re-litigating a design, and add to it when you make on
 | `frontend/` | Angular 21 SPA (Material, Keycloak, zod). |
 | `cli/` | `leo-cli`, a single-file native teacher CLI that publishes the current folder as an assignment. |
 | `tests/OfflineChecks/` | Cross-cutting regression checks that compile production sources directly and need no packages or network. |
-| `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy is the only service that publishes host ports. |
+| `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy publishes web traffic; Forgejo publishes its SSH Git port. |
 | `DEPLOY.md`, `RESTORE.md`, `SECRETS.md`, `DECISIONS.md` | Operating and decision documentation. |
 
 Three systems sit behind the application and none of them may be assumed reachable in a test: **Forgejo**
@@ -111,8 +111,8 @@ the teacher could already perform in the web app, authorized by the backend the 
 
 ## Deployment
 
-Podman/compose. `caddy` is the only service publishing host ports; everything else is reachable only on the
-internal `leo` network, and Forgejo runs with SSH disabled. Startup order is enforced through healthchecks:
+Podman/compose. Caddy publishes web traffic and Forgejo publishes its built-in SSH Git endpoint; every other
+service is reachable only on the internal `leo` network. Startup order is enforced through healthchecks:
 databases -> migrator -> forgejo + backend -> frontend + caddy. `SchemaGuard` refuses to serve traffic
 against an unmigrated database, so a schema change needs its migration committed with it.
 

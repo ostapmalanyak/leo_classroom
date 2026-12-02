@@ -4,6 +4,25 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-02 — Forgejo supports both HTTPS and SSH for user Git operations
+
+**Status:** accepted.
+
+Forgejo's built-in SSH server is enabled and published directly on `FORGEJO_SSH_PORT` (2222 by default).
+SSH is a TCP protocol, so it does not pass through Caddy; HTTPS web traffic remains behind Caddy. Forgejo's
+SSH domain is the same public host as its web origin, while the port is separately configurable. The student
+assignment page offers both clone methods and links to Forgejo's SSH-key settings. Users register a public
+key with Forgejo; the private key stays on their own computer.
+
+The backend's Forgejo integration deliberately remains on HTTPS with its service credentials. This feature
+only changes the Git transport available to users; it does not route server-side operations through a
+student's key or broaden the backend's accepted clone URL schemes.
+
+**What would change it:** a requirement to use a separately hosted SSH gateway or an SSH domain distinct
+from Forgejo's web host.
+
+---
+
 ## 2026-12-02 — Lesson participation is recorded against each lesson
 
 **Status:** accepted.

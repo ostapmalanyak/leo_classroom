@@ -1,7 +1,7 @@
 # LEO Classroom deployment stack (Podman / docker-compose).
 #
-# Only `caddy` publishes host ports; every other service is reachable solely on the internal
-# `leo` network. No SSH endpoint is exposed anywhere (git is HTTPS-only). Long-lived services
+# Caddy publishes the web ports; Forgejo also publishes its built-in SSH Git endpoint. Every other
+# service is reachable solely on the internal `leo` network. Long-lived services
 # carry healthchecks + restart policies. Startup order is enforced via healthcheck dependencies:
 #   databases (healthy) -> migrator (exit 0) -> forgejo + backend -> frontend + caddy ; backup runs on its own cron.
 #
@@ -16,7 +16,7 @@ services:
     # Rootless Podman via its socket defaults this to 200, and `podman exec` (the healthchecks) then fails with
     # "write to /proc/self/oom_score_adj: Permission denied", leaving the container unhealthy. 500+ works.
     oom_score_adj: 500
-    # The ONLY service that publishes host ports.
+    # Publishes the web entry points.
     ports:
       - "80:80"
       - "443:443"
@@ -69,6 +69,7 @@ services:
       KEYCLOAK_FLOW: ${KEYCLOAK_FLOW}
       SESSION_TIMEOUT_MINUTES: ${SESSION_TIMEOUT_MINUTES:-180}
       FORGEJO_URL: ${PUBLIC_SCHEME}://${FORGEJO_DOMAIN}
+      FORGEJO_SSH_PORT: ${FORGEJO_SSH_PORT:-2222}
     networks: [leo]
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
@@ -206,8 +207,11 @@ services:
       TZ: ${TZ}
       USER_UID: "1000"
       USER_GID: "1000"
-      # HTTPS-only git: no built-in SSH server, no SSH port.
-      FORGEJO__server__DISABLE_SSH: "true"
+      # Use Forgejo's restricted Git-over-SSH server; the public port can differ from its container listener.
+      FORGEJO__server__DISABLE_SSH: "false"
+      FORGEJO__server__SSH_DOMAIN: ${FORGEJO_HOST}
+      FORGEJO__server__SSH_PORT: ${FORGEJO_SSH_PORT:-2222}
+      FORGEJO__server__SSH_LISTEN_PORT: "2222"
       FORGEJO__ui__DEFAULT_SHOW_FULL_NAME: "true"
       # Browser login arrives as the X-WEBAUTH-USER header set by Caddy after oauth2-proxy has signed the user
       # in with Keycloak. The backend only creates a Forgejo account on a git-password reset (or by the LDAP
@@ -215,11 +219,11 @@ services:
       # by the IF number, or the header is silently ignored and Forgejo shows its login form. The backend's
       # EnsureUserAsync treats an existing account as success, so the two paths do not collide. Forgejo ignores the header unless the request comes from a trusted proxy address:
       # Caddy's address on the internal leo network, hence the private ranges. Nothing else may be able to
-      # reach forgejo:3000 from outside that network; Caddy is the only published service.
+      # reach Forgejo's web port from outside that network; only its dedicated SSH Git port is published directly.
       FORGEJO__service__ENABLE_REVERSE_PROXY_AUTHENTICATION: "true"
       FORGEJO__service__ENABLE_REVERSE_PROXY_AUTO_REGISTRATION: "true"
       FORGEJO__security__REVERSE_PROXY_TRUSTED_PROXIES: ${FORGEJO_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
-      FORGEJO__server__START_SSH_SERVER: "false"
+      FORGEJO__server__START_SSH_SERVER: "true"
       FORGEJO__server__ROOT_URL: ${PUBLIC_SCHEME}://${FORGEJO_DOMAIN}/
       FORGEJO__server__DOMAIN: ${FORGEJO_HOST}
       FORGEJO__database__DB_TYPE: postgres
@@ -246,6 +250,8 @@ services:
     secrets:
       - forgejo_db_password
       - Keycloak__ForgejoClientSecret
+    ports:
+      - "${FORGEJO_SSH_PORT:-2222}:2222"
     volumes:
       - forgejo_data:/data
     networks: [leo]
