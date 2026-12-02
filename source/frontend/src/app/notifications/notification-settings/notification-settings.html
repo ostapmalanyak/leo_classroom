@@ -2,9 +2,7 @@
 
 <p class="note">Choose which emails you'd like to receive at your school address. Both are off by default.</p>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 <div class="toggles">
   <mat-slide-toggle [checked]="newAssignment()" (change)="newAssignment.set($event.checked)">
@@ -16,4 +14,9 @@
   </mat-slide-toggle>
 </div>
 
-<button mat-flat-button color="primary" [disabled]="loading() || saving()" (click)="save()">Save</button>
+<span class="loading-edge-wrap">
+  <button mat-flat-button color="primary" [disabled]="loading() || saving()" (click)="save()">
+    {{ saving() ? 'Saving…' : 'Save' }}
+  </button>
+  <app-loading-bar variant="edge" [loading]="saving()" message="Saving your settings" />
+</span>

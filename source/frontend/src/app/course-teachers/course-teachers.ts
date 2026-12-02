@@ -4,7 +4,7 @@ import { MatCard, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { MatIconButton } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { CourseTeachers, CourseTeacherService } from '../../core/services/course-teacher-service';
 import { UserRole, UserService, UserSummary } from '../../core/services/user-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
@@ -24,7 +24,7 @@ const MIN_SEARCH_LENGTH = 2;
     MatIcon,
     MatIconButton,
     MatListModule,
-    MatProgressBar,
+    LoadingBar,
     PersonSearch
   ],
   templateUrl: './course-teachers.html',

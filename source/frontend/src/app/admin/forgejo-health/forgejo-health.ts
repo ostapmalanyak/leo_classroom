@@ -1,13 +1,13 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { ForgejoHealthReport, ForgejoHealthService } from '../../../core/services/forgejo-health-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
 @Component({
   selector: 'app-forgejo-health',
-  imports: [MatButton, MatIcon, MatProgressBar],
+  imports: [MatButton, MatIcon, LoadingBar],
   templateUrl: './forgejo-health.html',
   styleUrl: './forgejo-health.scss'
 })

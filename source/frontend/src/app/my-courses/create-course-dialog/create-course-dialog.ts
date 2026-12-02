@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
@@ -24,8 +25,8 @@ export interface CreateCourseDialogData {
 @Component({
   selector: 'app-create-course-dialog',
   imports: [
-    MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggle, MatTooltipModule,
-    PersonSearch, ReactiveFormsModule
+    MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, LoadingBar, MatSlideToggle,
+    MatTooltipModule, PersonSearch, ReactiveFormsModule
   ],
   templateUrl: './create-course-dialog.html',
   styleUrl: './create-course-dialog.scss'

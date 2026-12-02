@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -9,12 +9,13 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { firstValueFrom } from 'rxjs';
 import { Instant } from '@js-joda/core';
 import { CourseDetail } from '../../course-detail/course-detail';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
+import { pollWhilePending } from '../../../core/util/provisioning-poll';
 import { DeleteAssignmentDialog } from '../../assignments/delete-assignment-dialog/delete-assignment-dialog';
 import { AssignmentService, DeadlineKind, SubmissionStatus } from '../../../core/services/assignment-service';
 import {
@@ -24,6 +25,7 @@ import { CourseTeacherService } from '../../../core/services/course-teacher-serv
 import { MeService } from '../../../core/services/me-service';
 import { SessionService } from '../../../core/auth/session-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { NowService } from '../../../core/services/now-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
 import { Role } from '../../../core/auth/roles';
 import {
@@ -63,6 +65,8 @@ interface StudentRow {
   title: string;
   deadline: Instant | null;
   accepted: boolean;
+  /** Accepted, but the backend is still creating the repository. */
+  settingUp: boolean;
   view: AssignmentView;
   /** Relative due text, shown inside the card: "Due in 3 days", "Overdue · 5 days ago". */
   due: string;
@@ -101,7 +105,7 @@ interface AssignmentSections {
   selector: 'app-course-assignments',
   imports: [
     DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
-    MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatProgressBar, MatTabsModule,
+    MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, LoadingBar, MatTabsModule,
     CourseDetail, CourseIcon
   ],
   templateUrl: './course-assignments.html',
@@ -116,6 +120,7 @@ export class CourseAssignments implements OnInit {
   private readonly me = inject(MeService);
   protected readonly session = inject(SessionService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly clock = inject(NowService);
   private readonly dialog = inject(MatDialog);
 
   /** Bound from the route parameter (withComponentInputBinding). */
@@ -133,13 +138,23 @@ export class CourseAssignments implements OnInit {
   /** The state switch a student sees: the same To do / Pushed / Past due as My Assignments. */
   protected readonly studentView = signal<AssignmentView>('todo');
   protected readonly accepting = signal<number | null>(null);
+  protected readonly publishing = signal<number | null>(null);
+  protected readonly deleting = signal<number | null>(null);
+  protected readonly SubmissionStatus = SubmissionStatus;
+
+  /** A student's repository is created in the background; ask again until every bar on the page is done. */
+  private readonly watchSetup = pollWhilePending(
+    inject(DestroyRef),
+    () => !this.session.isTeacher() && this.assignments().some(assignment =>
+      assignment.accepted === true && assignment.status === SubmissionStatus.Provisioning),
+    () => this.loadAssignments(true));
 
   /** The icon seed of every course, so a course always shows the icon it really has. */
   protected readonly iconSeeds: WritableSignal<Map<number, string | null>> = signal(new Map());
 
   /** Students see their work split by state, teachers see every assignment of the course. */
   protected readonly studentRows: Signal<StudentRow[]> = computed(() => {
-    const now = Instant.now();
+    const now = this.clock.now();
 
     return this.assignments().map(assignment => {
       const view = assignmentViewOf(studentAssignmentState({
@@ -155,6 +170,7 @@ export class CourseAssignments implements OnInit {
         title: assignment.title,
         deadline: assignment.deadline,
         accepted: assignment.accepted === true,
+        settingUp: assignment.accepted === true && assignment.status === SubmissionStatus.Provisioning,
         view,
         due: this.dueText(assignment.deadline, now),
         urgency: dueUrgency(assignment.deadline, now),
@@ -235,7 +251,7 @@ export class CourseAssignments implements OnInit {
     const byDate = new Map<string, AssignmentDateGroup>();
     const noDate: CourseAssignment[] = [];
 
-    const now = Instant.now();
+    const now = this.clock.now();
     const hiddenByMoment = new Map<number, HiddenGroup>();
     const hiddenManual: CourseAssignment[] = [];
 
@@ -345,6 +361,7 @@ export class CourseAssignments implements OnInit {
         ? { ...assignment, accepted: true, status: result.status ?? SubmissionStatus.Provisioning }
         : assignment));
     this.snackbar.show('Assignment accepted');
+    this.watchSetup();
   }
 
   private countStudentRows(view: AssignmentView): number {
@@ -402,7 +419,7 @@ export class CourseAssignments implements OnInit {
   }
 
   /** Loads the assignments of this course: all of them for a teacher, the student's own for a student. */
-  private async loadAssignments(): Promise<void> {
+  private async loadAssignments(silent = false): Promise<void> {
     if (this.session.isTeacher()) {
       const assignments = await this.assignmentService.listForCourse(Number(this.courseId()));
       if (assignments === null) {
@@ -426,9 +443,11 @@ export class CourseAssignments implements OnInit {
       return;
     }
 
-    const mine = await this.assignmentService.listMine();
+    const mine = await this.assignmentService.listMine(silent);
     if (mine === null) {
-      this.snackbar.show('Could not load your assignments');
+      if (!silent) {
+        this.snackbar.show('Could not load your assignments');
+      }
 
       return;
     }
@@ -448,6 +467,7 @@ export class CourseAssignments implements OnInit {
         publishAt: null
       }));
     this.assignments.set(assignments);
+    this.watchSetup();
   }
 
   /** Whether the hidden section is open; it starts closed so it does not crowd the assignments. */
@@ -485,7 +505,9 @@ export class CourseAssignments implements OnInit {
       return;
     }
 
+    this.deleting.set(assignment.id);
     const result = await this.assignmentService.remove(assignment.id);
+    this.deleting.set(null);
     if (result !== 'ok') {
       this.snackbar.show(result === 'forbidden'
         ? 'You are not allowed to delete this assignment'
@@ -499,7 +521,9 @@ export class CourseAssignments implements OnInit {
   }
 
   protected async publish(assignmentId: number): Promise<void> {
+    this.publishing.set(assignmentId);
     const result = await this.assignmentService.publish(assignmentId);
+    this.publishing.set(null);
     if (result !== 'ok') {
       this.snackbar.show('Could not publish the assignment');
 

@@ -1,6 +1,4 @@
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" label="Loading the roster" />
 
 @if (roster(); as roster) {
   <a class="roster-back" routerLink="/rosters">
@@ -13,8 +11,8 @@
       <mat-icon>groups</mat-icon>
     </span>
     <div class="roster-head__text">
-      <h1>{{ roster.name }}</h1>
-      <p class="roster-head__sub">Roster · {{ members().length }} students</p>
+      <h1>{{ roster.name }} <span class="roster-count">{{ members().length }}</span></h1>
+      <p class="roster-head__sub">Roster</p>
     </div>
   </header>
 
@@ -73,7 +71,7 @@
 
     @if (isEditable()) {
       <aside class="roster-grid__side">
-        <section class="card-surface roster-card">
+        <section class="card-surface roster-card loading-edge">
           <h2 class="roster-card__title">Roster name</h2>
 
           <mat-form-field class="roster-name-field">
@@ -82,18 +80,20 @@
           </mat-form-field>
 
           <button class="btn btn--primary roster-save" type="button" [disabled]="saving()" (click)="handleRenameClicked()">
-            Save
+            {{ saving() ? 'Saving…' : 'Save' }}
           </button>
+          <app-loading-bar variant="edge" [loading]="saving()" message="Renaming the roster" />
         </section>
 
-        <section class="card-surface roster-card roster-card--danger">
+        <section class="card-surface roster-card roster-card--danger loading-edge">
           <h2 class="roster-card__title">Danger zone</h2>
           <p class="roster-danger__text">Deleting a roster can't be undone.</p>
 
-          <button class="btn roster-delete" type="button" (click)="handleDeleteClicked()">
+          <button class="btn roster-delete" type="button" [disabled]="deleting()" (click)="handleDeleteClicked()">
             <mat-icon aria-hidden="true">delete</mat-icon>
-            <span>Delete roster</span>
+            <span>{{ deleting() ? 'Deleting…' : 'Delete roster' }}</span>
           </button>
+          <app-loading-bar variant="edge" [loading]="deleting()" message="Deleting the roster" />
         </section>
       </aside>
     }

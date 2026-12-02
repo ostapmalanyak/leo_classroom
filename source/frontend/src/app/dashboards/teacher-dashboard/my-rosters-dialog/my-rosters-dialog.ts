@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../../shared/loading-bar/loading-bar';
 import { RosterOverview, RosterService } from '../../../../core/services/roster-service';
 import { SnackbarService } from '../../../../core/services/snackbar-service';
 
@@ -13,7 +13,7 @@ import { SnackbarService } from '../../../../core/services/snackbar-service';
  */
 @Component({
   selector: 'app-my-rosters-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatIcon, MatProgressBar],
+  imports: [MatButtonModule, MatDialogModule, MatIcon, LoadingBar],
   templateUrl: './my-rosters-dialog.html',
   styleUrl: './my-rosters-dialog.scss'
 })

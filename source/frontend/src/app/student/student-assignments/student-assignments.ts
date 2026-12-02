@@ -1,13 +1,13 @@
-import { Component, computed, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { Instant } from '@js-joda/core';
-import { AssignedAssignment, AssignmentService } from '../../../core/services/assignment-service';
+import { AssignedAssignment, AssignmentService, SubmissionStatus } from '../../../core/services/assignment-service';
 import { CourseService } from '../../../core/services/course-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { NowService } from '../../../core/services/now-service';
 import {
   AssignmentView,
   assignmentViewOf,
@@ -19,6 +19,8 @@ import {
   urgencyMarks
 } from '../../../core/util/assignment-state';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
+import { pollWhilePending } from '../../../core/util/provisioning-poll';
 
 interface AssignmentRow {
   id: number;
@@ -27,6 +29,8 @@ interface AssignmentRow {
   courseTitle: string;
   deadline: Date | null;
   accepted: boolean;
+  /** Accepted, but the backend is still creating the repository. */
+  settingUp: boolean;
   view: AssignmentView;
   /** Relative due text, shown inside the card: "Due in 3 days", "Overdue · 5 days ago". */
   due: string;
@@ -44,7 +48,7 @@ interface CourseSection {
 
 @Component({
   selector: 'app-student-assignments',
-  imports: [RouterLink, MatCard, MatCardContent, MatIcon, MatMenu, MatMenuTrigger, MatProgressBar, CourseIcon],
+  imports: [RouterLink, MatCard, MatCardContent, MatIcon, MatMenu, MatMenuTrigger, LoadingBar, CourseIcon],
   templateUrl: './student-assignments.html',
   styleUrl: './student-assignments.scss'
 })
@@ -52,6 +56,7 @@ export class StudentAssignments implements OnInit {
   private readonly service = inject(AssignmentService);
   private readonly courseService = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly clock = inject(NowService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -61,12 +66,23 @@ export class StudentAssignments implements OnInit {
 
   protected readonly all: WritableSignal<AssignedAssignment[]> = signal([]);
 
+  /** Asks again while a repository is still being created, so the card's bar ends by itself. */
+  private readonly watchSetup = pollWhilePending(
+    inject(DestroyRef),
+    () => this.all().some(assignment => assignment.accepted && assignment.status === SubmissionStatus.Provisioning),
+    async () => {
+      const result = await this.service.listMine(true);
+      if (result !== null) {
+        this.all.set([...result.accepted, ...result.unaccepted]);
+      }
+    });
+
   /** The icon seed of every course, so a course always shows the icon it really has. */
   protected readonly iconSeeds: WritableSignal<Map<number, string | null>> = signal(new Map());
 
   /** Every assignment with the state it is in, derived in one place so the tabs and the list agree. */
   protected readonly rows: Signal<AssignmentRow[]> = computed(() => {
-    const now = Instant.now();
+    const now = this.clock.now();
 
     return this.all().map(assignment => {
       const view = assignmentViewOf(studentAssignmentState({
@@ -84,6 +100,7 @@ export class StudentAssignments implements OnInit {
         courseTitle: assignment.courseTitle,
         deadline: assignment.deadline === null ? null : new Date(assignment.deadline.toEpochMilli()),
         accepted: assignment.accepted,
+        settingUp: assignment.accepted && assignment.status === SubmissionStatus.Provisioning,
         view,
         due: this.dueText(assignment, now),
         urgency: dueUrgency(assignment.deadline, now),
@@ -268,6 +285,7 @@ export class StudentAssignments implements OnInit {
         ? { ...assignment, accepted: true, status: result.status }
         : assignment));
     this.snackbar.show('Assignment accepted');
+    this.watchSetup();
   }
 
   private async load(): Promise<void> {
@@ -280,6 +298,7 @@ export class StudentAssignments implements OnInit {
       return;
     }
     this.all.set([...result.accepted, ...result.unaccepted]);
+    this.watchSetup();
   }
 
   /** The counts follow the course filter, so the tabs always describe the list on screen. */

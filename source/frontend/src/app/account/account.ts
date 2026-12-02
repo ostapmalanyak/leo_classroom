@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
 import { Instant } from '@js-joda/core';
 import { IssuedGitCredential, Me, MeService } from '../../core/services/me-service';
@@ -14,7 +14,7 @@ import { PrankService, PrankTarget } from '../../core/services/prank-service';
 
 @Component({
   selector: 'app-account',
-  imports: [MatButton, MatProgressBar, MatIcon, DatePipe, GitLoginStep, PersonSearch],
+  imports: [MatButton, LoadingBar, MatIcon, DatePipe, GitLoginStep, PersonSearch],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -27,6 +27,7 @@ export class Account implements OnInit {
   protected readonly me: Signal<Me | null> = this.meService.value;
   protected readonly identity = this.session.identity;
   protected readonly loading: WritableSignal<boolean> = signal(false);
+  protected readonly resetting: WritableSignal<boolean> = signal(false);
 
   /** Only ever set from the response of a reset; never fetched, because the backend does not keep it. */
   protected readonly issued: WritableSignal<IssuedGitCredential | null> = signal(null);
@@ -97,7 +98,12 @@ export class Account implements OnInit {
   });
 
   public async ngOnInit(): Promise<void> {
-    await this.meService.load();
+    this.loading.set(true);
+    try {
+      await this.meService.load();
+    } finally {
+      this.loading.set(false);
+    }
 
     // first visit after provisioning: issue the credential straight away so the student leaves this page
     // with something that works, rather than wondering why cloning asks for a password they never had
@@ -158,13 +164,13 @@ export class Account implements OnInit {
   }
 
   protected async reset(): Promise<void> {
-    this.loading.set(true);
+    this.resetting.set(true);
     try {
       this.issued.set(await this.meService.resetGitCredential());
     } catch {
       this.snackbar.show('Could not generate a git password. Please try again.');
     } finally {
-      this.loading.set(false);
+      this.resetting.set(false);
     }
   }
 

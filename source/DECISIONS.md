@@ -4,6 +4,57 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-11-29 — Sharing an assignment makes one copy per course
+
+**Status:** accepted.
+
+`POST /api/assignments/{id}/share` puts a copy of an assignment into each of the given courses. The caller has to
+teach the source assignment and every target course, and owns the copies. It is all or nothing: one failing course
+rolls back the others. A copy keeps the source's settings, deadline and visibility, but not its co-teachers. A
+source whose deadline has passed is refused, like creating an assignment that is born expired.
+
+An assignment still belongs to exactly one course. Acceptances, rosters, access reconciliation, Moodle items and
+downloads all hang off that, so each copy gets its own and no schema change was needed. The price is that the
+copies are independent: editing one does not edit the others.
+
+Copies do share the retained starter ZIP and the starter template repository, because the upload is gone once the
+template exists. The deletion cascade therefore leaves both in place while a surviving assignment names them
+(`GetExternalResourcesByIdsAsync`). A template lives in the organisation of the course that created it, so
+deleting that course while a copy elsewhere survives leaves the organisation behind, which the cascade counts as a
+Forgejo failure.
+
+**What would change it:** teachers needing one edit to reach every course. That means a shared definition the
+per-course assignments point at.
+
+---
+
+## 2026-11-26 — One loading bar for every wait, plus a global hairline
+
+**Status:** accepted.
+
+Every place that waits on the backend uses `app/shared/loading-bar` (`<app-loading-bar>`) instead of a bare
+`mat-progress-bar` or a spinner inside a button. Spinners stay only for type-ahead searches (the roster and
+teacher pickers in the create-course dialog): there the result list is the feedback.
+
+A bar that appears and disappears must not move the layout. So `page` (the default) is a zero-high element
+whose bar hangs over what follows, and `edge` pins the bar to the bottom of a `.loading-edge` container (a
+card, row or dialog footer) while the button itself says what is happening ("Accepting…", "Saving…") and
+keeps its width (`.assignment-action`, min widths). Only `inline` and `compact` take room, and they are used
+only where they are the whole content of a section that is loading.
+
+The shell renders one `global` bar at the top of the window, driven by `LoadingService`: an HTTP interceptor
+counts every backend request and the shell counts lazy route loads. It waits 150 ms before showing so a fast
+answer never flashes. Background polls must not keep it lit, so they pass `silentRequest()` (the provisioning,
+export-job and git-setup polls do).
+
+A student's repository is created in the background after Accept. The assignment page now keeps its page bar
+until the submission is known, so opening it while the repository is still being created shows "Setting up
+your repository…" instead of flashing an Accept button. The lists that offer Accept (Home, My Assignments, the
+course page) show the same bar on the card and poll `/assignments/mine` silently every 3 s
+(`core/util/provisioning-poll.ts`) until nothing is provisioning.
+
+---
+
 ## 2026-11-26 — The overview numbers are links into one assignments page
 
 **Status:** accepted.

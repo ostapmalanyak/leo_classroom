@@ -1,98 +1,99 @@
+<!-- First, so the strips that appear below it never move it. -->
+<app-loading-bar [loading]="loading()" />
+
 <app-git-login-strip route="/cli" />
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+@if (stripSettled()) {
+  <h1 class="home-head">Hi, {{ firstName() }}</h1>
 
-<h1 class="home-head">Hi, {{ firstName() }}</h1>
-
-<div class="teacher-grid">
-  <div class="teacher-grid__main">
-    <section aria-label="What you can do">
-      <div class="action-grid">
-        <app-action-card icon="school" label="Go to Courses" description="Open, create or delete a course"
-                         [route]="['/my-courses']" [primary]="true" />
-        <app-action-card icon="assignment" label="Create assignment" description="Give students a new task"
-                         (picked)="openChooseCourse()" />
-        <app-action-card icon="groups" label="My Rosters" description="Your class lists"
-                         (picked)="openMyRosters()" />
-        <app-action-card icon="terminal" label="Teacher CLI" description="Download the command line tool"
-                         [route]="['/cli']" />
-      </div>
-    </section>
-
-    <section class="teacher-tiles" aria-label="Overview">
-      <app-overview-tile [value]="courses().length" label="Courses" link="/my-courses" />
-      <app-overview-tile [value]="activeCount()" label="Active assignments" link="/assignments"
-                         hint="Assignments of your courses that have not closed yet" />
-      <app-overview-tile [value]="closingIn24h()" label="Close in 24 hours" link="/assignments"
-                         [queryParams]="{ filter: 'closing' }" />
-      <app-overview-tile [value]="recentlyMissed()" label="To review" link="/assignments"
-                         [queryParams]="{ filter: 'review' }"
-                         hint="Closed assignments with pushes nobody has read yet" />
-    </section>
-
-    <section>
-      <h2 class="teacher-section__head">Closing soon</h2>
-      <app-closing-soon [items]="closing()" />
-    </section>
-
-    @if (pastDue().length > 0) {
-      <section>
-        <h2 class="teacher-section__head">Past due</h2>
-
-        <ul class="next-list">
-          @for (entry of visiblePastDue(); track entry.id) {
-            <li class="next-row">
-              <span class="next-row__text">
-                <strong>{{ entry.title }}</strong>
-                <span class="next-row__course">
-                  {{ entry.courseTitle }}
-                  @if (pastDueCount(entry.id); as count) {
-                    · {{ count.accepted }} of {{ count.total }} accepted
-                  }
-                </span>
-              </span>
-
-              <span class="pill pill--due due--overdue" [attr.aria-label]="'Past due ' + relative(entry.deadline)">
-                {{ relative(entry.deadline) }}
-              </span>
-
-              <a class="btn btn--secondary" [routerLink]="['/assignments', entry.id, 'students']">Open</a>
-            </li>
-          }
-        </ul>
-
-        <div class="teacher-more-row">
-          @if (pastDue().length > visiblePastDue().length) {
-            <button class="btn btn--secondary" type="button" (click)="showMorePastDue()">Load more</button>
-          }
-          @if (visiblePastDue().length > 5) {
-            <button class="btn btn--secondary" type="button" (click)="showLessPastDue()">Load less</button>
-          }
+  <div class="teacher-grid">
+    <div class="teacher-grid__main">
+      <section aria-label="What you can do">
+        <div class="action-grid">
+          <app-action-card icon="school" label="Go to Courses" description="Open, create or delete a course"
+                           [route]="['/my-courses']" [primary]="true" />
+          <app-action-card icon="assignment" label="Create assignment" description="Give students a new task"
+                           (picked)="openChooseCourse()" />
+          <app-action-card icon="groups" label="My Rosters" description="Your class lists"
+                           (picked)="openMyRosters()" />
+          <app-action-card icon="terminal" label="Teacher CLI" description="Download the command line tool"
+                           [route]="['/cli']" />
         </div>
       </section>
-    }
+
+      <section class="teacher-tiles" aria-label="Overview">
+        <app-overview-tile [value]="courses().length" label="Courses" link="/my-courses" />
+        <app-overview-tile [value]="activeCount()" label="Active assignments" link="/assignments"
+                           hint="Assignments of your courses that have not closed yet" />
+        <app-overview-tile [value]="closingIn24h()" label="Close in 24 hours" link="/assignments"
+                           [queryParams]="{ filter: 'closing' }" />
+        <app-overview-tile [value]="recentlyMissed()" label="To review" link="/assignments"
+                           [queryParams]="{ filter: 'review' }"
+                           hint="Closed assignments with pushes nobody has read yet" />
+      </section>
+
+      <section>
+        <h2 class="teacher-section__head">Closing soon</h2>
+        <app-closing-soon [items]="closing()" />
+      </section>
+
+      @if (pastDue().length > 0) {
+        <section>
+          <h2 class="teacher-section__head">Past due</h2>
+
+          <ul class="next-list">
+            @for (entry of visiblePastDue(); track entry.id) {
+              <li class="next-row">
+                <span class="next-row__text">
+                  <strong>{{ entry.title }}</strong>
+                  <span class="next-row__course">
+                    {{ entry.courseTitle }}
+                    @if (pastDueCount(entry.id); as count) {
+                      · {{ count.accepted }} of {{ count.total }} accepted
+                    }
+                  </span>
+                </span>
+
+                <span class="pill pill--due due--overdue" [attr.aria-label]="'Past due ' + relative(entry.deadline)">
+                  {{ relative(entry.deadline) }}
+                </span>
+
+                <a class="btn btn--secondary" [routerLink]="['/assignments', entry.id, 'students']">Open</a>
+              </li>
+            }
+          </ul>
+
+          <div class="teacher-more-row">
+            @if (pastDue().length > visiblePastDue().length) {
+              <button class="btn btn--secondary" type="button" (click)="showMorePastDue()">Load more</button>
+            }
+            @if (visiblePastDue().length > 5) {
+              <button class="btn btn--secondary" type="button" (click)="showLessPastDue()">Load less</button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="teacher-grid__side">
+      <mat-card class="panel panel--forgejo">
+        <mat-card-content>
+          <div class="forgejo__head">
+            <span class="forgejo__icon" aria-hidden="true">
+              <mat-icon>account_tree</mat-icon>
+            </span>
+            <h2>Forgejo</h2>
+          </div>
+
+          <p class="panel__text">Student repos live here.</p>
+
+          <div class="forgejo__actions">
+            <a class="btn btn--primary" [href]="forgejoUrl" target="_blank" rel="noopener">
+              Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
+            </a>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </aside>
   </div>
-
-  <aside class="teacher-grid__side">
-    <mat-card class="panel panel--forgejo">
-      <mat-card-content>
-        <div class="forgejo__head">
-          <span class="forgejo__icon" aria-hidden="true">
-            <mat-icon>account_tree</mat-icon>
-          </span>
-          <h2>Forgejo</h2>
-        </div>
-
-        <p class="panel__text">Student repos live here.</p>
-
-        <div class="forgejo__actions">
-          <a class="btn btn--primary" [href]="forgejoUrl" target="_blank" rel="noopener">
-            Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
-          </a>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </aside>
-</div>
+}

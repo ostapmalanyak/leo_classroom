@@ -25,9 +25,7 @@
       <p>Who you are here, and the git credential this app manages for you.</p>
     </header>
 
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-    }
+    <app-loading-bar [loading]="loading()" label="Loading your account" />
 
     <section id="profile" class="settings__panel">
       <header class="settings__panel-head">
@@ -90,16 +88,17 @@
         </p>
       } @else {
         <div class="rows">
-          <div class="row row--action">
+          <div class="row row--action loading-edge loading-edge--below">
             <div class="row__text">
               <span class="row__label">Replace the password</span>
               <span class="row__hint">
                 Generating a new one immediately stops the old one from working.
               </span>
             </div>
-            <button mat-flat-button color="primary" [disabled]="loading()" (click)="reset()">
-              Generate a new password
+            <button mat-flat-button color="primary" [disabled]="loading() || resetting()" (click)="reset()">
+              {{ resetting() ? 'Generating…' : 'Generate a new password' }}
             </button>
+            <app-loading-bar variant="edge" [loading]="resetting()" message="Generating a new git password" />
           </div>
         </div>
       }

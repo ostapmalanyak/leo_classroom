@@ -31,9 +31,7 @@
   <kbd class="course-search__key">{{ searchShortcut() }}</kbd>
 </button>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 @if (!loading() && courses().length === 0) {
   <div class="empty card-surface" aria-live="polite">
@@ -61,9 +59,9 @@
       <a class="course-row card-surface card-surface--interactive" [routerLink]="courseRoute(course)">
         <img class="course-row__avatar" [src]="course.avatarUrl" [alt]="course.title + ' icon'">
         <span class="course-row__title">{{ course.title }}</span>
-        <span class="course-row__meta" [class.course-row__meta--clear]="!course.open">
-          @if (course.open !== null && course.open !== undefined && course.open > 0) {
-            {{ course.open }} open
+        <span class="course-row__meta" [class.course-row__meta--clear]="openCount(course) === 0">
+          @if (openCount(course) > 0) {
+            {{ openCount(course) }} open
           } @else {
             All caught up
           }
@@ -123,8 +121,8 @@
             }
           </span>
           <span class="course-card__meta">
-            @if (course.open !== null && course.open !== undefined && course.open > 0) {
-              {{ course.open }} open
+            @if (openCount(course) > 0) {
+              {{ openCount(course) }} open
             } @else {
               All caught up
             }
