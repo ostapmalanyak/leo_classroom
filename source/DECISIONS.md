@@ -28,6 +28,33 @@ per-course assignments point at.
 
 ---
 
+## 2026-11-26 — One loading bar for every wait, plus a global hairline
+
+**Status:** accepted.
+
+Every place that waits on the backend uses `app/shared/loading-bar` (`<app-loading-bar>`) instead of a bare
+`mat-progress-bar` or a spinner inside a button. Spinners stay only for type-ahead searches (the roster and
+teacher pickers in the create-course dialog): there the result list is the feedback.
+
+A bar that appears and disappears must not move the layout. So `page` (the default) is a zero-high element
+whose bar hangs over what follows, and `edge` pins the bar to the bottom of a `.loading-edge` container (a
+card, row or dialog footer) while the button itself says what is happening ("Accepting…", "Saving…") and
+keeps its width (`.assignment-action`, min widths). Only `inline` and `compact` take room, and they are used
+only where they are the whole content of a section that is loading.
+
+The shell renders one `global` bar at the top of the window, driven by `LoadingService`: an HTTP interceptor
+counts every backend request and the shell counts lazy route loads. It waits 150 ms before showing so a fast
+answer never flashes. Background polls must not keep it lit, so they pass `silentRequest()` (the provisioning,
+export-job and git-setup polls do).
+
+A student's repository is created in the background after Accept. The assignment page now keeps its page bar
+until the submission is known, so opening it while the repository is still being created shows "Setting up
+your repository…" instead of flashing an Accept button. The lists that offer Accept (Home, My Assignments, the
+course page) show the same bar on the card and poll `/assignments/mine` silently every 3 s
+(`core/util/provisioning-poll.ts`) until nothing is provisioning.
+
+---
+
 ## 2026-11-24 — The git login step shows the commands instead of a script piped into a shell
 
 **Status:** accepted.

@@ -11,9 +11,7 @@
   <kbd class="course-search__key">{{ searchShortcut() }}</kbd>
 </button>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 @if (!loading() && courses().length === 0) {
   <div class="empty card-surface" aria-live="polite">

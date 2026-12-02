@@ -29,11 +29,10 @@
     }
   </ol>
 
-  @if (loading()) {
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-  }
+  <app-loading-bar [loading]="loading()" label="Loading the assignment" />
 
-  <div class="edit-grid">
+  <!-- hidden, not removed, while loading: the course picker and the filled-in fields arrive together -->
+  <div class="edit-grid" [style.visibility]="loading() ? 'hidden' : null">
     <div class="edit-main">
       @if (step() === 0) {
         <section class="card-surface edit-card">
@@ -128,7 +127,7 @@
                 <p class="edit-hint">The confirmed ZIP is attached as a download-only starter.</p>
               }
             } @else {
-              <div class="dropbar" [class.dropbar--dragging]="dragging()"
+              <div class="dropbar loading-edge" [class.dropbar--dragging]="dragging()"
                    (dragenter)="onDragEnter($event)" (dragover)="onDragOver($event)"
                    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
 
@@ -163,7 +162,9 @@
                     <button type="button" class="btn btn--secondary" (click)="fileInput.click()">Browse</button>
                   </div>
                   <p class="dropbar__hint">
-                    {{ isArchive()
+                    {{ archiveUploading() ? 'Uploading and checking the ZIP…'
+                       : resolvingLink() ? 'Looking up the repository…'
+                       : isArchive()
                        ? 'Students download this archive directly. No repository is created. ZIP up to 50 MB.'
                        : 'We create a private starter repository from this. Students fork it. ZIP up to 50 MB.' }}
                   </p>
@@ -173,9 +174,8 @@
                   <p class="dropbar__drop">Drop to upload</p>
                 }
 
-                @if (archiveUploading() || resolvingLink()) {
-                  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-                }
+                <app-loading-bar variant="edge" [loading]="archiveUploading() || resolvingLink()"
+                                 [message]="archiveUploading() ? 'Uploading and checking the ZIP' : 'Looking up the repository'" />
 
                 @if (starterMessage(); as message) {
                   <p class="dropbar__error" role="status" aria-live="polite">
@@ -377,7 +377,7 @@
         </section>
       }
 
-      <div class="edit-nav">
+      <div class="edit-nav loading-edge loading-edge--below">
         <button class="btn btn--secondary" type="button" [disabled]="step() === 0" (click)="goTo(step() - 1)">
           Back
         </button>
@@ -385,9 +385,10 @@
           <button class="btn btn--secondary" type="button" (click)="next()">Next</button>
         } @else {
           <button class="btn btn--primary" type="button" [disabled]="saving()" (click)="handleSaveClicked()">
-            {{ saving() ? 'Saving…' : 'Save' }}
+            {{ saving() ? savingLabel() : 'Save' }}
           </button>
         }
+        <app-loading-bar variant="edge" [loading]="saving()" label="Saving the assignment" />
       </div>
     </div>
 

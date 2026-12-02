@@ -3,13 +3,13 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { Assignment, AssignmentService } from '../../../core/services/assignment-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
 @Component({
   selector: 'app-assignment-list',
-  imports: [RouterLink, MatButton, MatCard, MatCardContent, MatProgressBar, DatePipe],
+  imports: [RouterLink, MatButton, MatCard, MatCardContent, LoadingBar, DatePipe],
   styles: `
     .assignments {
       display: flex;
@@ -34,9 +34,7 @@ import { SnackbarService } from '../../../core/services/snackbar-service';
       Create new assignment
     </a>
 
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-    } @else if (assignments().length === 0) {
+    <app-loading-bar [loading]="loading()" label="Loading assignments" /> @else if (assignments().length === 0) {
       <p>No assignments yet.</p>
     } @else {
       <div class="assignments">

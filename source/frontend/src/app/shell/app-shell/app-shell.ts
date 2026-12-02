@@ -1,5 +1,8 @@
 import { Component, computed, inject, signal, Signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -12,12 +15,14 @@ import { SearchPaletteService } from '../../../core/services/search-palette-serv
 import { forgejoOrigin } from '../../../core/auth/auth-config';
 import { NotificationBell } from '../../shared/notification-bell/notification-bell';
 import { SearchPalette } from '../../shared/search-palette/search-palette';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
+import { LoadingService } from '../../../core/services/loading-service';
 
 @Component({
   selector: 'app-shell',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip,
-    NotificationBell, SearchPalette
+    NotificationBell, SearchPalette, LoadingBar
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss'
@@ -26,6 +31,8 @@ export class AppShell {
   protected readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly palette = inject(SearchPaletteService);
+  protected readonly loading = inject(LoadingService);
+  private endNavigation: (() => void) | null = null;
 
   protected readonly entries: Signal<NavEntry[]> =
     computed(() => visibleNavEntries(navEntries, this.session.roles()));
@@ -68,6 +75,18 @@ export class AppShell {
     ).subscribe(event => {
       this.url.set(event.urlAfterRedirects);
       this.menuOpen.set(false);
+    });
+
+    // Pages load lazily the first time they are opened, so the global bar covers that wait as well.
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationStart) {
+        this.endNavigation?.();
+        this.endNavigation = this.loading.begin();
+      } else if (event instanceof NavigationEnd || event instanceof NavigationCancel
+        || event instanceof NavigationError) {
+        this.endNavigation?.();
+        this.endNavigation = null;
+      }
     });
   }
 

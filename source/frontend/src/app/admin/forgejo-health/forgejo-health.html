@@ -6,11 +6,12 @@
   names the layer that broke.
 </p>
 
-<button mat-flat-button color="primary" [disabled]="running()" (click)="run()">Check again</button>
-
-@if (running()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<span class="loading-edge-wrap">
+  <button mat-flat-button color="primary" [disabled]="running()" (click)="run()">
+    {{ running() ? 'Checking…' : 'Check again' }}
+  </button>
+  <app-loading-bar variant="edge" [loading]="running()" message="Checking Forgejo" />
+</span>
 
 @if (report(); as report) {
   <p class="summary" [class.summary--ok]="report.ok" [class.summary--bad]="!report.ok">
