@@ -36,7 +36,8 @@ optional.
   backend clones student repositories over the public URLs Forgejo generates, so a server that cannot reach
   its own public address provisions repositories fine and then fails to export them. With a bare IP this is
   automatic; with a hostname it needs split-horizon DNS or NAT hairpinning.
-- **Ports**: 80 (and 443 if `PUBLIC_SCHEME=https`) plus `FORGEJO_PORT` reachable inbound.
+- **Ports**: 80 (and 443 if `PUBLIC_SCHEME=https`), `FORGEJO_PORT`, and `FORGEJO_SSH_PORT` reachable inbound.
+  SSH is published directly by Forgejo because it is a TCP protocol, not HTTP traffic for Caddy to proxy.
 
 ## 1. Copy the project
 
@@ -360,8 +361,10 @@ secret file changed without recreating the backend.
       issuer or audience does not match `KEYCLOAK_AUTHORITY` / `KEYCLOAK_AUDIENCE`; 403 means the `roles`
       claim is missing or empty.)
 - [ ] `https://FORGEJO_DOMAIN` loads and "Sign in with keycloak" works.
+- [ ] Forgejo shows SSH clone URLs using `FORGEJO_SSH_PORT`; a user can add a public key under
+      **Settings → SSH / GPG Keys** and clone with that URL.
 - [ ] Creating a course creates a Forgejo organisation.
-- [ ] A student accepts an assignment and gets a repository they can clone over HTTPS.
+- [ ] A student accepts an assignment and can clone over HTTPS or SSH after adding a public SSH key in Forgejo.
 - [ ] `podman compose logs backup` shows the cron installed; force one run and confirm a restic snapshot:
       `podman compose exec backup /opt/backup/backup.sh`.
 - [ ] Then exercise `RESTORE.md` once, before there is data you care about.

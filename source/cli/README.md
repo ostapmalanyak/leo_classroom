@@ -30,8 +30,9 @@ helper** for a username and password. Nothing you configure here is read when yo
 Helpers are keyed by **protocol, host and port**, so one helper holds many credentials and git picks the
 matching one per remote. GitHub over HTTPS and Forgejo can sit side by side with no ambiguity.
 
-This deployment runs Forgejo with SSH switched off (`DISABLE_SSH: true`), so HTTPS with the generated
-password is the only route to it.
+The teacher CLI continues to use HTTPS for its publish workflow. For interactive repository work, Forgejo
+also supports SSH: add a public key to the Forgejo account and choose the SSH clone URL. SSH uses the key,
+not the generated HTTPS password.
 
 ### Sign in with the browser (no password to copy)
 
