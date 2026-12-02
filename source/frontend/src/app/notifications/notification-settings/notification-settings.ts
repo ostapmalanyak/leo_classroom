@@ -1,13 +1,13 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatButton } from '@angular/material/button';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { NotificationService } from '../../../core/services/notification-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
 @Component({
   selector: 'app-notification-settings',
-  imports: [MatSlideToggle, MatButton, MatProgressBar],
+  imports: [MatSlideToggle, MatButton, LoadingBar],
   templateUrl: './notification-settings.html',
   styleUrl: './notification-settings.scss'
 })

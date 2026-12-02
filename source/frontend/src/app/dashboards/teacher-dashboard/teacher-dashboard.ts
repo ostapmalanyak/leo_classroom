@@ -1,7 +1,7 @@
-import { Component, computed, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, viewChild, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { Router, RouterLink } from '@angular/router';
 import { ChronoUnit, Instant } from '@js-joda/core';
 import { firstValueFrom } from 'rxjs';
@@ -45,12 +45,17 @@ interface TeacherPastDue {
  */
 @Component({
   selector: 'app-teacher-dashboard',
-  imports: [MatCard, MatCardContent, MatIcon, MatProgressBar, ActionCard, ClosingSoonList, OverviewTile, RouterLink,
+  imports: [MatCard, MatCardContent, MatIcon, LoadingBar, ActionCard, ClosingSoonList, OverviewTile, RouterLink,
     GitLoginStrip],
   templateUrl: './teacher-dashboard.html',
   styleUrl: './teacher-dashboard.scss'
 })
 export class TeacherDashboard implements OnInit {
+  private readonly strip = viewChild(GitLoginStrip);
+
+  /** The content waits for the git login strip to decide, so the strip never pushes it down. */
+  protected readonly stripSettled = computed(() => this.strip()?.settled() ?? false);
+
   private readonly assignmentService = inject(AssignmentService);
   private readonly courseService = inject(CourseService);
   private readonly session = inject(SessionService);

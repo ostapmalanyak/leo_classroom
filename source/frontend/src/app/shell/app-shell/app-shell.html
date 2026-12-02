@@ -1,4 +1,7 @@
 <div class="shell-layout">
+  <!-- The hairline at the top of the window while any request or page load is in flight. -->
+  <app-loading-bar variant="global" label="Loading" [loading]="loading.busy()" [delay]="150" />
+
   <nav class="navbar" aria-label="Main">
     <div class="navbar__inner">
       <a class="brand" routerLink="/" aria-label="LEO Classroom, home">

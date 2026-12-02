@@ -182,8 +182,11 @@
 }
 
 /* The step's own confirmation: quiet, but a real button - it is what moves the page on. */
-.git-step__confirm {
+.git-step__confirm-wrap {
   align-self: flex-start;
+}
+
+.git-step__confirm {
   padding: var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);

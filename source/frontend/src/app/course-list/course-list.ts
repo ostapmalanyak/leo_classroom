@@ -7,7 +7,7 @@ import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
 import { Course, CourseOverview, CourseService } from '../../core/services/course-service';
 import { CourseTeacherService } from '../../core/services/course-teacher-service';
@@ -27,7 +27,7 @@ import { RosterOverview, RosterService } from '../../core/services/roster-servic
     MatInput,
     MatSelect,
     MatOption,
-    MatProgressBar,
+    LoadingBar,
     MatIcon
   ],
   templateUrl: './course-list.html',

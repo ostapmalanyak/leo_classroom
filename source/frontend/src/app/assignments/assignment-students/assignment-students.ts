@@ -2,9 +2,11 @@ import {
   Component, computed, DestroyRef, inject, input, InputSignal, OnInit, signal, WritableSignal
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
+import { firstValueFrom } from 'rxjs';
 import {
   Assignment, AssignmentService, CommitSummary, DeadlineKind, FeedbackState, StudentSubmission, SubmissionStatus
 } from '../../../core/services/assignment-service';
@@ -13,6 +15,7 @@ import { NowService } from '../../../core/services/now-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeline';
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
+import { ShareAssignmentDialog } from '../share-assignment-dialog/share-assignment-dialog';
 
 type BadgeTone = 'neutral' | 'danger';
 
@@ -25,6 +28,7 @@ interface StudentRow {
   /** The student's own commits; null when they could not be counted (still being set up, Forgejo unreachable). */
   commits: number | null;
   lateCommits: number | null;
+  pushed: boolean;
   badge: { label: string; tone: BadgeTone; icon: string | null } | null;
   action: { label: string; kind: 'feedback' | 'repository' } | null;
   repoUrl: string | null;
@@ -41,7 +45,7 @@ const AVATAR_STACK = 3;
  */
 @Component({
   selector: 'app-assignment-students',
-  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatProgressBar, DeadlineTimeline, GitLoginStep],
+  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep],
   templateUrl: './assignment-students.html',
   styleUrl: './assignment-students.scss'
 })
@@ -50,6 +54,7 @@ export class AssignmentStudents implements OnInit {
   private readonly courses = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   private readonly clock = inject(NowService);
   private readonly destroyRef = inject(DestroyRef);
   private loadingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -57,6 +62,9 @@ export class AssignmentStudents implements OnInit {
   public readonly id: InputSignal<string> = input.required<string>();
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
+  /** The row whose review pull request is being opened; Forgejo takes a moment to create it. */
+  protected readonly openingPr: WritableSignal<number | null> = signal(null);
+  protected readonly sharing: WritableSignal<boolean> = signal(false);
   /** Only a load that actually takes a moment earns a bar; anything faster would just flash. */
   protected readonly showLoading: WritableSignal<boolean> = signal(false);
   protected readonly assignment: WritableSignal<Assignment | null> = signal(null);
@@ -97,6 +105,30 @@ export class AssignmentStudents implements OnInit {
   /** How many students have at least one commit after the deadline. */
   protected readonly lateCount = computed(() => this.acceptedRows().filter(row => (row.lateCommits ?? 0) > 0).length);
 
+  /**
+   * Every student falls into exactly one slice, so the slices add up to the whole class. A hard
+   * deadline takes write access away, so it has no late slice.
+   */
+  protected readonly slices = computed(() => {
+    const pushed = this.acceptedRows().filter(row => row.pushed);
+    const late = this.isHard() ? 0 : pushed.filter(row => (row.lateCommits ?? 0) > 0).length;
+    const total = this.totalCount();
+    let start = 0;
+
+    return [
+      { label: this.isHard() ? 'Pushed' : 'Pushed on time', count: pushed.length - late,
+        color: 'var(--color-success-text)' },
+      ...(this.isHard() ? [] : [{ label: 'Pushed late', count: late, color: 'var(--color-accent)' }]),
+      { label: 'Nothing pushed', count: total - pushed.length, color: 'var(--color-urgency-overdue)' }
+    ].map(slice => {
+      const share = total === 0 ? 0 : slice.count / total * 100;
+      const result = { ...slice, share, start, percent: Math.round(share) };
+      start += share;
+
+      return result;
+    });
+  });
+
   /** The first few avatars of the people who have not accepted, for the collapsed group. */
   protected readonly pendingPreview = computed(() => this.pendingRows().slice(0, AVATAR_STACK));
   protected readonly pendingMore = computed(() => Math.max(0, this.pendingRows().length - AVATAR_STACK));
@@ -134,6 +166,35 @@ export class AssignmentStudents implements OnInit {
     await this.router.navigate(['assignments', this.id(), 'download']);
   }
 
+  protected async handleShareClicked(): Promise<void> {
+    const assignment = this.assignment();
+    if (assignment === null) {
+      return;
+    }
+    const courses = await this.courses.getCourses();
+    if (courses === null) {
+      this.snackbar.show('Could not load your courses');
+
+      return;
+    }
+    const picked: number[] | undefined = await firstValueFrom(this.dialog.open(ShareAssignmentDialog, {
+      data: {
+        title: assignment.title,
+        courses: courses.filter(course => course.id !== assignment.courseId && !course.isReadOnly)
+      },
+      width: '32rem'
+    }).afterClosed());
+    if (!picked?.length) {
+      return;
+    }
+    this.sharing.set(true);
+    const result = await this.service.share(assignment.id, picked);
+    this.sharing.set(false);
+    this.snackbar.show(result === 'ok'
+      ? `Shared to ${picked.length} ${picked.length === 1 ? 'course' : 'courses'}`
+      : 'Could not share the assignment; no course got a copy');
+  }
+
   protected async viewAnalytics(row: StudentRow): Promise<void> {
     if (row.acceptanceId === null) {
       return;
@@ -163,7 +224,9 @@ export class AssignmentStudents implements OnInit {
     if (row.acceptanceId === null) {
       return;
     }
+    this.openingPr.set(row.acceptanceId);
     const result = await this.service.openFeedbackPr(row.acceptanceId);
+    this.openingPr.set(null);
     if (result === 'forbidden' || result === 'not-found' || result === null) {
       this.snackbar.show('Could not open the review pull request');
 
@@ -248,6 +311,8 @@ export class AssignmentStudents implements OnInit {
       initials: this.initialsOf(submission.firstName, submission.lastName),
       commits: summary?.commitCount ?? null,
       lateCommits: summary?.lateCommitCount ?? null,
+      // the own-commit count wins; the last push only stands in when commits could not be counted
+      pushed: summary?.commitCount != null ? summary.commitCount > 0 : submission.lastPushAt !== null,
       badge: this.badgeOf(submission),
       action: this.actionOf(submission),
       repoUrl: submission.repoUrl,
@@ -265,6 +330,7 @@ export class AssignmentStudents implements OnInit {
       initials: this.initialsOf(firstName, lastName),
       commits: null,
       lateCommits: null,
+      pushed: false,
       badge: null,
       action: null,
       repoUrl: null,

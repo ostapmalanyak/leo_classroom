@@ -16,11 +16,7 @@
           @if (avatarUrl(); as url) {
             <img [src]="url" [alt]="previewName() + ' course image'">
           }
-          @if (avatarLoading()) {
-            <div class="preview__spinner">
-              <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
-            </div>
-          }
+          <app-loading-bar variant="edge" [loading]="avatarLoading()" label="Loading the course image" />
           <button class="preview__shuffle" mat-icon-button type="button" aria-label="New icon"
                   matTooltip="New icon" (click)="refreshAvatar()">
             <mat-icon>refresh</mat-icon>
@@ -44,7 +40,7 @@
                (keydown)="handleSearchKeydown($event)">
             @if (selectedRoster(); as roster) {
               <div class="roster-search__selected">
-                <span>{{ roster.name }}</span>
+                <span>{{ roster.name }} ({{ roster.memberCount }} members)</span>
                 <button type="button" aria-label="Clear selected roster"
                         (click)="removeSelectedRoster(); $event.stopPropagation()">
                   <mat-icon aria-hidden="true">close</mat-icon>
@@ -128,14 +124,11 @@
           }
         </div>
 
-        <div class="actions">
+        <div class="actions loading-edge loading-edge--below">
           <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
-            @if (submitting()) {
-              <mat-progress-spinner mode="indeterminate" diameter="18"></mat-progress-spinner>
-            } @else {
-              Create
-            }
+            {{ submitting() ? 'Creating…' : 'Create' }}
           </button>
+          <app-loading-bar variant="edge" [loading]="submitting()" message="Creating the course" />
         </div>
       </section>
     </div>

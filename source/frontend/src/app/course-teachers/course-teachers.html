@@ -1,6 +1,4 @@
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 @if (teachers(); as teachers) {
   <h1>Teachers</h1>

@@ -1,8 +1,6 @@
 <h1>Courses</h1>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 <table mat-table [dataSource]="courses()" class="course-table">
   <ng-container matColumnDef="title">
@@ -53,7 +51,7 @@
 }
 
 @if (session.isTeacher()) {
-<section class="create-course">
+<section class="create-course loading-edge loading-edge--below">
   <h2>New course</h2>
   <mat-form-field>
     <mat-label>Title</mat-label>
@@ -69,7 +67,10 @@
       }
     </mat-select>
   </mat-form-field>
-  <button mat-flat-button color="primary" [disabled]="creating()" (click)="handleCreateClicked()">Create</button>
+  <button mat-flat-button color="primary" [disabled]="creating()" (click)="handleCreateClicked()">
+    {{ creating() ? 'Creating…' : 'Create' }}
+  </button>
+  <app-loading-bar variant="edge" [loading]="creating()" message="Creating the course" />
 
   @if (rosters().length === 0) {
     <p class="empty">
