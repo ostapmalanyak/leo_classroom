@@ -45,9 +45,9 @@ public sealed class StarterRepoServiceTests
         _repo.GetByOwnersAsync(Arg.Any<IReadOnlyCollection<string>>())
              .Returns(new ValueTask<IReadOnlyCollection<StarterRepoRetention>>([]));
         GivenUsages(
-            Usage(1, "http://forgejo.test/IF123/linked", taught: true, accepted: 3),
-            Usage(2, "http://forgejo.test/course-7/template.git", taught: true, accepted: 5),
-            Usage(3, "http://forgejo.test/course-9/someone-elses", taught: false, accepted: 1));
+            Usage(1, "http://forgejo.test/IF123/linked", taught: true),
+            Usage(2, "http://forgejo.test/course-7/template.git", taught: true),
+            Usage(3, "http://forgejo.test/course-9/someone-elses", taught: false));
         GivenOwnRepos(Repo("IF123", "notes"), Repo("IF123", "linked", forks: 2));
         _forgejo.GetRepoAsync("course-7", "template")
                 .Returns(new ValueTask<OneOf<ForgejoRepo, NotFound, ForgejoError>>(Repo("course-7", "template")));
@@ -60,8 +60,8 @@ public sealed class StarterRepoServiceTests
         _forgejo.ListUserReposAsync(Me)
                 .Returns(new ValueTask<OneOf<IReadOnlyCollection<ForgejoRepo>, NotFound, ForgejoError>>(repos));
 
-    private static StarterUsage Usage(long id, string url, bool taught, int accepted) =>
-        new(id, $"Assignment {id}", 7, "Algorithms", url, accepted, null, taught);
+    private static StarterUsage Usage(long id, string url, bool taught) =>
+        new(id, $"Assignment {id}", 7, "Algorithms", "seed-7", url, null, taught);
 
     private static ForgejoRepo Repo(string owner, string name, int forks = 0) =>
         new(1, name, $"{owner}/{name}", "clone", $"http://forgejo.test/{owner}/{name}", "main", true, forks);
@@ -78,7 +78,6 @@ public sealed class StarterRepoServiceTests
         linked.ForkCount.Should().Be(2);
         linked.Starter.Should().NotBeNull();
         linked.Starter?.DeleteOn.Should().Be(Instant.FromUtc(2029, 4, 1, 9, 0));
-        linked.Starter?.StudentCount.Should().Be(3);
         repos[0].IsOwnedByMe.Should().BeFalse();
         repos[0].Starter?.Assignments.Should().ContainSingle(a => a.Id == 2);
         repos[2].Starter.Should().BeNull();
@@ -169,5 +168,52 @@ public sealed class StarterRepoServiceTests
         extended.DeleteOn.Should().Be(Instant.FromUtc(2029, 1, 1, 9, 0));
         row.ExtendedUntil.Should().Be(extended.DeleteOn);
         _repo.DidNotReceive().Add(Arg.Any<StarterRepoRetention>());
+    }
+
+    private void GivenDeleteAnswers(OneOf<Success, ForgejoError> answer) =>
+        _forgejo.DeleteRepoAsync(Arg.Any<string>(), Arg.Any<string>())
+                .Returns(new ValueTask<OneOf<Success, ForgejoError>>(answer));
+
+    [Fact]
+    public async Task Delete_RepoInMyOwnAccount_DeletesAndAudits()
+    {
+        GivenDeleteAnswers(new Success());
+
+        (await _sut.DeleteAsync("IF123", "Notes")).ShouldBe<Success>();
+
+        await _forgejo.Received(1).DeleteRepoAsync("if123", "notes");
+        await _audit.Received(1).RecordAsync(AuditAction.RepositoryDeleted, "Repository", "if123/notes",
+                                             Arg.Any<IReadOnlyDictionary<string, string>?>());
+    }
+
+    [Fact]
+    public async Task Delete_StarterOfMyCourse_Deletes()
+    {
+        GivenDeleteAnswers(new Success());
+
+        (await _sut.DeleteAsync("course-7", "template")).ShouldBe<Success>();
+
+        await _forgejo.Received(1).DeleteRepoAsync("course-7", "template");
+    }
+
+    [Fact]
+    public async Task Delete_StarterOfAnotherTeacher_IsNotFoundAndTouchesNothing()
+    {
+        (await _sut.DeleteAsync("course-9", "someone-elses")).ShouldBe<NotFound>();
+
+        await _forgejo.DidNotReceive().DeleteRepoAsync(Arg.Any<string>(), Arg.Any<string>());
+        await _audit.DidNotReceive().RecordAsync(Arg.Any<AuditAction>(), Arg.Any<string>(), Arg.Any<string?>(),
+                                                 Arg.Any<IReadOnlyDictionary<string, string>?>());
+    }
+
+    [Fact]
+    public async Task Delete_ForgejoFails_ReturnsTheErrorWithoutAuditing()
+    {
+        GivenDeleteAnswers(new ForgejoError(500, "boom"));
+
+        (await _sut.DeleteAsync("course-7", "template")).ShouldBe<ForgejoError>();
+
+        await _audit.DidNotReceive().RecordAsync(Arg.Any<AuditAction>(), Arg.Any<string>(), Arg.Any<string?>(),
+                                                 Arg.Any<IReadOnlyDictionary<string, string>?>());
     }
 }

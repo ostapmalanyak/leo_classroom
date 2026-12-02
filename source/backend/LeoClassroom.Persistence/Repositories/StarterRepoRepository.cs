@@ -35,8 +35,8 @@ public sealed record StarterUsage(
     string AssignmentTitle,
     long CourseId,
     string CourseTitle,
+    string? CourseIconSeed,
     string? StarterUrl,
-    int AcceptanceCount,
     Instant? LastAcceptedAt,
     bool TaughtByTeacher);
 
@@ -66,8 +66,8 @@ internal sealed class StarterRepoRepository(
                 a.Title,
                 a.CourseId,
                 a.Course.Title,
+                a.Course.IconSeed,
                 a.StarterSourceKind == StarterSourceKind.Archive ? a.StarterTemplateRepoUrl : a.StarterRepoUrl,
-                a.Acceptances.Count,
                 a.Acceptances.Max(ac => (Instant?) ac.AcceptedAt),
                 a.OwnerId == userId
                 || a.CoTeachers.Any(t => t.Id == userId)

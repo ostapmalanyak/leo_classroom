@@ -129,4 +129,34 @@ public sealed class StarterRepoEndpointTests(WebApiTestFixture fixture) : WebApi
         await ModifyDatabaseContentAsync(async context =>
             (await context.StarterRepoRetentions.CountAsync(TestCancellationToken)).Should().Be(0));
     }
+
+    [Fact]
+    public async Task Delete_CourseOwner_DeletesTheStarter()
+    {
+        AuthenticateAsTeacher(OwnerIf);
+
+        var response = await ApiClient.DeleteAsync($"api/my-repos/{Starter}", TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Delete_OwnRepository_Returns204()
+    {
+        AuthenticateAsTeacher(OutsiderIf);
+
+        var response = await ApiClient.DeleteAsync($"api/my-repos/{OutsiderIf}/notes", TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Delete_UnrelatedTeacher_Returns404()
+    {
+        AuthenticateAsTeacher(OutsiderIf);
+
+        var response = await ApiClient.DeleteAsync($"api/my-repos/{Starter}", TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
 }

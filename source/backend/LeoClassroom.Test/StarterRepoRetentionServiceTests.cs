@@ -52,7 +52,7 @@ public sealed class StarterRepoRetentionServiceTests
         _repo.GetAllTrackedAsync().Returns(new ValueTask<IReadOnlyCollection<StarterRepoRetention>>(rows));
 
     private static StarterUsage Usage(string? url = StarterUrl, Instant? lastAcceptedAt = null) =>
-        new(11, "Linked lists", 7, "Algorithms", url, 4, lastAcceptedAt, false);
+        new(11, "Linked lists", 7, "Algorithms", null, url, lastAcceptedAt, false);
 
     private static StarterRepoRetention Tracked(Instant since, Instant? extendedUntil = null) =>
         new() { Owner = "course-7", Name = "starter", TrackedSince = since, ExtendedUntil = extendedUntil };
