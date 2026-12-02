@@ -14,6 +14,8 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
     public DbSet<User> Users { get; set; }
     public DbSet<Roster> Rosters { get; set; }
     public DbSet<Course> Courses { get; set; }
+    public DbSet<CourseLesson> CourseLessons { get; set; }
+    public DbSet<LessonParticipation> LessonParticipations { get; set; }
     public DbSet<Assignment> Assignments { get; set; }
     public DbSet<Acceptance> Acceptances { get; set; }
     public DbSet<WebhookEvent> WebhookEvents { get; set; }
@@ -34,6 +36,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
         ConfigureUser(modelBuilder);
         ConfigureRoster(modelBuilder);
         ConfigureCourse(modelBuilder);
+        ConfigureCourseLesson(modelBuilder);
         ConfigureAssignment(modelBuilder);
         ConfigureAcceptance(modelBuilder);
         ConfigureWebhookEvent(modelBuilder);
@@ -119,6 +122,31 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
                   .OnDelete(DeleteBehavior.Restrict);
         assignment.HasMany(a => a.CoTeachers).WithMany().UsingEntity(j => j.ToTable("AssignmentTeacher"));
         assignment.HasIndex(a => new { a.CourseId, a.Slug }).IsUnique();
+    }
+
+    private static void ConfigureCourseLesson(ModelBuilder modelBuilder)
+    {
+        EntityTypeBuilder<CourseLesson> lesson = modelBuilder.Entity<CourseLesson>();
+        lesson.HasKey(l => l.Id);
+        lesson.Property(l => l.Id).ValueGeneratedOnAdd();
+        lesson.Property(l => l.Title).HasMaxLength(200);
+        lesson.HasOne(l => l.Course)
+              .WithMany()
+              .HasForeignKey(l => l.CourseId)
+              .OnDelete(DeleteBehavior.Cascade);
+        lesson.HasIndex(l => new { l.CourseId, l.HeldAt });
+
+        EntityTypeBuilder<LessonParticipation> participation = modelBuilder.Entity<LessonParticipation>();
+        participation.HasKey(p => new { p.CourseLessonId, p.StudentId });
+        participation.Property(p => p.Remark).HasMaxLength(2000);
+        participation.HasOne(p => p.Lesson)
+                      .WithMany(l => l.Participations)
+                      .HasForeignKey(p => p.CourseLessonId)
+                      .OnDelete(DeleteBehavior.Cascade);
+        participation.HasOne(p => p.Student)
+                      .WithMany()
+                      .HasForeignKey(p => p.StudentId)
+                      .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureAcceptance(ModelBuilder modelBuilder)
