@@ -47,6 +47,15 @@ counts every backend request and the shell counts lazy route loads. It waits 150
 answer never flashes. Background polls must not keep it lit, so they pass `silentRequest()` (the provisioning,
 export-job and git-setup polls do).
 
+The global bar is only the fallback for waits nothing else shows. The request behind a page, card or button
+bar counts towards it too, so both used to show the same wait. Now every other bar claims the wait while it
+is loading (`LoadingService.claimLocal`), and the global bar stays hidden while any claim is held. A bar
+claims from the moment it is loading, not from when its own `delay` lets it appear, so during that delay
+neither bar shows. The cost is that an unrelated request running at the same time as a bar on the page shows
+nothing at the top; the page is visibly busy either way. A page bar stays on until its content can be shown
+(the student list of an assignment covers its three requests, not just the first); requests that only fill in
+details afterwards, such as the counts on the dashboards, fall back to the global bar.
+
 A student's repository is created in the background after Accept. The assignment page now keeps its page bar
 until the submission is known, so opening it while the repository is still being created shows "Setting up
 your repository…" instead of flashing an Accept button. The lists that offer Accept (Home, My Assignments, the

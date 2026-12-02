@@ -1,5 +1,5 @@
 import {
-  Component, computed, DestroyRef, inject, input, InputSignal, OnInit, signal, WritableSignal
+  Component, computed, inject, input, InputSignal, OnInit, signal, WritableSignal
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -56,17 +56,14 @@ export class AssignmentStudents implements OnInit {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly clock = inject(NowService);
-  private readonly destroyRef = inject(DestroyRef);
-  private loadingTimer: ReturnType<typeof setTimeout> | null = null;
 
   public readonly id: InputSignal<string> = input.required<string>();
 
+  /** Covers the whole load, every request the list needs, so the page bar is the only one showing it. */
   protected readonly loading: WritableSignal<boolean> = signal(false);
   /** The row whose review pull request is being opened; Forgejo takes a moment to create it. */
   protected readonly openingPr: WritableSignal<number | null> = signal(null);
   protected readonly sharing: WritableSignal<boolean> = signal(false);
-  /** Only a load that actually takes a moment earns a bar; anything faster would just flash. */
-  protected readonly showLoading: WritableSignal<boolean> = signal(false);
   protected readonly assignment: WritableSignal<Assignment | null> = signal(null);
   protected readonly courseTitle: WritableSignal<string> = signal('');
   protected readonly rows: WritableSignal<StudentRow[]> = signal([]);
@@ -75,11 +72,8 @@ export class AssignmentStudents implements OnInit {
 
   protected readonly DeadlineKind = DeadlineKind;
 
-  private static readonly BAR_DELAY_MS = 300;
-
-  public constructor() {
-    this.destroyRef.onDestroy(() => this.clearLoadingTimer());
-  }
+  /** Only a load that actually takes a moment earns a bar; anything faster would just flash. */
+  protected readonly barDelayMs = 300;
 
   protected readonly studentUrl = computed(() => `${window.location.origin}/my-assignments/${this.id()}`);
   protected readonly title = computed(() => this.assignment()?.title ?? '');
@@ -134,6 +128,7 @@ export class AssignmentStudents implements OnInit {
   protected readonly pendingMore = computed(() => Math.max(0, this.pendingRows().length - AVATAR_STACK));
 
   public async ngOnInit(): Promise<void> {
+    this.loading.set(true);
     await this.loadAssignment();
     await this.reload();
   }
@@ -250,9 +245,16 @@ export class AssignmentStudents implements OnInit {
   }
 
   private async reload(): Promise<void> {
-    this.beginLoading();
+    this.loading.set(true);
+    try {
+      await this.loadRows();
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private async loadRows(): Promise<void> {
     const submissions = await this.service.getStudents(Number(this.id()));
-    this.endLoading();
     if (submissions === null) {
       this.snackbar.show('Could not load the student list');
 
@@ -275,29 +277,6 @@ export class AssignmentStudents implements OnInit {
         .map(participant => this.toUnacceptedRow(participant.id, participant.firstName, participant.lastName));
 
     this.rows.set([...accepted, ...missing]);
-  }
-
-  private beginLoading(): void {
-    this.loading.set(true);
-    this.clearLoadingTimer();
-    this.loadingTimer = setTimeout(() => {
-      if (this.loading()) {
-        this.showLoading.set(true);
-      }
-    }, AssignmentStudents.BAR_DELAY_MS);
-  }
-
-  private endLoading(): void {
-    this.loading.set(false);
-    this.showLoading.set(false);
-    this.clearLoadingTimer();
-  }
-
-  private clearLoadingTimer(): void {
-    if (this.loadingTimer !== null) {
-      clearTimeout(this.loadingTimer);
-      this.loadingTimer = null;
-    }
   }
 
   private toRow(submission: StudentSubmission, counts: Map<number, CommitSummary>): StudentRow {
