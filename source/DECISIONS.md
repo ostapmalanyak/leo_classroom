@@ -4,6 +4,24 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-02 — Lesson participation is recorded against each lesson
+
+**Status:** accepted.
+
+Each course lesson stores its own title, held-at instant and teacher notes. Student participation is a separate
+row keyed by lesson and student, with that lesson's thumbs-up count, thumbs-down count and remark. Participant
+summaries use the course's explicit members and add their marks across the lessons, rather than treating the
+course's source roster as its current participant list. Course owners, co-teachers and administrators can
+manage and read these records; the lesson endpoints are not student-facing.
+
+Lessons and participation rows have no external-system side effects, so their relational rows are removed by
+database cascades when their course or referenced student is deleted.
+
+**What would change it:** a requirement to keep lesson remarks as part of a separate school record-retention
+policy after a student or course is deleted.
+
+---
+
 ## 2026-11-29 — Sharing an assignment makes one copy per course
 
 **Status:** accepted.
