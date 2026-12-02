@@ -66,7 +66,8 @@ public enum FeedbackState
 public enum NotificationTrigger
 {
     NewAssignment = 1,
-    DeadlineChanged = 2
+    DeadlineChanged = 2,
+    StarterRepoDeletionWarning = 3
 }
 
 public enum NotificationStatus
@@ -115,5 +116,8 @@ public enum AuditAction
     RejectedSoftDeletedLogin = 13,
     RetentionPurge = 14,
     UserHardDeleted = 15,
-    CourseDeleted = 16
+    CourseDeleted = 16,
+    StarterRepoAutoDeleted = 17,
+    StarterRepoRetentionExtended = 18,
+    CourseParticipantRemoved = 19
 }
