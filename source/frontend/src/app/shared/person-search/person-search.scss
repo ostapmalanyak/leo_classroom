@@ -50,12 +50,18 @@
   border-radius: var(--radius);
   list-style: none;
   margin: var(--space-2) 0 0;
+  max-block-size: 8rem;
+  overflow-y: auto;
   padding: 0;
-  overflow: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .person-row {
-  align-items: baseline;
+  align-items: center;
   display: flex;
   gap: var(--space-3);
   justify-content: space-between;
@@ -70,20 +76,30 @@
   }
 }
 
+// Two lines, never wrapped: a long address is shortened with an ellipsis instead of pushing the
+// row into a second layout. That is what keeps a narrow dialog and a wide page alike.
 .person-row__who {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
   min-inline-size: 0;
+}
+
+.person-row__name,
+.person-row__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .person-row__name {
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .person-row__meta {
   color: var(--color-text-muted);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -91,4 +107,43 @@
   flex: none;
   font-size: 0.875rem;
   min-inline-size: auto;
+}
+
+// The shared icon-button frame would put a bordered box around a plain plus.
+.person-row .person-row__action--icon {
+  background-color: transparent;
+  border-color: transparent;
+  height: 2rem;
+  width: 2rem;
+}
+
+
+.person-row__avatar {
+  align-items: center;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  display: inline-flex;
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  height: 2.25rem;
+  justify-content: center;
+  letter-spacing: 0.02em;
+  width: 2.25rem;
+}
+
+// Already picked: a filled tick says so, and the row is no longer an action.
+.person-row .person-row__action--done {
+  background-color: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-on-accent);
+  height: 2.5rem;
+  opacity: 1;
+  width: 2.5rem;
+
+  &:disabled {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
 }

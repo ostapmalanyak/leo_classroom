@@ -110,7 +110,7 @@ export class MyCourses implements OnInit {
 
   protected openCreateDialog(): void {
     const dialogRef = this.dialog.open(CreateCourseDialog, {
-      width: 'min(56rem, 92vw)',
+      width: 'min(36rem, 94vw)',
       maxWidth: '92vw',
       maxHeight: '92vh',
       ariaLabelledBy: 'create-course-title',
