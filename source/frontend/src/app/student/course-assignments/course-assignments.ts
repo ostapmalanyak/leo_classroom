@@ -16,6 +16,7 @@ import { Instant } from '@js-joda/core';
 import { CourseDetail } from '../../course-detail/course-detail';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { DeleteAssignmentDialog } from '../../assignments/delete-assignment-dialog/delete-assignment-dialog';
+import { RemoveParticipantDialog } from './remove-participant-dialog/remove-participant-dialog';
 import { AssignmentService, DeadlineKind, SubmissionStatus } from '../../../core/services/assignment-service';
 import {
   CourseParticipant, CourseService, CourseTeacherParticipant
@@ -512,6 +513,18 @@ export class CourseAssignments implements OnInit {
   }
 
   protected async removeParticipant(participant: CourseParticipant): Promise<void> {
+    const confirmation = this.dialog.open(RemoveParticipantDialog, {
+      width: '26rem',
+      maxWidth: '92%',
+      ariaLabelledBy: 'remove-participant-title',
+      ariaModal: true,
+      data: { name: `${participant.firstName} ${participant.lastName}`, course: this.title() }
+    });
+    const confirmed = await firstValueFrom(confirmation.afterClosed());
+    if (confirmed !== 'remove') {
+      return;
+    }
+
     const removed = await this.courseService.removeParticipant(Number(this.courseId()), participant.id);
     if (!removed) {
       this.snackbar.show('Could not remove course participant');

@@ -24,6 +24,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
     public DbSet<MoodleSyncOp> MoodleSyncOps { get; set; }
     public DbSet<MoodleItemMapping> MoodleItemMappings { get; set; }
     public DbSet<DownloadJob> DownloadJobs { get; set; }
+    public DbSet<StarterRepoRetention> StarterRepoRetentions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +42,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
         ConfigureNotifications(modelBuilder);
         ConfigureMoodle(modelBuilder);
         ConfigureDownloadJob(modelBuilder);
+        ConfigureStarterRepoRetention(modelBuilder);
     }
 
     private static void ConfigureUser(ModelBuilder modelBuilder)
@@ -225,6 +227,14 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
         job.HasIndex(j => j.AssignmentId);
         job.HasIndex(j => new { j.Status, j.CreatedAt });
         job.HasIndex(j => j.ExpiresAt);
+    }
+
+    private static void ConfigureStarterRepoRetention(ModelBuilder modelBuilder)
+    {
+        EntityTypeBuilder<StarterRepoRetention> retention = modelBuilder.Entity<StarterRepoRetention>();
+        retention.HasKey(r => r.Id);
+        retention.Property(r => r.Id).ValueGeneratedOnAdd();
+        retention.HasIndex(r => new { r.Owner, r.Name }).IsUnique();
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

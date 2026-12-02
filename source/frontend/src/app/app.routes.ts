@@ -49,6 +49,12 @@ export const routes: Routes = [
     loadComponent: () => import('./course-detail/course-detail').then(m => m.CourseDetail)
   },
   {
+    path: 'repositories',
+    canActivate: [authGuard],
+    data: { role: Role.Teacher },
+    loadComponent: () => import('./repositories/repositories').then(m => m.Repositories)
+  },
+  {
     path: 'cli',
     canActivate: [authGuard],
     data: { role: Role.Teacher },

@@ -26,6 +26,7 @@ public interface IUnitOfWork
     public IMoodleLinkRepository MoodleLinkRepository { get; }
     public IMoodleSyncRepository MoodleSyncRepository { get; }
     public IDownloadJobRepository DownloadJobRepository { get; }
+    public IStarterRepoRepository StarterRepoRepository { get; }
     public Task SaveChangesAsync();
 }
 
@@ -49,6 +50,8 @@ internal sealed class UnitOfWork(DatabaseContext context, ILogger<UnitOfWork> lo
     public IMoodleSyncRepository MoodleSyncRepository =>
         new MoodleSyncRepository(context.MoodleSyncOps, context.MoodleItemMappings, context.Assignments);
     public IDownloadJobRepository DownloadJobRepository => new DownloadJobRepository(context.DownloadJobs);
+    public IStarterRepoRepository StarterRepoRepository =>
+        new StarterRepoRepository(context.StarterRepoRetentions, context.Assignments, context.Users);
 
     public async ValueTask BeginTransactionAsync()
     {

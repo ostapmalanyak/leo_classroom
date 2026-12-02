@@ -1,5 +1,6 @@
 using LeoClassroom.Services.Util;
 using LeoClassroom.Persistence.Model;
+using LeoClassroom.Persistence.Repositories;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Shared;
 using Microsoft.Extensions.Options;
@@ -10,6 +11,14 @@ public interface INotificationService
 {
     public ValueTask EnqueueAssignmentCreatedAsync(Assignment assignment);
     public ValueTask EnqueueDeadlineChangedAsync(Assignment assignment);
+
+    /// <summary>
+    ///     Tells the teachers that an unused starter repository is about to be deleted; queued once per
+    ///     deletion date, so an extension that later runs out again warns again
+    /// </summary>
+    /// <param name="assignmentId">One assignment that uses the starter, for the record</param>
+    public ValueTask EnqueueStarterDeletionWarningAsync(string repoFullName, Instant deleteOn, long assignmentId,
+                                                        IReadOnlyCollection<StarterRecipient> recipients);
 }
 
 internal sealed class NotificationService(
@@ -27,6 +36,46 @@ internal sealed class NotificationService(
 
         return EnqueueAsync(assignment, NotificationTrigger.DeadlineChanged,
                             $"deadline-changed:{assignment.Id}:{deadlineKey}");
+    }
+
+    public async ValueTask EnqueueStarterDeletionWarningAsync(
+        string repoFullName, Instant deleteOn, long assignmentId, IReadOnlyCollection<StarterRecipient> recipients)
+    {
+        string eventKey = $"starter-deletion:{repoFullName}:{deleteOn.ToUnixTimeSeconds()}";
+        Instant now = clock.GetCurrentInstant();
+        int added = 0;
+        foreach (StarterRecipient recipient in recipients)
+        {
+            if (await uow.NotificationRepository.ExistsAsync(eventKey, recipient.UserId))
+            {
+                continue;
+            }
+
+            // the assignment columns carry the repository instead: the mail names the starter, not an assignment
+            uow.NotificationRepository.Add(new Notification
+            {
+                EventKey = eventKey,
+                RecipientUserId = recipient.UserId,
+                RecipientEmail = recipient.Email,
+                Trigger = NotificationTrigger.StarterRepoDeletionWarning,
+                AssignmentId = assignmentId,
+                AssignmentTitle = repoFullName,
+                Deadline = deleteOn,
+                Language = options.Value.DefaultLanguage,
+                Status = NotificationStatus.Pending,
+                Attempts = 0,
+                CreatedAt = now,
+                NextAttemptAt = now
+            });
+            added++;
+        }
+
+        if (added > 0)
+        {
+            await uow.SaveChangesAsync();
+            logger.LogInformation("Queued {Count} deletion warnings for starter repository {Repo}",
+                                  added, repoFullName);
+        }
     }
 
     private async ValueTask EnqueueAsync(Assignment assignment, NotificationTrigger trigger, string eventKey)
