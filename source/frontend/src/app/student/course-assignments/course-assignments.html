@@ -58,7 +58,7 @@
         aria-label="Course sections"
         [mat-stretch-tabs]="false"
         [selectedIndex]="selectedTab()"
-        (selectedIndexChange)="selectedTab.set($event)">
+        (selectedIndexChange)="handleTabSelected($event)">
         <mat-tab label="Course">
           @if (loading()) {
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -296,6 +296,11 @@
             </div>
           </mat-tab>
         }
+        @if (session.isTeacher()) {
+          <mat-tab label="Lesson manager">
+            <app-lesson-manager [courseId]="courseIdNumber()" />
+          </mat-tab>
+        }
         <mat-tab label="Participants">
           @if (loading()) {
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -434,6 +439,12 @@
                       <div class="participant-name">
                         <span>{{ student.firstName }} {{ student.lastName }}</span>
                         <span class="participant-subtitle">{{ student.class }}</span>
+                        @if (session.isTeacher()) {
+                          @let totals = participantTotals().get(student.id);
+                          <span class="participant-subtitle" aria-label="Total participation across all lessons">
+                            👍 {{ totals?.thumbsUpCount ?? 0 }} · 👎 {{ totals?.thumbsDownCount ?? 0 }}
+                          </span>
+                        }
                       </div>
                       @if (session.isTeacher()) {
                         <button type="button" class="icon-btn icon-btn--remove"
