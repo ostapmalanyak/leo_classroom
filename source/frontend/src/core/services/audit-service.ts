@@ -55,7 +55,10 @@ export enum AuditAction {
   RejectedSoftDeletedLogin = 'RejectedSoftDeletedLogin',
   RetentionPurge = 'RetentionPurge',
   UserHardDeleted = 'UserHardDeleted',
-  CourseDeleted = 'CourseDeleted'
+  CourseDeleted = 'CourseDeleted',
+  StarterRepoAutoDeleted = 'StarterRepoAutoDeleted',
+  StarterRepoRetentionExtended = 'StarterRepoRetentionExtended',
+  CourseParticipantRemoved = 'CourseParticipantRemoved'
 }
 
 const auditEventZod = z.object({

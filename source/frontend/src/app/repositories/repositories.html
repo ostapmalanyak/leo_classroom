@@ -1,0 +1,93 @@
+<div class="page-header">
+  <h1>Repositories</h1>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (failed()) {
+  <div class="empty card-surface" role="alert">
+    <span class="empty__icon" aria-hidden="true">
+      <mat-icon>cloud_off</mat-icon>
+    </span>
+    <p class="empty__text">Your repositories could not be loaded from Forgejo.</p>
+    <button class="btn btn--secondary" type="button" (click)="load()">Try again</button>
+  </div>
+} @else if (!loading()) {
+  <section class="repo-section" aria-labelledby="starters-heading">
+    <h2 class="repo-section__head" id="starters-heading">Starter repositories</h2>
+
+    @if (starters().length === 0) {
+      <p class="repo-section__empty">None of your assignments copy or fork a repository.</p>
+    } @else {
+      <ul class="next-list">
+        @for (repo of starters(); track repo.fullName) {
+          <li class="next-row repo-row repo-row--starter">
+            @if (course(repo); as course) {
+              <a class="repo-row__lead" [routerLink]="['/my-assignments/course', course.courseId]"
+                 [matTooltip]="course.courseTitle" [attr.aria-label]="'Open course ' + course.courseTitle">
+                <app-course-icon [courseId]="course.courseId" [iconSeed]="course.courseIconSeed" />
+              </a>
+            }
+
+            <span class="next-row__text">
+              <a class="repo-row__name" [href]="repo.htmlUrl" target="_blank" rel="noopener">
+                <strong>{{ repo.fullName }}</strong>
+              </a>
+              <span class="next-row__course">{{ starterMeta(repo) }}</span>
+            </span>
+
+            <span [class]="'pill pill--due due--' + urgency(repo)"
+                  [matTooltip]="'Deleted on ' + dateLabel(repo.starter.deleteOn) + (repo.starter.isExtended ? ' (extended)' : '')"
+                  [attr.aria-label]="'Deleted in ' + remaining(repo.starter.deleteOn) + ', on ' + dateLabel(repo.starter.deleteOn)">
+              {{ remaining(repo.starter.deleteOn) }}
+            </span>
+
+            <button class="btn btn--secondary repo-row__keep" type="button"
+                    [disabled]="isExtending(repo) || !canExtend(repo)"
+                    [matTooltip]="canExtend(repo) ? 'Push the deletion back by a year' : 'Already kept as long as possible'"
+                    (click)="extend(repo)">
+              {{ isExtending(repo) ? 'Keeping…' : 'Keep a year' }}
+            </button>
+
+            <button class="btn btn--icon repo-row__delete" type="button" matTooltip="Delete now"
+                    [attr.aria-label]="'Delete ' + repo.fullName" (click)="confirmDelete(repo)">
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="repo-section" aria-labelledby="others-heading">
+    <h2 class="repo-section__head" id="others-heading">Other repositories in your account</h2>
+
+    @if (others().length === 0) {
+      <p class="repo-section__empty">Your Forgejo account has no other repositories.</p>
+    } @else {
+      <ul class="next-list">
+        @for (repo of others(); track repo.fullName) {
+          <li class="next-row repo-row">
+            <span class="repo-row__lead repo-row__lead--plain" aria-hidden="true">
+              <mat-icon>{{ repo.isPrivate ? 'lock' : 'public' }}</mat-icon>
+            </span>
+
+            <span class="next-row__text">
+              <a class="repo-row__name" [href]="repo.htmlUrl" target="_blank" rel="noopener">
+                <strong>{{ repo.fullName }}</strong>
+              </a>
+              <span class="next-row__course">{{ repo.isPrivate ? 'Private' : 'Public' }} · {{ forksLabel(repo) }}</span>
+            </span>
+
+            <button class="btn btn--icon repo-row__delete" type="button" matTooltip="Delete now"
+                    [attr.aria-label]="'Delete ' + repo.fullName" (click)="confirmDelete(repo)">
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
