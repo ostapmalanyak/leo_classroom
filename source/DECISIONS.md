@@ -4,6 +4,26 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-02 — Removing a course participant asks first and is audited
+
+**Status:** accepted.
+
+On 2026-11-24 a teacher emptied a course in two minutes, 49 students one click at a time. The remove button on
+the *Participants* tab acted on the first click, and the list closes up after every removal, so the next student
+sits under the cursor and repeated clicking on one spot takes them out in turn. The removal was not audited, and
+the application log named each student only by row id.
+
+The button now opens a confirmation dialog, which focuses *Cancel* first, so a stray click or Enter does nothing.
+Each removal writes a `CourseParticipantRemoved` audit row with the course as target and the student's IF number
+as `participant`. The IF number, not the row id, because audit history outlives the user row (see the backend's
+*Deletion* rules); the name is deliberately not stored, for the same reason. Adding a participant is not audited:
+it destroys nothing, and the log line is enough to trace it.
+
+Removing a participant still leaves their repositories, acceptances and Forgejo access as they were, so adding
+them back restores everything.
+
+---
+
 ## 2026-12-02 — Unused starter repositories delete themselves after two years
 
 **Status:** accepted.
