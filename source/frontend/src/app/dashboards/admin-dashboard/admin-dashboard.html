@@ -1,15 +1,12 @@
-<h1>Administration</h1>
+<div class="page-header">
+  <h1>Home</h1>
+</div>
 
-<div class="cards">
-  @for (link of links; track link.route) {
-    <a class="card-link" [routerLink]="link.route">
-      <mat-card>
-        <mat-card-content>
-          <mat-icon>{{ link.icon }}</mat-icon>
-          <span class="title">{{ link.title }}</span>
-          <span class="description">{{ link.description }}</span>
-        </mat-card-content>
-      </mat-card>
+<div class="choices">
+  @for (choice of choices; track choice.route) {
+    <a class="choice card-surface card-surface--interactive" [routerLink]="choice.route">
+      <mat-icon aria-hidden="true">{{ choice.icon }}</mat-icon>
+      <span>{{ choice.label }}</span>
     </a>
   }
 </div>

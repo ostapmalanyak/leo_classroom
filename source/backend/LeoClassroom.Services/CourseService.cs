@@ -222,6 +222,9 @@ internal sealed class CourseService(IUnitOfWork uow, ICurrentUser currentUser, I
             await uow.SaveChangesAsync();
             logger.LogInformation("User {StudentId} removed participant {ParticipantId} from course {CourseId}",
                                   currentUser.StudentId, userId, id);
+            // By IF number, not row id: the audit outlives the user row (see DECISIONS.md)
+            await audit.RecordAsync(AuditAction.CourseParticipantRemoved, "Course", id.ToString(),
+                                    new Dictionary<string, string> { ["participant"] = member.StudentId });
         }
 
         return new Success();

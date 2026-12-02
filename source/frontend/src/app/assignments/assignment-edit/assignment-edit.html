@@ -349,17 +349,8 @@
           <h2 class="edit-card__title">Lifecycle</h2>
           <div class="help">
             <button class="help__button" type="button" aria-label="Help: Lifecycle" aria-describedby="help-lifecycle">?</button>
-            <span class="help__tip" id="help-lifecycle" role="tooltip">Decide when repositories are cleaned up and which version of the work you download: as of the deadline, or the latest (head).</span>
+            <span class="help__tip" id="help-lifecycle" role="tooltip">Decide which version of the work you download: as of the deadline, or the latest (head).</span>
           </div>
-
-          <label class="switch-row" for="field-auto-delete">
-            <span>
-              <strong>Auto-delete</strong>
-              <span class="edit-hint">Delete the repositories of this assignment after a while.</span>
-            </span>
-            <mat-slide-toggle id="field-auto-delete" [checked]="autoDeleteEnabled()"
-                              (change)="autoDeleteEnabled.set($event.checked)"></mat-slide-toggle>
-          </label>
 
           <div class="field">
             <label class="field__label" for="field-mode">Download snapshot</label>
@@ -419,10 +410,6 @@
           <div class="summary__row">
             <dt>Starter</dt>
             <dd>{{ starterSummary() }}</dd>
-          </div>
-          <div class="summary__row">
-            <dt>Auto-delete</dt>
-            <dd>{{ autoDeleteEnabled() ? 'On' : 'Off' }}</dd>
           </div>
         </dl>
 

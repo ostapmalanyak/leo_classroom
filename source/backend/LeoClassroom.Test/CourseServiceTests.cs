@@ -383,4 +383,55 @@ public sealed class CourseServiceTests
                                                  m => m["assignments"] == "2" && m["acceptances"] == "3"
                                                       && m["organisations"] == "1"));
     }
+
+    private Course ArrangeCourseWithMember(string ownerStudentId, long memberId)
+    {
+        Course course = OwnedCourse(ownerStudentId);
+        course.Members.Add(new User
+        {
+            Id = memberId, StudentId = "IF220096", FirstName = "S", LastName = "S", Role = Role.Student
+        });
+        _courseRepo.GetTrackedWithTeachersAndMembersAsync(5).Returns(new ValueTask<Course?>(course));
+
+        return course;
+    }
+
+    [Fact]
+    public async Task RemoveParticipantAsync_Member_RecordsAuditByIfNumber()
+    {
+        Course course = ArrangeCourseWithMember(OwnerStudentId, 492);
+
+        var result = await _sut.RemoveParticipantAsync(5, 492);
+
+        result.ShouldBe<Success>();
+        course.Members.Should().BeEmpty();
+        await _audit.Received(1).RecordAsync(AuditAction.CourseParticipantRemoved, "Course", "5",
+                                             Arg.Is<IReadOnlyDictionary<string, string>>(
+                                                 m => m["participant"] == "IF220096"));
+    }
+
+    [Fact]
+    public async Task RemoveParticipantAsync_NotAMember_RecordsNothing()
+    {
+        ArrangeCourseWithMember(OwnerStudentId, 492);
+
+        var result = await _sut.RemoveParticipantAsync(5, 777);
+
+        result.ShouldBe<Success>();
+        await _audit.DidNotReceive().RecordAsync(Arg.Any<AuditAction>(), Arg.Any<string>(), Arg.Any<string?>(),
+                                                 Arg.Any<IReadOnlyDictionary<string, string>?>());
+    }
+
+    [Fact]
+    public async Task RemoveParticipantAsync_NotTeacher_IsForbiddenAndRecordsNothing()
+    {
+        Course course = ArrangeCourseWithMember(OtherStudentId, 492);
+
+        var result = await _sut.RemoveParticipantAsync(5, 492);
+
+        result.ShouldBe<Forbidden>();
+        course.Members.Should().ContainSingle();
+        await _audit.DidNotReceive().RecordAsync(Arg.Any<AuditAction>(), Arg.Any<string>(), Arg.Any<string?>(),
+                                                 Arg.Any<IReadOnlyDictionary<string, string>?>());
+    }
 }

@@ -3,7 +3,6 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Duration, Instant, LocalDateTime, ZoneId } from '@js-joda/core';
 import { MatIcon } from '@angular/material/icon';
-import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import {
   Assignment, AssignmentService, AssignmentWrite, DeadlineKind, DownloadSnapshotMode, RepositoryPreview,
@@ -31,7 +30,7 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CoursePicker],
+  imports: [FormsModule, RouterLink, MatIcon, LoadingBar, MarkdownEditor, CoursePicker],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
@@ -70,6 +69,8 @@ export class AssignmentEdit implements OnInit {
   protected readonly archiveConfigured: WritableSignal<boolean> = signal(false);
   protected readonly archiveHasTemplate: WritableSignal<boolean> = signal(false);
   protected readonly readme: WritableSignal<string> = signal('');
+  // no longer offered in the form: starters now age out on their own (Repositories page); kept so that an
+  // assignment saved before keeps its stored setting when it is saved again
   protected readonly autoDeleteEnabled: WritableSignal<boolean> = signal(false);
   protected readonly autoDeleteOn: WritableSignal<string> = signal('');
   protected readonly snapshotMode: WritableSignal<DownloadSnapshotMode> = signal(DownloadSnapshotMode.Deadline);
