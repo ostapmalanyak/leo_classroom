@@ -107,6 +107,8 @@ services:
       Forgejo__BotEmail: ${FORGEJO_BOT_EMAIL}
       # Where Forgejo posts its events; also internal, so webhooks never leave the host.
       Forgejo__WebhookTargetUrl: http://backend:8080/api/webhooks/forgejo
+      # Student ids that always see the steps the app hides once they are done; see UiSettings.
+      Ui__AlwaysShow__0: ${FULL_VIEW_STUDENT:-}
       # Id of the Keycloak OAuth2 source inside Forgejo; see DEPLOY.md step 7. 0 until it exists.
       Forgejo__AuthSourceId: ${FORGEJO_AUTH_SOURCE_ID}
       Forgejo__OAuthClientId: ${FORGEJO_OAUTH_CLIENT_ID:-leo-classroom-git}

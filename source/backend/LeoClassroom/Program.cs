@@ -17,6 +17,8 @@ var keycloak = builder.Services.LoadKeycloakSettings(configurationManager);
 builder.AddLogging();
 builder.Services.AddApplicationServices(configurationManager, isDev);
 builder.Services.ConfigureForgejoSettings(configurationManager);
+builder.Services.Configure<UiSettings>(
+    s => configurationManager.GetSection(UiSettings.SectionKey).Bind(s));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddAuthN(keycloak);

@@ -4,6 +4,24 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-02 — One account can always see the steps the app hides once they are done
+
+**Status:** accepted.
+
+Two pieces of the interface are one-time by design: the git login block on an assignment page disappears once
+the backend has seen a successful git operation, and the git notice stays folded once a student closes it. That is
+right for everyone using the app, and wrong for the person who has to look at those steps again while working on
+them.
+
+The backend names those accounts in `Ui:AlwaysShow` (compose: `FULL_VIEW_STUDENT`), and `GET /api/me` reports it as
+`fullView`. The SPA then keeps the git step rendered in its `configured` phase instead of switching to "Git login
+works", never auto-folds it, ignores the `hideWhenDone` input, and shows the notice although it was hidden.
+
+Named by student id rather than by role: this is one account checking the app, not a staff privilege. Nothing about
+permissions changes - every screen still shows exactly the data it did before, only the pieces that would have been
+gone are still there. It would become a role if the whole team needed it, and it would move into the database if it
+had to be changed without a restart.
+
 ## 2026-11-29 — Sharing an assignment makes one copy per course
 
 **Status:** accepted.
