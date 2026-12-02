@@ -16,7 +16,7 @@
       <mat-card-content>
         <app-person-search
           [term]="searchTerm()" (termChange)="handleSearchChange($event)"
-          [people]="people()" [busy]="searching()" action="Add"
+          [people]="people()" [busy]="searching()" actionIcon="add" action="Add"
           label="Search teachers" placeholder="Search teachers" (picked)="pick($any($event).studentId)" />
       </mat-card-content>
     </mat-card>

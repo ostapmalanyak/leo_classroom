@@ -14,14 +14,31 @@
   <ul class="person-search__list">
     @for (person of people(); track person.studentId) {
       <li class="person-row">
+        @if (avatar()) {
+          <span class="person-row__avatar" aria-hidden="true"
+                [style.background-color]="'hsl(' + hue(person) + ' 42% 42%)'">{{ initials(person) }}</span>
+        }
         <span class="person-row__who">
           <strong class="person-row__name">{{ who(person) }}</strong>
-          <span class="person-row__meta">, {{ details(person) }}</span>
+          <span class="person-row__meta">{{ details(person) }}</span>
         </span>
-        <button mat-button type="button" class="person-row__action"
-                [disabled]="isPending(person)" (click)="picked.emit(person)">
-          {{ actionText(person) }}
-        </button>
+        @if (isChosen(person)) {
+          <button mat-icon-button type="button" class="person-row__action person-row__action--done"
+                  [attr.aria-label]="'Remove ' + who(person)" (click)="picked.emit(person)">
+            <mat-icon>check</mat-icon>
+          </button>
+        } @else if (actionIcon(); as icon) {
+          <button mat-icon-button type="button" class="person-row__action person-row__action--icon"
+                  [attr.aria-label]="actionText(person)" [disabled]="isPending(person)"
+                  (click)="picked.emit(person)">
+            <mat-icon>{{ icon }}</mat-icon>
+          </button>
+        } @else {
+          <button mat-button type="button" class="person-row__action"
+                  [disabled]="isPending(person)" (click)="picked.emit(person)">
+            {{ actionText(person) }}
+          </button>
+        }
       </li>
     }
   </ul>

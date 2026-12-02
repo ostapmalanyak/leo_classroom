@@ -1,136 +1,138 @@
 <div class="dialog-shell">
   <header class="dialog-header">
-    <h2 mat-dialog-title [id]="data.titleId">Create Course</h2>
-    <button mat-icon-button type="button" aria-label="Close dialog" mat-dialog-close>
+    <div class="dialog-header__text">
+      <h2 [id]="data.titleId">Create course</h2>
+      <p class="dialog-header__lead">Set up a class and invite your students.</p>
+    </div>
+    <button class="dialog-close" mat-icon-button type="button" aria-label="Close dialog" mat-dialog-close>
       <mat-icon>close</mat-icon>
     </button>
   </header>
 
   <mat-dialog-content>
-    <div class="dialog-columns">
-      <section class="preview" aria-label="Course preview">
-        <div class="preview__image">
+    <div class="dialog-body">
+      <section class="live" aria-label="Course preview">
+        <div class="live__image">
           @if (avatarUrl() === null) {
-            <div class="preview__placeholder" aria-hidden="true"></div>
+            <div class="live__placeholder" aria-hidden="true"></div>
           }
           @if (avatarUrl(); as url) {
             <img [src]="url" [alt]="previewName() + ' course image'">
           }
           <app-loading-bar variant="edge" [loading]="avatarLoading()" label="Loading the course image" />
-          <button class="preview__shuffle" mat-icon-button type="button" aria-label="New icon"
+          <button class="live__shuffle" mat-icon-button type="button" aria-label="New icon"
                   matTooltip="New icon" (click)="refreshAvatar()">
             <mat-icon>refresh</mat-icon>
           </button>
         </div>
-        <h3>{{ previewName() }}</h3>
+        <div class="live__text">
+          <span class="live__label">Live preview</span>
+          <h3 class="live__name">{{ previewName() }}</h3>
+          <p class="live__meta">{{ selectedCoTeachers().length }} co-teacher{{ selectedCoTeachers().length === 1 ? '' : 's' }} · {{ studentCount() }} students</p>
+        </div>
       </section>
 
-      <section class="form-area">
-        <label class="field">
-          <span>Enter Name...</span>
-          <input [formControl]="name" maxlength="50" autocomplete="off" aria-label="Course name">
-        </label>
-        @if (nameError()) {
-          <p class="field-error" role="alert">{{ nameError() }}</p>
-        }
+      <label class="field">
+        <span class="field__label">Course name</span>
+        <input [formControl]="name" maxlength="50" autocomplete="off" aria-label="Course name"
+               placeholder="Software Engineering 4AHIF">
+      </label>
+      @if (nameError()) {
+        <p class="field-error" role="alert">{{ nameError() }}</p>
+      }
 
-        <div class="field">
-          <span>Search roster...</span>
-          <div #rosterSearch class="roster-search" (click)="focusRosterSearch(); openRosterResults()"
-               (keydown)="handleSearchKeydown($event)">
-            @if (selectedRoster(); as roster) {
-              <div class="roster-search__selected">
-                <span>{{ roster.name }} ({{ roster.memberCount }} members)</span>
-                <button type="button" aria-label="Clear selected roster"
-                        (click)="removeSelectedRoster(); $event.stopPropagation()">
-                  <mat-icon aria-hidden="true">close</mat-icon>
-                </button>
-              </div>
-            } @else {
-              <div class="roster-search__input">
-                <input #rosterSearchInput [formControl]="search" autocomplete="off" aria-label="Search rosters"
-                       role="combobox" aria-autocomplete="list" aria-controls="roster-results"
-                       [attr.aria-expanded]="resultsOpen()"
-                       [attr.aria-activedescendant]="activeOptionId()"
-                       (focus)="openRosterResults()">
-              </div>
-            }
-            @if (selectedRoster() === null && resultsOpen()) {
-              <div id="roster-results" class="results" role="listbox" aria-label="Roster results">
-                @if (searchState() === 'loading') {
-                  <div class="status">
-                    <mat-progress-spinner mode="indeterminate" diameter="24"></mat-progress-spinner>
-                    <span>Searching rosters…</span>
-                  </div>
-                } @else if (searchState() === 'error') {
-                  <div class="status status--error" role="alert">
-                    <span>{{ searchError() }}</span>
-                    <button mat-button type="button" (click)="retry()">Retry</button>
-                  </div>
-                } @else if (rosters().length === 0) {
-                  <p class="status">No rosters found</p>
-                } @else {
-                  @for (roster of rosters(); track roster.id; let index = $index) {
-                    <button class="result" type="button" role="option"
-                            [id]="'roster-option-' + roster.id"
-                            [class.result--active]="index === activeIndex()"
-                            [attr.aria-selected]="selectedRoster()?.id === roster.id"
-                            (click)="selectRoster(roster); $event.stopPropagation()"
-                            (mouseenter)="activeIndex.set(index)">
-                      <span>
-                        @let highlighted = highlight(roster.name);
-                        {{ highlighted.before }}<mark>{{ highlighted.match }}</mark>{{ highlighted.after }}
-                      </span>
-                      <span class="result__count">{{ roster.memberCount }} members</span>
-                      @if (selectedRoster()?.id === roster.id) {
-                        <mat-icon aria-hidden="true">check</mat-icon>
-                      }
-                    </button>
-                  }
+      <div class="field">
+        <span class="field__label">Students</span>
+        <div #rosterSearch class="roster-search" (click)="focusRosterSearch(); openRosterResults()"
+             (keydown)="handleSearchKeydown($event)">
+          @if (selectedRoster(); as roster) {
+            <div class="roster-search__selected">
+              <span>{{ roster.name }} ({{ roster.memberCount }} members)</span>
+              <button type="button" aria-label="Clear selected roster"
+                      (click)="removeSelectedRoster(); $event.stopPropagation()">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            </div>
+          } @else {
+            <div class="roster-search__input">
+              <mat-icon class="roster-search__icon" aria-hidden="true">search</mat-icon>
+              <input #rosterSearchInput [formControl]="search" autocomplete="off"
+                     aria-label="Search rosters" placeholder="Search roster by name or class"
+                     role="combobox" aria-autocomplete="list" aria-controls="roster-results"
+                     [attr.aria-expanded]="resultsOpen()"
+                     [attr.aria-activedescendant]="activeOptionId()"
+                     (focus)="openRosterResults()">
+            </div>
+          }
+          @if (selectedRoster() === null && resultsOpen()) {
+            <div id="roster-results" class="results" role="listbox" aria-label="Roster results">
+              @if (searchState() === 'loading') {
+                <div class="status">
+                  <mat-progress-spinner mode="indeterminate" diameter="24"></mat-progress-spinner>
+                  <span>Searching rosters…</span>
+                </div>
+              } @else if (searchState() === 'error') {
+                <div class="status status--error" role="alert">
+                  <span>{{ searchError() }}</span>
+                  <button mat-button type="button" (click)="retry()">Retry</button>
+                </div>
+              } @else if (rosters().length === 0) {
+                <p class="status">No rosters found</p>
+              } @else {
+                @for (roster of rosters(); track roster.id; let index = $index) {
+                  <button class="result" type="button" role="option"
+                          [id]="'roster-option-' + roster.id"
+                          [class.result--active]="index === activeIndex()"
+                          [attr.aria-selected]="selectedRoster()?.id === roster.id"
+                          (click)="selectRoster(roster); $event.stopPropagation()"
+                          (mouseenter)="activeIndex.set(index)">
+                    <span>
+                      @let highlighted = highlight(roster.name);
+                      {{ highlighted.before }}<mark>{{ highlighted.match }}</mark>{{ highlighted.after }}
+                    </span>
+                    <span class="result__count">{{ roster.memberCount }} members</span>
+                    @if (selectedRoster()?.id === roster.id) {
+                      <mat-icon aria-hidden="true">check</mat-icon>
+                    }
+                  </button>
                 }
-              </div>
-            }
-          </div>
-        </div>
-
-        <div class="co-teacher">
-          <div class="co-teacher__row">
-            <mat-slide-toggle [checked]="coTeacherEnabled()" (change)="handleCoTeacherToggle($event.checked)">
-              Add a co-teacher
-            </mat-slide-toggle>
-
-            @if (selectedCoTeachers().length > 0) {
-              <div class="selected-teachers">
-                @for (teacher of selectedCoTeachers(); track teacher.id) {
-                  <span class="selected-teacher">
-                    <span>{{ nameOf(teacher) }}</span>
-                    <button type="button" class="selected-teacher__remove"
-                            [attr.aria-label]="'Remove ' + nameOf(teacher)"
-                            (click)="removeCoTeacher(teacher)">
-                      <mat-icon aria-hidden="true">close</mat-icon>
-                    </button>
-                  </span>
-                }
-              </div>
-            }
-          </div>
-
-          @if (coTeacherEnabled()) {
-            <app-person-search
-              [term]="teacherSearch.value" (termChange)="teacherSearch.setValue($event)"
-              [people]="people()" [busy]="teacherSearching()" action="Add"
-              label="Search teachers" placeholder="Search teachers"
-              (picked)="pickCoTeacher($any($event).studentId)" />
+              }
+            </div>
           }
         </div>
+      </div>
 
-        <div class="actions loading-edge loading-edge--below">
-          <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
-            {{ submitting() ? 'Creating…' : 'Create' }}
-          </button>
-          <app-loading-bar variant="edge" [loading]="submitting()" message="Creating the course" />
-        </div>
+      <section class="co-teacher">
+        <header class="co-teacher__head">
+          <div class="co-teacher__text">
+            <h3 class="co-teacher__title">Add a co-teacher</h3>
+            <p class="co-teacher__hint">They can manage assignments and see all submissions.</p>
+          </div>
+          <mat-slide-toggle [checked]="coTeacherEnabled()"
+                            (change)="handleCoTeacherToggle($event.checked)"
+                            aria-label="Add a co-teacher" />
+        </header>
+
+        @if (coTeacherEnabled()) {
+          <app-person-search
+            [term]="teacherSearch.value" (termChange)="teacherSearch.setValue($event)"
+            [people]="people()" [busy]="teacherSearching()" actionIcon="add" action="Add"
+            [avatar]="true" [chosenIds]="chosenTeacherIds()"
+            label="Search teachers" placeholder="Search teachers"
+            (picked)="pickCoTeacher($any($event).studentId)" />
+        }
       </section>
     </div>
   </mat-dialog-content>
+
+  <footer class="dialog-footer">
+    <p class="dialog-footer__hint">You can change all of this later.</p>
+    <div class="actions loading-edge loading-edge--below">
+      <button class="cancel-button" type="button" mat-dialog-close>Cancel</button>
+      <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
+        {{ submitting() ? 'Creating…' : 'Create course' }}
+      </button>
+      <app-loading-bar variant="edge" [loading]="submitting()" message="Creating the course" />
+    </div>
+  </footer>
 </div>

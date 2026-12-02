@@ -208,12 +208,7 @@ export class CreateCourseDialog implements OnDestroy {
     }
   }
 
-  /** What a chip calls the person: their name, or the directory address when staff rows carry no name. */
-  protected nameOf(user: UserSummary): string {
-    return `${user.firstName} ${user.lastName}`.trim() || user.email || user.studentId;
-  }
-
-  /** The teacher results in the shape the shared picker renders. */
+  /** The teacher results in the shape the shared picker renders. Picked rows stay, ticked. */
   protected people(): Person[] {
     return this.teacherResults().map(user => ({
       studentId: user.studentId,
@@ -223,20 +218,36 @@ export class CreateCourseDialog implements OnDestroy {
     }));
   }
 
+  /** The co-teachers already on the course, so the picker can tick their rows. */
+  protected chosenTeacherIds(): readonly string[] {
+    return this.selectedCoTeachers().map(selected => selected.studentId);
+  }
+
+  /** The preview line counts the roster's members; nothing is picked until one is chosen. */
+  protected studentCount(): number {
+    return this.selectedRoster()?.memberCount ?? 0;
+  }
+
   /** The picker hands back a school id; the dialog tracks the directory row itself. */
   protected pickCoTeacher(studentId: string): void {
     const teacher = this.teacherResults().find(candidate => candidate.studentId === studentId);
-    if (teacher !== undefined) {
+    if (teacher === undefined) {
+      return;
+    }
+
+    if (this.selectedCoTeachers().some(selected => selected.id === teacher.id)) {
+      this.removeCoTeacher(teacher);
+    } else {
       this.addCoTeacher(teacher);
     }
   }
 
+  // The box keeps what was typed and the list keeps what was found, so another co-teacher can
+  // be added with one click instead of a new search.
   protected addCoTeacher(teacher: UserSummary): void {
     if (!this.selectedCoTeachers().some(selected => selected.id === teacher.id)) {
       this.selectedCoTeachers.update(selected => [...selected, teacher]);
     }
-    this.teacherSearch.setValue('');
-    this.teacherResults.set([]);
   }
 
   protected removeCoTeacher(teacher: UserSummary): void {

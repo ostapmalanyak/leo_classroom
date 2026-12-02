@@ -1,5 +1,5 @@
 import { Component, input, model, output } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
@@ -17,15 +17,16 @@ export interface Person {
  * The app's one way of finding and picking a person.
  *
  * Co-teachers, roster members and punished students are picked from the same list, so a row reads the same
- * wherever it appears: the name, then the school id, then the class. Staff rows in the directory frequently
- * carry no name at all, and for those the email stands in - it is the only handle they have.
+ * wherever it appears. The first line is what someone is called: the name, or the school id when the directory
+ * has no name for them. The second, quieter line is how to tell two people apart: the class and id, or the
+ * email when that is all a staff row carries.
  *
  * The search box belongs to the caller when the list is a fixed one: pass `searchable: false` and the rows
  * render on their own.
  */
 @Component({
   selector: 'app-person-search',
-  imports: [MatButton, MatIcon, MatProgressSpinner],
+  imports: [MatButton, MatIcon, MatIconButton, MatProgressSpinner],
   templateUrl: './person-search.html',
   styleUrl: './person-search.scss'
 })
@@ -45,11 +46,20 @@ export class PersonSearch {
   /** The row's button text. A function lets one row say Add and another Remove. */
   public readonly action = input<string | ((person: Person) => string)>('Add');
 
+  /** An icon instead of the button text, for actions as plain as adding someone: pass `add`. */
+  public readonly actionIcon = input<string | null>(null);
+
   /** The person whose row is mid-flight, so only that button goes quiet. */
   public readonly pending = input<string | null>(null);
 
   /** False hides the box where the list is a fixed one, such as the students already punished. */
   public readonly searchable = input(true);
+
+  /** Draws the person's initials in front of the name, for pickers with room for a face. */
+  public readonly avatar = input(false);
+
+  /** People already picked: their row shows a tick instead of the action. */
+  public readonly chosenIds = input<readonly string[]>([]);
 
   public readonly picked = output<Person>();
 
@@ -63,13 +73,39 @@ export class PersonSearch {
     return this.pending() === person.studentId;
   }
 
-  /** What the row calls the person: their name, or the directory address when staff rows carry no name. */
-  protected who(person: Person): string {
-    return person.name.trim() || person.email || person.studentId;
+  protected isChosen(person: Person): boolean {
+    return this.chosenIds().includes(person.studentId);
   }
 
-  /** What follows the name: the school id, and the class when the person has one. */
+  /** Up to two initials: from the name when there is one, otherwise from the id or address. */
+  protected initials(person: Person): string {
+    const parts = this.who(person).split(/[.\s_-]+/).filter(part => part.length > 0);
+    const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : this.who(person).slice(0, 2);
+
+    return letters.toUpperCase();
+  }
+
+  /** A steady colour per person, so the same face keeps the same disc wherever it is listed. */
+  protected hue(person: Person): number {
+    let hash = 0;
+    for (const character of person.studentId) {
+      hash = (hash * 31 + character.charCodeAt(0)) % 360;
+    }
+
+    return hash;
+  }
+
+  /** The first line: the name, or the school id when the directory has no name - never the email. */
+  protected who(person: Person): string {
+    return person.name.trim() || person.studentId;
+  }
+
+  /** The quieter second line: class and id, or the email when that is the only handle a row has. */
   protected details(person: Person): string {
+    if (!person.name.trim() && person.email) {
+      return person.email;
+    }
+
     return person.schoolClass ? `${person.studentId} · ${person.schoolClass}` : person.studentId;
   }
 }

@@ -28,7 +28,7 @@
 
           <app-person-search
             [term]="searchTerm()" (termChange)="handleSearchChange($event)"
-            [people]="people()" [busy]="searching()" action="Add"
+            [people]="people()" [busy]="searching()" actionIcon="add" action="Add"
             label="Search students" placeholder="Search students"
             (picked)="pickMember($any($event).studentId)" />
 
