@@ -118,5 +118,6 @@ public enum AuditAction
     UserHardDeleted = 15,
     CourseDeleted = 16,
     StarterRepoAutoDeleted = 17,
-    StarterRepoRetentionExtended = 18
+    StarterRepoRetentionExtended = 18,
+    CourseParticipantRemoved = 19
 }
