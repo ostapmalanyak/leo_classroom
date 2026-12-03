@@ -27,3 +27,47 @@
 .footer a {
   color: inherit;
 }
+
+// The version, a grey dot, then "What's new", which opens the changelog. It reads as footer text with a
+// link in it, not as a button.
+.footer__version {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer__separator {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background-color: var(--color-text-subtle);
+}
+
+.footer__whats-new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer__whats-new-label {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer__whats-new:hover .footer__whats-new-label {
+  color: var(--color-text);
+}
+
+.footer__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+}

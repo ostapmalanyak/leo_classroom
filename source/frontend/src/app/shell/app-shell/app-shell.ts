@@ -17,6 +17,8 @@ import { NotificationBell } from '../../shared/notification-bell/notification-be
 import { SearchPalette } from '../../shared/search-palette/search-palette';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { LoadingService } from '../../../core/services/loading-service';
+import { ChangelogService } from '../../shared/changelog-dialog/changelog-service';
+import { appVersion } from '../../../core/util/changelog';
 
 @Component({
   selector: 'app-shell',
@@ -32,6 +34,8 @@ export class AppShell {
   private readonly router = inject(Router);
   private readonly palette = inject(SearchPaletteService);
   protected readonly loading = inject(LoadingService);
+  protected readonly changelog = inject(ChangelogService);
+  protected readonly version = appVersion;
   private endNavigation: (() => void) | null = null;
 
   protected readonly entries: Signal<NavEntry[]> =

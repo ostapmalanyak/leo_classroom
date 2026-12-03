@@ -103,7 +103,18 @@
 
   <footer class="footer">
     <div class="footer__inner">
-      <span>LEO Classroom v1.1.5</span>
+      <!-- The version comes from CHANGELOG.md; the accent dot marks a release this user has not opened yet. -->
+      <span class="footer__version">
+        <span>LEO Classroom v{{ version }}</span>
+        <span class="footer__separator" aria-hidden="true"></span>
+        <button class="footer__whats-new" type="button" (click)="changelog.open()"
+                [attr.aria-label]="changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new'">
+          <span class="footer__whats-new-label">What's new</span>
+          @if (changelog.hasUnseen()) {
+            <span class="footer__dot" aria-hidden="true"></span>
+          }
+        </button>
+      </span>
       <span>
         Complaints:
         <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
