@@ -21,7 +21,8 @@ internal sealed record TeamSearchResults(
 public sealed record ForgejoUser(
     long Id,
     string Login,
-    [property: JsonPropertyName("full_name")] string? FullName = null);
+    [property: JsonPropertyName("full_name")] string? FullName = null,
+    [property: JsonPropertyName("source_id")] long SourceId = 0);
 
 /// <param name="IsAdmin">Whether Forgejo considers this account a site administrator</param>
 /// <remarks>
@@ -131,7 +132,9 @@ internal sealed record CreateUserBody(
     [property: JsonPropertyName("must_change_password")] bool MustChangePassword,
     [property: JsonPropertyName("password")] string? Password);
 
-internal sealed record EditUserFullNameBody(
+internal sealed record EditUserIdentityBody(
+    [property: JsonPropertyName("login_name")] string LoginName,
+    [property: JsonPropertyName("source_id")] long SourceId,
     [property: JsonPropertyName("full_name")] string FullName);
 
 internal sealed record SetUserPasswordBody(

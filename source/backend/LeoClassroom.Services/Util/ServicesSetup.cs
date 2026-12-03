@@ -29,6 +29,7 @@ public static class ServicesSetup
         services.AddHostedService<UserProvisioningPrimer>();
 
         services.AddScoped<ICourseService, CourseService>();
+        services.AddScoped<ILessonManagerService, LessonManagerService>();
         services.AddScoped<IUserProvisioningService, UserProvisioningService>();
         services.AddScoped<IDeletionCascade, DeletionCascade>();
         services.AddScoped<IUserDeletionService, UserDeletionService>();
