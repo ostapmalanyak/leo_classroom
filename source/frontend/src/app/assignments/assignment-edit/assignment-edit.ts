@@ -177,7 +177,7 @@ export class AssignmentEdit implements OnInit {
   protected readonly isForkRepo = computed(() => this.starterSource() === StarterSourceKind.ForkOwnRepo);
   protected readonly isArchive = computed(() => this.starterSource() === StarterSourceKind.Archive);
 
-  /** A fork starter uses either a repository link or a ZIP upload; a copy only takes a link. */
+  /** Both repository starters take a link or a ZIP; only the download-only one takes a ZIP alone. */
   protected readonly needsRepoUrl = computed(() => this.isCopyRepo() || this.isForkRepo());
 
   /**
@@ -204,7 +204,8 @@ export class AssignmentEdit implements OnInit {
     return 'No repository and no ZIP: students work from the description alone.';
   });
   protected readonly usesArchiveUpload = computed(() =>
-    this.isArchive() || (!this.isEditMode() && this.isForkRepo() && this.archivePreview() !== null));
+    this.isArchive()
+    || (!this.isEditMode() && (this.isForkRepo() || this.isCopyRepo()) && this.archivePreview() !== null));
 
   /**
    * A hard deadline closes the repository, so a fork that keeps receiving pushes from the
@@ -403,14 +404,14 @@ export class AssignmentEdit implements OnInit {
     }
     if (this.usesArchiveUpload()) {
       return this.isForkRepo()
-        ? 'Fork repository, built from your ZIP'
-        : 'Copy repository, built from your ZIP';
+        ? 'Fork the starter, built from your ZIP'
+        : 'Copy the starter, built from your ZIP';
     }
     if (this.isForkRepo()) {
-      return 'Fork own repository';
+      return 'Fork the starter';
     }
 
-    return this.isCopyRepo() ? 'Copy repository' : 'Description only';
+    return this.isCopyRepo() ? 'Copy the starter' : 'Description only';
   });
 
   /** Picking a fork drops a hard deadline, because that pairing is not allowed. */
@@ -433,6 +434,20 @@ export class AssignmentEdit implements OnInit {
 
   protected readonly starterName = computed(() =>
     this.archivePreview()?.fileName ?? this.repoPreview()?.fullName ?? '');
+
+  /** The uploaded file's own summary: what it weighs and how many entries are inside it. */
+  protected readonly archiveSummary = computed(() => {
+    const preview = this.archivePreview();
+    if (preview === null) {
+      return '';
+    }
+
+    const bytes = this.archiveBytes();
+    const entries = AssignmentEdit.plural(preview.entries.length, 'entry');
+    const size = bytes === null ? null : AssignmentEdit.sizeLabel(bytes);
+
+    return [size, entries].filter(part => part !== null).join(' · ');
+  });
 
   protected readonly starterMeta = computed(() => {
     if (this.archivePreview() !== null) {
@@ -465,6 +480,7 @@ export class AssignmentEdit implements OnInit {
   protected readonly treeOverflows = signal(false);
 
   private readonly treeRef = viewChild<ElementRef<HTMLElement>>('treeBox');
+  private readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   /** Files the reader can see right now, which is every file outside a closed folder. */
   protected readonly visibleFiles = computed(() => {
@@ -532,7 +548,11 @@ export class AssignmentEdit implements OnInit {
   }
 
   private static plural(count: number, word: string): string {
-    return `${count} ${word}${count === 1 ? '' : 's'}`;
+    if (count === 1) {
+      return `${count} ${word}`;
+    }
+
+    return `${count} ${word.endsWith('y') ? `${word.slice(0, -1)}ies` : `${word}s`}`;
   }
 
   /** Turns the flat list of paths into folders and files, adding folders the list leaves implicit. */
@@ -764,6 +784,19 @@ export class AssignmentEdit implements OnInit {
     this.repoPreview.set(result);
   }
 
+  /**
+   * The whole bar is the target. Only the editable link field and the buttons inside it keep their own
+   * meaning; the readonly field of a download-only ZIP has nothing to type, so clicking it browses too.
+   */
+  protected onDropbarClick(event: MouseEvent): void {
+    const control = (event.target as HTMLElement | null)?.closest('input, button, a');
+    if (control && !(control instanceof HTMLInputElement && control.readOnly)) {
+      return;
+    }
+
+    this.fileInputRef()?.nativeElement.click();
+  }
+
   protected removeStarter(): void {
     this.archivePreview.set(null);
     this.archiveConfirmed.set(false);
@@ -776,7 +809,8 @@ export class AssignmentEdit implements OnInit {
 
   /** Step two is never blocked; the reason lives next to the starter bar instead. */
   protected next(): void {
-    if (this.step() === 1 && !this.isEditMode() && (this.isArchive() || this.isForkRepo()) && !this.starterFilled()) {
+    if (this.step() === 1 && !this.isEditMode()
+        && (this.isArchive() || this.isForkRepo() || this.isCopyRepo()) && !this.starterFilled()) {
       this.starterMessage.set(this.isArchive()
         ? 'Choose a ZIP to continue'
         : 'Choose a ZIP or paste a link to continue');
@@ -840,13 +874,15 @@ export class AssignmentEdit implements OnInit {
 
     if (previous !== kind) {
       // A mode only keeps what it can actually use. A pasted link means nothing to a download-only
-      // ZIP, and an uploaded ZIP means nothing to a copy of an existing repository.
+      // ZIP, and a ZIP that was meant for download is not a sensible repository starter.
       if (kind === StarterSourceKind.Archive) {
         this.starterRepoUrl.set('');
         this.repoPreview.set(null);
       }
 
-      if (kind === StarterSourceKind.CopyRepo || kind === StarterSourceKind.DescriptionOnly) {
+      if (kind === StarterSourceKind.DescriptionOnly
+          || ((kind === StarterSourceKind.CopyRepo || kind === StarterSourceKind.ForkOwnRepo)
+              && previous === StarterSourceKind.Archive)) {
         this.archivePreview.set(null);
         this.archiveConfirmed.set(false);
         this.archiveBytes.set(null);

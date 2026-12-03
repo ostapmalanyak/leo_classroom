@@ -73,7 +73,7 @@
           <h2 class="edit-card__title">Starter</h2>
           <div class="help">
             <button class="help__button" type="button" aria-label="Help: Starter" aria-describedby="help-starter">?</button>
-            <span class="help__tip" id="help-starter" role="tooltip">Where the students' starting code comes from. Download-only ZIP: the students get the file and no repository is made. Copy repository: each student gets a private copy. Fork own repository: each student forks it. In the two repository options you can upload a ZIP instead of pasting a link, and that ZIP only builds the shared starter repository.</span>
+            <span class="help__tip" id="help-starter" role="tooltip">Where the students' starting code comes from. Download-only ZIP: the students get the file and no repository is made. Copy the starter: each student gets a private copy. Fork the starter: each student forks it. The two repository options take an existing repository link or a ZIP, and a ZIP builds a new starter repository first.</span>
           </div>
 
           <div class="starter-grid" role="group" aria-label="Starter source">
@@ -86,7 +86,7 @@
             <button class="starter" type="button" [class.is-active]="isCopyRepo()"
                     (click)="setStarterSource(StarterSourceKind.CopyRepo)">
               <mat-icon aria-hidden="true">content_copy</mat-icon>
-              <span>Copy repository</span>
+              <span>Copy the starter</span>
             </button>
             <button class="starter" type="button" [class.is-active]="isArchive()"
                     [disabled]="isEditMode() && !archiveConfigured()"
@@ -98,7 +98,7 @@
             <button class="starter" type="button" [class.is-active]="isForkRepo()"
                     (click)="setStarterSource(StarterSourceKind.ForkOwnRepo)">
               <mat-icon aria-hidden="true">fork_right</mat-icon>
-              <span>Fork own repository</span>
+              <span>Fork the starter</span>
             </button>
           </div>
 
@@ -107,20 +107,10 @@
             <span>{{ starterOutcome() }}</span>
           </p>
 
-          @if (isCopyRepo()) {
-            <div class="field">
-              <label class="field__label" for="field-url">Repository URL</label>
-              <input id="field-url" class="input" type="url" [class.input--invalid]="repoError() !== null"
-                     placeholder="https://forgejo.example/owner/template" [value]="starterRepoUrl()"
-                     (input)="starterRepoUrl.set($any($event.target).value)">
-            </div>
-            <app-markdown-editor label="README" [value]="readme()" (valueChange)="readme.set($event)" />
-          }
-
           <input #fileInput class="dropbar__file" type="file" accept=".zip"
                  (change)="onFilePicked($event)">
 
-          @if (isArchive() || isForkRepo()) {
+          @if (isArchive() || isForkRepo() || isCopyRepo()) {
             @if (isEditMode() && isArchive() && archiveConfigured()) {
               @if (archiveHasTemplate()) {
                 <p class="edit-hint">This assignment already has both: a ZIP students download, and a starter repository they copy or fork.</p>
@@ -130,6 +120,7 @@
             } @else {
               @if (archivePreview() === null) {
               <div class="dropbar loading-edge" [class.dropbar--dragging]="dragging()"
+                   (click)="onDropbarClick($event)"
                    (dragenter)="onDragEnter($event)" (dragover)="onDragOver($event)"
                    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
 
@@ -168,7 +159,9 @@
                        : resolvingLink() ? 'Looking up the repository…'
                        : isArchive()
                        ? 'Drop the ZIP students will download. Up to 50 MB.'
-                       : 'Drop a ZIP to build the repository students fork, or paste its link. Up to 50 MB.' }}
+                       : isForkRepo()
+                       ? 'Paste the repository students fork, or drop a ZIP to build a new starter. Up to 50 MB.'
+                       : 'Paste the repository students copy, or drop a ZIP to build a new starter. Up to 50 MB.' }}
                   </p>
                 }
 
@@ -195,7 +188,7 @@
                   <mat-icon class="zip-preview__icon" aria-hidden="true">folder_zip</mat-icon>
                   <div class="zip-preview__text">
                     <p class="zip-preview__name">{{ preview.fileName }}</p>
-                    <p class="zip-preview__meta">{{ starterMeta() }}</p>
+                    <p class="zip-preview__meta">{{ archiveSummary() }}</p>
                     @if (!isArchive()) {
                       <p class="slot__role">Builds the starter repository students copy or fork.</p>
                     }
@@ -281,7 +274,9 @@
             }
           }
 
-
+          @if (isCopyRepo()) {
+            <app-markdown-editor label="README" [value]="readme()" (valueChange)="readme.set($event)" />
+          }
         </section>
       }
 
