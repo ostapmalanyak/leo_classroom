@@ -1,6 +1,65 @@
-// The heading stands on its own; the search field and the grid follow it below.
+// The heading and the layout control share a line; the search field and the grid follow below.
 .page-header {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
   margin-block-end: var(--space-4);
+}
+
+// Three ways to look at the same list. One segmented control, the chosen option tinted, so the
+// page keeps one shape while the density changes.
+.course-view {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  display: inline-flex;
+  flex: none;
+  gap: 0.125rem;
+  padding: 0.125rem;
+}
+
+.course-view .course-view__option {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.75rem;
+  justify-content: center;
+  padding: 0;
+  width: 1.75rem;
+
+  &:hover {
+    color: var(--color-text-strong);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width) solid var(--color-accent);
+    outline-offset: var(--border-width);
+  }
+
+  &--on {
+    background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    color: var(--color-text-strong);
+  }
+
+  mat-icon {
+    font-size: 1.125rem;
+    height: 1.125rem;
+    width: 1.125rem;
+  }
+}
+
+.visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 // The search opens the palette of the shell: it is a field that says what it would
@@ -131,6 +190,24 @@
   }
 }
 
+// The normal tile is the biggest size there is. This is the step below it: clearly narrower,
+// two more across a laptop screen. The name gets two lines instead of an ellipsis, because a
+// narrow tile has no room for one.
+.course-grid--compact {
+  --course-avatar-size: 3rem;
+  --course-content-gap: 0.75rem;
+  --course-card-padding: 0.875rem;
+  --course-title-font-size: 0.95rem;
+  --course-meta-font-size: 0.75rem;
+
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+
+  .course-card__heading {
+    padding-inline-end: 2.25rem;
+  }
+}
+
 // The card surface itself comes from the shared card style, so a course tile looks like
 // every other card in the app.
 .course-card {
@@ -167,17 +244,26 @@
     justify-content: space-between;
     min-width: 0;
     width: 100%;
+
+    // The dots float over the card, so the name stops before them instead of running underneath.
+    padding-inline-end: 2.25rem;
   }
 
+  // A narrow column has no room for "Operating Systems" on one line, and an ellipsis hides
+  // the one word that tells two courses apart. Two lines instead, cut only past that.
   &__title {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     color: var(--color-text-strong);
+    display: -webkit-box;
     flex: 1 1 auto;
     font-size: var(--course-title-font-size);
     font-weight: 700;
+    line-height: 1.2;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   &__menu-button {
@@ -233,6 +319,7 @@
   &__meta {
     color: var(--color-text-muted);
     font-size: var(--course-meta-font-size);
+    margin-block-start: 0.35rem;
   }
 }
 
@@ -262,3 +349,119 @@
   font-weight: 300;
   line-height: 1;
 }
+
+// A list of one-line rows. Each row is the way into its course; the dots hold the two
+// actions that are not "open it". Rows instead of tiles, so a long course name still fits
+// without being cut and each course costs a single line of the page.
+.course-list {
+  --course-meta-font-size: 0.95rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.course-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  position: relative;
+  text-decoration: none;
+  width: 100%;
+
+  &__avatar {
+    border-radius: var(--course-avatar-radius);
+    flex: none;
+    height: 2.25rem;
+    object-fit: cover;
+    width: 2.25rem;
+  }
+
+  &__title {
+    color: var(--color-text-strong);
+    flex: 1 1 auto;
+    font-size: 1rem;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Plain muted text, exactly like the count under a card title: a bubble here would be a
+  // second, louder language for the same number.
+  &__meta {
+    color: var(--color-text-muted);
+    flex: none;
+    font-size: var(--course-meta-font-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__menu {
+    flex: none;
+
+    --mat-icon-button-state-layer-color: transparent;
+    --mat-icon-button-ripple-color: transparent;
+
+    color: var(--color-text-muted);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-text-strong);
+    }
+
+    .mat-mdc-button-persistent-ripple::before {
+      background: transparent;
+    }
+  }
+}
+
+// Same surface as the rows below it, so the list reads as one stack; only the dashed edge
+// says that this one is not a course yet.
+// The shared icon-button frame would put a bordered box around the dots in every row; the
+// list wants a quiet control that only changes colour on hover.
+.course-row .course-row__menu {
+  background-color: transparent;
+  border-color: transparent;
+  height: 2rem;
+  width: 2rem;
+}
+
+.course-row--add {
+  appearance: none;
+  background-color: var(--color-bg-surface);
+  border: var(--border-width) dashed color-mix(in srgb, var(--color-text-muted) 50%, transparent);
+  border-radius: var(--course-card-radius);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  justify-content: flex-start;
+  text-align: start;
+  transition: background-color var(--transition);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-bg-hover);
+    border-color: color-mix(in srgb, var(--color-text-muted) 80%, transparent);
+    color: var(--color-text-strong);
+  }
+}
+
+.course-row__add-icon {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: 2.25rem;
+  width: 2.25rem;
+
+  mat-icon {
+    font-size: 1.25rem;
+    height: 1.25rem;
+    width: 1.25rem;
+  }
+}
+

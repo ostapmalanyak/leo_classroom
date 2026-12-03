@@ -7,7 +7,7 @@
     </div>
 
     <nav class="settings__nav" aria-label="Account sections">
-      @for (section of sections; track section.id) {
+      @for (section of sections(); track section.id) {
         <button type="button"
                 class="settings__link"
                 [class.settings__link--active]="active() === section.id"
@@ -59,6 +59,17 @@
               }
             }
           </dd>
+        </div>
+        <div class="row row--action">
+          <div class="row__text">
+            <span class="row__label">File icons</span>
+            <span class="row__hint">
+              The archive tree shows each file with its language's logo. Switch this on for the app's plain icons.
+            </span>
+          </div>
+          <mat-slide-toggle class="compact-switch" labelPosition="before" [checked]="useDefaultIcons()" (change)="setDefaultIcons($event.checked)">
+            Use default icons
+          </mat-slide-toggle>
         </div>
       </dl>
     </section>
@@ -162,5 +173,35 @@ git push</code></pre>
     <section id="git-login" class="settings__panel settings__panel--step">
       <app-git-login-step [autoClose]="false" />
     </section>
+
+    @if (canPrank()) {
+      <section id="punish" class="settings__panel">
+        <header class="settings__panel-head">
+          <div class="settings__title">
+            <h2>Enter Person to Punish</h2>
+            <span class="pill pill--danger">Teachers only</span>
+            <button class="prank__preview" mat-stroked-button type="button" (click)="togglePreview()">
+              <mat-icon aria-hidden="true">{{ previewing() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              {{ previewing() ? 'Stop preview' : 'Preview' }}
+            </button>
+          </div>
+          <p>Only teachers see this. Everyone else's account stays exactly as it is.</p>
+        </header>
+
+        <app-person-search
+          [term]="search()" (termChange)="search.set($event)"
+          [people]="people(matches())" action="Punish"
+          [pending]="prankBusy()" (picked)="toggle($any($event).studentId)" />
+
+        <h3 class="prank__heading">Currently punished</h3>
+        @if (punished().length === 0) {
+          <p class="prank__empty">No one. The school is safe.</p>
+        } @else {
+          <app-person-search
+            [searchable]="false" [people]="people(punished())" action="Release"
+            [pending]="prankBusy()" (picked)="toggle($any($event).studentId)" />
+        }
+      </section>
+    }
   </div>
 </div>

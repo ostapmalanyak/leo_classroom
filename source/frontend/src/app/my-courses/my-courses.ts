@@ -21,6 +21,30 @@ import { CreateCourseDialog } from './create-course-dialog/create-course-dialog'
 import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 
 
+type CourseView = 'compact' | 'cards' | 'list';
+
+const VIEW_KEY = 'my-courses-view';
+const VIEWS: readonly CourseView[] = ['compact', 'cards', 'list'];
+
+/** The last layout the reader picked, or the classic cards on a first visit. */
+function readView(): CourseView {
+  try {
+    const stored = localStorage.getItem(VIEW_KEY) as CourseView | null;
+
+    return stored && VIEWS.includes(stored) ? stored : 'cards';
+  } catch {
+    return 'cards';
+  }
+}
+
+function rememberView(view: CourseView): void {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Storage can be refused (private mode, quota); the layout then simply resets next time.
+  }
+}
+
 interface CourseTile {
   id: number;
   title: string;
@@ -50,6 +74,13 @@ export class MyCourses implements OnInit {
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly courses: WritableSignal<CourseTile[]> = signal([]);
 
+  /** How the courses are laid out. Cards are the default, as they always have been. */
+  /**
+   * How the courses are shown. Kept in local storage so opening a course and coming back, or
+   * reloading, does not silently put the page back into the layout the reader did not choose.
+   */
+  protected readonly view: WritableSignal<CourseView> = signal(readView());
+
   private assignmentsFailureNotified = false;
   private readonly clock = inject(NowService);
 
@@ -63,6 +94,12 @@ export class MyCourses implements OnInit {
     await this.loadCourses();
   }
 
+  /** Switches the layout; the choice only lasts for this visit. */
+  protected show(view: CourseView): void {
+    this.view.set(view);
+    rememberView(view);
+  }
+
   /** The field on the page opens the palette of the shell. */
   protected openSearch(): void {
     this.palette.open();
@@ -74,7 +111,7 @@ export class MyCourses implements OnInit {
 
   protected openCreateDialog(): void {
     const dialogRef = this.dialog.open(CreateCourseDialog, {
-      width: 'min(56rem, 92vw)',
+      width: 'min(36rem, 94vw)',
       maxWidth: '92vw',
       maxHeight: '92vh',
       ariaLabelledBy: 'create-course-title',

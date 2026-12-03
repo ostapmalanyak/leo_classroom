@@ -7,6 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { RosterKind, RosterOverview, RosterService } from '../../../core/services/roster-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
+import { Person, PersonSearch } from '../../shared/person-search/person-search';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { ConfirmDeleteService } from '../../shared/confirm-delete-dialog/confirm-delete-dialog';
 
@@ -22,7 +23,8 @@ const MIN_SEARCH_LENGTH = 2;
     MatLabel,
     MatInput,
     MatIcon,
-    LoadingBar
+    LoadingBar,
+    PersonSearch
   ],
   templateUrl: './roster-detail.html',
   styleUrl: './roster-detail.scss'
@@ -153,6 +155,24 @@ export class RosterDetail implements OnInit {
       return;
     }
     this.snackbar.show('Could not delete the roster');
+  }
+
+  /** The student results in the shape the shared picker renders. */
+  protected people(): Person[] {
+    return this.searchResults().map(user => ({
+      studentId: user.studentId,
+      name: `${user.firstName} ${user.lastName}`.trim(),
+      schoolClass: user.class,
+      email: user.email
+    }));
+  }
+
+  /** The picker hands back a school id; the roster calls need the directory row. */
+  protected async pickMember(studentId: string): Promise<void> {
+    const user = this.searchResults().find(candidate => candidate.studentId === studentId);
+    if (user !== undefined) {
+      await this.handleAddMember(user);
+    }
   }
 
   protected handleSearchChange(term: string): void {

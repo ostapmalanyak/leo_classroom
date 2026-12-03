@@ -125,5 +125,5 @@ internal sealed class CourseTeacherService(
     }
 
     private static UserSummary Summary(User user) =>
-        new(user.Id, user.StudentId, user.FirstName, user.LastName, user.Class, user.Role);
+        new(user.Id, user.StudentId, user.FirstName, user.LastName, user.Class, user.Role, user.Email);
 }

@@ -234,6 +234,22 @@
   gap: var(--space-2);
 }
 
+/* The punish panel: the preview sits with the title, the shared person picker does the rest. */
+.prank__preview {
+  margin-inline-start: auto;
+}
+
+.prank__heading {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.prank__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 /* The freshly generated password: a warning strip and three steps, inside the panel it belongs to. */
 .credential {
   margin-block-start: var(--space-4);

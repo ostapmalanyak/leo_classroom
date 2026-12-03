@@ -3,8 +3,8 @@
 }
 
 /*
- * One section in the page's own rhythm: a hairline above, a title with a quiet cost, the command, and the
- * two small links that answer the two questions people actually have. No box, no new colour.
+ * One section in the page's own rhythm: a hairline above, the command, and the two small links that answer
+ * the questions people actually have. No box, no new colour. Closing it removes it for this visit.
  */
 .git-step {
   display: flex;
@@ -16,9 +16,8 @@
 
 .git-step__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-3);
   justify-content: space-between;
 }
 
@@ -27,12 +26,6 @@
   color: var(--color-text-strong);
   font-size: 1.0625rem;
   font-weight: var(--font-weight-semibold);
-}
-
-.git-step__head-end {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 /* Folds the step away for this visit; the muted line it leaves behind reopens it. */
@@ -56,11 +49,6 @@
   font-size: 1.125rem;
   inline-size: 1.125rem;
   block-size: 1.125rem;
-}
-
-.git-step__cost {
-  color: var(--color-text-subtle);
-  font-size: var(--font-size-sm);
 }
 
 /* The same code box the clone step uses, minus its corner button: copying is one button for both blocks. */
@@ -179,32 +167,6 @@
 
 .git-step__copy:hover mat-icon {
   color: var(--color-accent);
-}
-
-/* The step's own confirmation: quiet, but a real button - it is what moves the page on. */
-.git-step__confirm-wrap {
-  align-self: flex-start;
-}
-
-.git-step__confirm {
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: none;
-  font: inherit;
-  font-size: var(--font-size-sm);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.git-step__confirm:hover:not(:disabled) {
-  border-color: var(--color-accent);
-  color: var(--color-text-strong);
-}
-
-.git-step__confirm:disabled {
-  cursor: default;
-  opacity: 0.6;
 }
 
 .git-step__foot {
