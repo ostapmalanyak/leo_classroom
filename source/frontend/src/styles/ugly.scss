@@ -1,0 +1,488 @@
+// The deliberately broken interface.
+// Everything lives under `html.ugly-ui`, a class the shell puts on the document for a punished account (server
+// flag) or for the owner's preview (local only). Nothing here is imported by a normal session, no rule can leak,
+// and no rule can change what a user is allowed to do - only how it looks.
+// It is meant to be awful from the first glance: clashing colours, six different type sizes in one line, cards
+// that fall out of the grid and lean against each other, buttons that drift. It is still meant to be *usable*:
+// nothing hides or covers a control, nothing flashes, and every button keeps its hit area - the chaos is in the
+// arrangement, not in broken markup.
+
+html.ugly-ui {
+  --color-bg-nav: #5b00c8;
+  --color-bg-body: #ff3ec8;
+  --color-bg-surface: #c8ff00;
+  --color-bg-input: #00fff0;
+  --color-bg-hover: #ff2a00;
+  --color-bg-code: #ffe600;
+  --color-border: #f00;
+  --color-input-border: #00ff21;
+  --color-text: #00f;
+  --color-text-muted: #ff0062;
+  --color-text-strong: #f00;
+  --color-text-subtle: #00b3ff;
+  --color-accent: #0f0;
+  --color-accent-hover: #f0f;
+  --color-on-accent: #f0f;
+  --color-success-text: #0f0;
+  --color-warning-text: #0ff;
+  --color-danger-text: #ff0;
+  --radius: 0;
+  --radius-card: 0;
+  --course-card-radius: 0;
+  --font-family-base: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+
+  cursor: crosshair;
+  background-color: #ff3ec8;
+  background-image:
+    repeating-linear-gradient(45deg, #ff3ec8 0 1.125rem, #00fff0 1.125rem 2.25rem),
+    repeating-linear-gradient(135deg, transparent 0 5.625rem, #ffe60055 5.625rem 5.75rem);
+  font-family: var(--font-family-base);
+}
+
+html.ugly-ui body,
+html.ugly-ui .shell-layout {
+  background: transparent;
+  color: #00f;
+  font-family: var(--font-family-base);
+}
+
+// The whole page leans and overflows, so nothing sits in a tidy column any more.
+html.ugly-ui .shell-content {
+  transform: skewY(-0.5deg);
+  overflow-x: hidden;
+}
+
+html.ugly-ui .container {
+  max-inline-size: none;
+  padding-inline: 0.25rem 7rem;
+}
+
+html.ugly-ui .navbar {
+  transform: skewX(-5deg) rotate(-0.7deg);
+  background: linear-gradient(90deg, #5b00c8, #ff2a00 45%, #00ff21);
+  border-block-end: 0.4375rem double #c8ff00;
+}
+
+html.ugly-ui .navbar__inner {
+  gap: 1rem 2.5rem;
+}
+
+html.ugly-ui .navbar__links {
+  gap: 0.5rem 3rem;
+  align-items: flex-start;
+}
+
+html.ugly-ui .navbar-link {
+  color: #c8ff00;
+  font-family: var(--font-family-base);
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: lowercase;
+  text-decoration: overline wavy #ff3ec8;
+  text-underline-offset: 0.5em;
+}
+
+// Every second link drops, every third grows, every fourth turns. The row is never straight.
+html.ugly-ui .navbar__links > :nth-child(2n) {
+  transform: translateY(0.9rem) rotate(4deg);
+}
+
+html.ugly-ui .navbar__links > :nth-child(3n) {
+  font-size: 1.15rem;
+  transform: rotate(-6deg) scaleY(1.4);
+}
+
+html.ugly-ui .navbar__links > :nth-child(4n) {
+  transform: rotate(11deg) translateX(0.4rem);
+  text-decoration-color: #00ff21;
+}
+
+html.ugly-ui .brand__name {
+  color: #c8ff00;
+  font-size: 0.8rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+html.ugly-ui h1,
+html.ugly-ui h2,
+html.ugly-ui h3 {
+  color: #f00;
+  font-family: var(--font-family-base);
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-shadow: 0.25rem 0.25rem 0 #00fff0, 0.5rem 0.5rem 0 #ffe600;
+  text-transform: uppercase;
+  text-decoration: underline wavy #00f;
+  text-underline-offset: 0.28em;
+}
+
+html.ugly-ui h1 {
+  font-size: 2.5rem;
+  transform: rotate(-2deg);
+  margin-block: 0.5rem 1.75rem;
+}
+
+html.ugly-ui h2 {
+  font-size: 1.05rem;
+  transform: rotate(1.7deg);
+  letter-spacing: 0.3em;
+}
+
+html.ugly-ui h3 {
+  font-size: 2rem;
+  text-align: right;
+  transform: rotate(-1deg);
+}
+
+// Six sizes in one paragraph, because line-height was a suggestion anyway.
+html.ugly-ui p,
+html.ugly-ui li,
+html.ugly-ui dd,
+html.ugly-ui dt {
+  color: #00f;
+  font-family: var(--font-family-base);
+  line-height: 2.5;
+  text-align: justify;
+  font-size: 0.95rem;
+}
+
+html.ugly-ui p:nth-of-type(2n) {
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  text-indent: 2.5rem;
+}
+
+html.ugly-ui p:nth-of-type(3n) {
+  font-size: 0.8rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #d0006a;
+}
+
+html.ugly-ui li:nth-child(2n) {
+  transform: translateX(1.5rem) rotate(-1.5deg);
+  font-size: 1.2rem;
+}
+
+html.ugly-ui li:nth-child(3n) {
+  transform: translateX(0.9rem);
+  letter-spacing: 0.2em;
+}
+
+html.ugly-ui a {
+  color: #00f;
+  text-decoration: underline wavy #f00;
+  text-underline-offset: 0.3em;
+}
+
+// Cards stop being a grid: each one drifts to its own corner and width.
+html.ugly-ui .card,
+html.ugly-ui .settings__panel,
+html.ugly-ui .panel {
+  background: #c8ff00;
+  border: 0.3125rem dashed #f00;
+  border-radius: 0;
+  box-shadow: 1rem 1rem 0 #5b00c8;
+  transform: rotate(-1.4deg);
+  margin-block: 1.5rem;
+  min-inline-size: 100%;
+}
+
+html.ugly-ui .card:nth-of-type(2n),
+html.ugly-ui .settings__panel:nth-of-type(2n) {
+  border-color: #f0f;
+  border-style: dotted;
+  border-width: 0.5625rem;
+  background: #eaff6b;
+  box-shadow: -1.125rem -0.75rem 0 #ff2a00;
+  transform: rotate(2.2deg) translateX(1.5rem);
+}
+
+html.ugly-ui .card:nth-of-type(3n),
+html.ugly-ui .settings__panel:nth-of-type(3n) {
+  box-shadow: 1.375rem 0.375rem 0 #00fff0;
+  transform: rotate(-3.4deg) translateX(4.5rem) skewX(3deg);
+  padding-inline: 0.25rem 3.5rem;
+}
+
+html.ugly-ui .settings__panel-head {
+  flex-direction: column;
+  align-items: flex-start;
+  border-color: #00ff21;
+  border-style: dotted;
+  border-width: 0.25rem;
+  transform: rotate(-0.8deg);
+}
+
+html.ugly-ui .settings__title {
+  font-size: 1.9rem;
+  align-self: center;
+  transform: rotate(2deg);
+}
+
+html.ugly-ui .settings {
+  display: block;
+}
+
+html.ugly-ui .settings__rail {
+  position: static;
+  max-inline-size: 24rem;
+  background: #ffe600;
+  border: 0.375rem double #00fff0;
+  transform: rotate(2.5deg) translate(1rem, 1rem);
+  box-shadow: 0.75rem 0.75rem 0 #f0f;
+  margin-block-end: 4rem;
+}
+
+// Panels leave the grid: different widths, pushed sideways, and overlapping at the seams.
+html.ugly-ui .settings__panel {
+  inline-size: 88%;
+}
+
+html.ugly-ui .settings__panel:nth-of-type(2n) {
+  inline-size: 68%;
+  margin-inline-start: 26%;
+}
+
+html.ugly-ui .settings__panel:nth-of-type(3n) {
+  inline-size: 96%;
+  margin-inline-start: 1rem;
+  margin-block-start: -2.5rem;
+}
+
+html.ugly-ui .settings__nav {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+html.ugly-ui .settings__nav .settings__link {
+  color: #f00;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  border-radius: 0;
+  border: 0.1875rem solid #00f;
+  padding-inline: 0.4rem 2.5rem;
+}
+
+html.ugly-ui .settings__nav .settings__link:nth-child(2n) {
+  transform: translateY(0.6rem) rotate(-4deg);
+}
+
+html.ugly-ui .settings__nav .settings__link:nth-child(3n) {
+  transform: rotate(6deg) scaleX(1.15);
+}
+
+html.ugly-ui .settings__nav .settings__link--active {
+  background: #ff3ec8;
+  color: #00ff21;
+  transform: translateX(1.75rem) rotate(-3deg) scale(1.1);
+}
+
+html.ugly-ui .settings__avatar {
+  border-radius: 50%;
+  background: #ff2a00;
+  color: #c8ff00;
+  transform: rotate(45deg) scale(1.15);
+  border: 0.3125rem dashed #00f;
+}
+
+html.ugly-ui .settings__name {
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
+  transform: rotate(-2deg);
+  color: #5b00c8;
+}
+
+html.ugly-ui .settings__handle {
+  font-size: 1.1rem;
+  letter-spacing: 0.4em;
+  color: #ff2a00;
+  transform: translateX(2rem);
+}
+
+// Setting rows become a staircase.
+html.ugly-ui .row {
+  border-color: #00ff21;
+  border-style: dotted;
+  border-width: 0.25rem;
+  padding-block: 0.75rem;
+}
+
+html.ugly-ui .row:nth-child(2n) {
+  transform: translateX(2.5rem);
+}
+
+html.ugly-ui .row:nth-child(3n) {
+  transform: translateX(1.75rem) rotate(-0.7deg);
+}
+
+html.ugly-ui .row__pills {
+  justify-content: flex-start;
+  transform: rotate(2deg);
+}
+
+html.ugly-ui dt {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c800a0;
+}
+
+html.ugly-ui dd {
+  text-align: start;
+  font-size: 1.2rem;
+  transform: rotate(-0.5deg);
+}
+
+html.ugly-ui .pill {
+  border: 0.1875rem solid #f00;
+  border-radius: 0;
+  background: #00fff0;
+  color: #f0f;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+}
+
+html.ugly-ui .pill:nth-child(2n) {
+  transform: rotate(7deg) scale(1.2);
+  background: #ffe600;
+  color: #00f;
+}
+
+html.ugly-ui .pill--success,
+html.ugly-ui .pill--warning,
+html.ugly-ui .pill--danger {
+  background: #ffe600;
+  color: #5b00c8;
+  border-style: dashed;
+}
+
+// Buttons float off their line: each one in a row sits at a different height and angle.
+html.ugly-ui button:not(.mat-mdc-button-base),
+html.ugly-ui .mat-mdc-button-base {
+  border: 0.3125rem groove #00ff21;
+  border-radius: 0;
+  background: #ffe600;
+  color: #f0f;
+  font-family: var(--font-family-base);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transform: rotate(4deg) translate(1.75rem, 0.5rem);
+  box-shadow: 0.4375rem 0.4375rem 0 #5b00c8;
+}
+
+html.ugly-ui button:nth-of-type(2n) {
+  transform: rotate(-8deg) translate(0.9rem, 1.5rem);
+  background: #ff2a00;
+  color: #c8ff00;
+}
+
+html.ugly-ui button:nth-of-type(3n) {
+  transform: rotate(12deg) scaleY(1.6) translateY(-0.75rem);
+  background: #00fff0;
+  color: #f00;
+}
+
+html.ugly-ui input,
+html.ugly-ui .prank__input {
+  border: 0.375rem inset #f00;
+  background: #00f;
+  color: #c8ff00;
+  font-family: var(--font-family-base);
+  font-size: 1.15rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+
+html.ugly-ui pre,
+html.ugly-ui code {
+  border: 0.25rem dotted #f00;
+  background: #000;
+  color: #00ff21;
+  font-family: var(--font-family-base);
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  transform: rotate(0.6deg);
+  display: block;
+}
+
+html.ugly-ui .footer {
+  background: #5b00c8;
+  border-block-start: 0.4375rem solid #c8ff00;
+  transform: rotate(-0.5deg);
+}
+
+html.ugly-ui .footer a {
+  color: #ffe600;
+  text-decoration: underline wavy #ff3ec8;
+}
+
+html.ugly-ui .git-step {
+  border-block-start: 0.375rem dotted #f00;
+  transform: rotate(-0.8deg);
+}
+
+html.ugly-ui .git-step__title {
+  font-size: 1.8rem;
+  letter-spacing: 0.25em;
+  transform: rotate(1.5deg);
+}
+
+html.ugly-ui .git-step__distros {
+  border: 0.3125rem solid #f00;
+  border-radius: 0;
+  transform: rotate(-3deg) scale(1.15);
+  transform-origin: left center;
+  gap: 0.5rem;
+}
+
+html.ugly-ui .git-step__distro {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 0.125rem solid #00f;
+}
+
+html.ugly-ui .git-step__distro--selected {
+  background: #ff2a00;
+  color: #c8ff00;
+  transform: rotate(6deg) scale(1.2);
+}
+
+html.ugly-ui .prank__controls {
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+html.ugly-ui .prank__row {
+  border-block-end: 0.25rem dotted #f0f;
+}
+
+// Where the page ends, a strip of everywhere else begins.
+html.ugly-ui .shell-content::after {
+  content: "★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★";
+  display: block;
+  margin-block-start: 3rem;
+  padding: 0.75rem 1rem;
+  background: #00f;
+  color: #ffe600;
+  font-size: 1rem;
+  letter-spacing: 0.5em;
+  white-space: nowrap;
+  transform: rotate(-1deg);
+}
+
+html.ugly-ui :focus-visible {
+  outline: 0.3125rem dashed #00ff21;
+  outline-offset: 0.375rem;
+}

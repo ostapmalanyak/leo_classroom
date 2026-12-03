@@ -6,6 +6,7 @@ using LeoClassroom.Services.GitSetup;
 using LeoClassroom.Services.Ldap;
 using LeoClassroom.Services.Moodle;
 using LeoClassroom.Services.Notifications;
+using LeoClassroom.Services.Prank;
 using LeoClassroom.Services.Provisioning;
 using LeoClassroom.Services.Scheduling;
 using LeoClassroom.Services.Security;
@@ -34,6 +35,7 @@ public static class ServicesSetup
         services.AddScoped<IUserDeletionService, UserDeletionService>();
         services.AddScoped<IGitCredentialService, GitCredentialService>();
         services.AddScoped<IGitSetupService, GitSetupService>();
+        services.AddScoped<IPrankService, PrankService>();
         services.AddScoped<IForgejoDiagnosticsService, ForgejoDiagnosticsService>();
         services.AddScoped<ICustomRosterService, CustomRosterService>();
         services.AddScoped<ICourseTeacherService, CourseTeacherService>();

@@ -39,6 +39,7 @@ export const userSummaryZod = z.object({
   firstName: z.string(),
   lastName: z.string(),
   class: z.string().nullable(),
-  role: z.enum(UserRole)
+  role: z.enum(UserRole),
+  email: z.string().nullable()
 });
 export type UserSummary = z.infer<typeof userSummaryZod>;

@@ -9,8 +9,15 @@ import { CourseAssignments } from '../student/course-assignments/course-assignme
 import { authGuard } from '../../core/auth/auth-guard';
 import { Role } from '../../core/auth/roles';
 import { MyCourses } from '../my-courses/my-courses';
+import { AssignmentOverview } from './assignment-overview/assignment-overview';
 
 export const assignmentRoutes: Routes = [
+  {
+    path: 'assignments',
+    component: AssignmentOverview,
+    canActivate: [authGuard],
+    data: { role: Role.Teacher }
+  },
   {
     path: 'courses/:courseId/assignments',
     pathMatch: 'full',

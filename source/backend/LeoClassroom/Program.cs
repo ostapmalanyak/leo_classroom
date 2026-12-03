@@ -1,6 +1,7 @@
 using LeoClassroom;
 using LeoClassroom.Auth;
 using LeoClassroom.Services.Auth;
+using LeoClassroom.Services.Util;
 using LeoClassroom.Shared;
 using Microsoft.AspNetCore.Http.Json;
 
@@ -16,6 +17,8 @@ var keycloak = builder.Services.LoadKeycloakSettings(configurationManager);
 builder.AddLogging();
 builder.Services.AddApplicationServices(configurationManager, isDev);
 builder.Services.ConfigureForgejoSettings(configurationManager);
+builder.Services.Configure<UiSettings>(
+    s => configurationManager.GetSection(UiSettings.SectionKey).Bind(s));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddAuthN(keycloak);

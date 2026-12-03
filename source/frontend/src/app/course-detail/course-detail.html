@@ -42,12 +42,12 @@
       </dl>
     </section>
 
-    <div class="settings-actions loading-edge loading-edge--below">
+    <div class="settings-actions">
       <button mat-stroked-button color="warn" (click)="handleDeleteClicked()">Delete course</button>
       <button mat-flat-button color="primary" [disabled]="saving()" (click)="handleSaveClicked()">
         {{ saving() ? 'Saving…' : 'Save changes' }}
       </button>
-      <app-loading-bar variant="edge" [loading]="saving()" message="Saving the course" />
+      <app-loading-bar [loading]="saving()" message="Saving the course" />
     </div>
   </div>
 }

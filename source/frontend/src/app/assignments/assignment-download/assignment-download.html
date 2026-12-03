@@ -7,9 +7,9 @@
     </p>
   </header>
 
-  <section class="card-surface export loading-edge">
+  <section class="card-surface export">
     @if (loading()) {
-      <app-loading-bar variant="inline" message="Loading the submissions…" />
+      <app-loading-bar message="Loading the submissions…" />
     } @else {
       @switch (phase()) {
         @case ('choose') {
@@ -66,7 +66,7 @@
             <p class="export__note">Folders are named by student name</p>
           </div>
 
-          <app-loading-bar variant="edge" [loading]="busy()" message="Starting the export" />
+          <app-loading-bar [loading]="busy()" message="Starting the export" />
 
           @if (notice(); as message) {
             <p class="export__notice" role="status">{{ message }}</p>
@@ -75,7 +75,7 @@
 
         @case ('running') {
           <h2 class="export__title">Preparing your export</h2>
-          <app-loading-bar variant="inline" label="Preparing your export" />
+          <app-loading-bar label="Preparing your export" />
           <p class="export__status">
             <span>{{ runningLabel() }}</span>
             <span class="export__status-meta">In progress</span>
@@ -103,7 +103,7 @@
             <button type="button" class="btn" (click)="reset()">Export again</button>
           </div>
 
-          <app-loading-bar variant="edge" [loading]="downloading()" message="Downloading the zip" />
+          <app-loading-bar [loading]="downloading()" message="Downloading the zip" />
 
           @if (job()?.notes; as notes) {
             <p class="export__notes">{{ notes }}</p>

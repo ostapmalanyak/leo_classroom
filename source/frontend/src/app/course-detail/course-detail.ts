@@ -8,6 +8,7 @@ import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { Course, CourseService } from '../../core/services/course-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
+import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 
 @Component({
   selector: 'app-course-detail',
@@ -27,6 +28,7 @@ export class CourseDetail implements OnInit {
   private readonly courseService = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
   private readonly router = inject(Router);
+  private readonly confirmDelete = inject(ConfirmDeleteService);
 
   public readonly id: InputSignal<string> = input.required<string>();
 
@@ -86,12 +88,18 @@ export class CourseDetail implements OnInit {
       return;
     }
 
-    const deleted = await this.courseService.deleteCourse(current.id);
+    // This button deleted the course on the first click; it now asks, like every other delete.
+    const deleted = await this.confirmDelete.confirm({
+      name: current.title,
+      course: { id: current.id, iconSeed: current.iconSeed ?? null },
+      message: 'The course and its assignments are deleted. This cannot be undone.',
+      busyMessage: 'Deleting the course and its repositories',
+      action: async () => (await this.courseService.deleteCourse(current.id)) ? null : 'Could not delete the course.'
+    });
     if (!deleted) {
-      this.snackbar.show('Could not delete the course');
-
       return;
     }
+    this.snackbar.show('Course deleted');
     await this.router.navigate(['courses']);
   }
 

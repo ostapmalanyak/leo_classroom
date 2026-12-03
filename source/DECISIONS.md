@@ -4,6 +4,83 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-03 — The changelog is the version
+
+**Status:** accepted.
+
+The footer used to show a version number typed into the shell template, and it went untouched while the app
+changed a lot. Now `frontend/CHANGELOG.md` holds both the version and what changed. The SPA imports the file
+as text at build time (the `.md` loader in `angular.json`), takes its newest heading as the app version, and
+shows the whole file in the "What's new" dialog. Since there is only one place to write the version, it
+can't disagree with itself. Every user-visible change bumps it (rules in `AGENTS.md`), so the number in
+the footer tells a teacher reporting a problem exactly which release they are on. The dialog, Material's
+dialog service and the markdown renderer load on the first click, so the initial bundle only grows by the
+changelog text.
+
+Entries are grouped by audience (Everyone, Teachers, Students). Students only see Everyone and Students,
+because most changes are teacher tooling, and a student's "What's new" full of course-management news is
+noise that teaches them to ignore it. Releases with nothing for the user are hidden, and they don't light
+the footer dot. The grouping uses the SPA's derived roles, so it is a display choice only. The whole file
+is in the bundle.
+
+The file sits in `frontend/` rather than at the repository root because the frontend image is built with
+`./frontend` as its context. Moving it would mean widening that context. The version is separate from the
+API contract version the CLI checks.
+
+---
+
+## 2026-12-03 — One delete dialog; one loading bar at the top of the page
+
+**Status:** accepted.
+
+Five delete/remove dialogs had grown apart (a red-filled button here, an outlined one there, the labels free to
+wrap), and the course settings tab deleted a course on the first click with no question at all. There is now one
+`ConfirmDeleteDialog`, opened through `ConfirmDeleteService`: Cancel on the left, the red button on the right,
+Cancel focused first so Enter does nothing. The labels never wrap; when the dialog is too narrow for both buttons
+they stack at full width, and only a label longer than the screen is cut, with an ellipsis. Checked with
+Playwright from 320 to 1280 px with long names, long labels, a running and a failing `action`.
+
+Waits used to show wherever their bar sat in the template: a page load at the top, a save or Accept along the
+bottom edge of its card or button row, squeezed against the next element, so the bar jumped between the top and
+the bottom of the page. Now every `page` bar only reports its wait to `LoadingService`, and the shell draws
+one bar at the top of the page: in the middle of the page's top padding (10 px to the navigation, 10 px to the
+page), sticky so it stays there while the page scrolls, over a strip of page background so scrolled content does
+not show around it. A dialog covers that bar, so its wait runs along the dialog's top, in the middle of the
+dialog's top padding in the same way. The `edge`-on-a-card, `inline` and `compact` placements are gone. The cost
+is that a card's wait no longer shows on the card itself; its button still says what is happening.
+
+One exception: accepting on the assignment page. The wait there is the page's whole next step, so its bar
+(`slot`) runs under the Accept button, as wide as the clone instructions that replace it, 20 px below the
+button. Its row is kept while idle, so nothing moves when it starts. The submissions page dropped its 300 ms bar
+delay (a quick load showed no bar at all) and stays hidden until its first load is done, so it no longer flashes
+"0 of 0 accepted".
+
+My Assignments asked for the course icons after its list had loaded, so its page bar was followed by the global
+bar. Both now load under the page bar. Lazy pages are preloaded (`PreloadAllModules`), so a first visit no longer
+shows the global bar for the download before the page shows its own.
+
+---
+
+## 2026-12-02 — One account can always see the steps the app hides once they are done
+
+**Status:** accepted.
+
+Two pieces of the interface are one-time by design: the git login block on an assignment page disappears once
+the backend has seen a successful git operation, and the git notice stays folded once a student closes it. That is
+right for everyone using the app, and wrong for the person who has to look at those steps again while working on
+them.
+
+The backend names those accounts in `Ui:AlwaysShow` (compose: `FULL_VIEW_STUDENT`), and `GET /api/me` reports it as
+`fullView`. The SPA then keeps the git step rendered in its `configured` phase instead of switching to "Git login
+works", never auto-folds it, ignores the `hideWhenDone` input, and shows the notice although it was hidden.
+
+Named by student id rather than by role: this is one account checking the app, not a staff privilege. Nothing about
+permissions changes - every screen still shows exactly the data it did before, only the pieces that would have been
+gone are still there. It would become a role if the whole team needed it, and it would move into the database if it
+had to be changed without a restart.
+
+---
+
 ## 2026-12-02 — Git HTTPS authenticates against the school LDAP directory
 
 **Status:** accepted.
@@ -62,6 +139,9 @@ database cascades when their course or referenced student is deleted.
 
 **What would change it:** a requirement to keep lesson remarks as part of a separate school record-retention
 policy after a student or course is deleted.
+
+---
+
 ## 2026-12-02 — Removing a course participant asks first and is audited
 
 **Status:** accepted.
@@ -178,6 +258,54 @@ until the submission is known, so opening it while the repository is still being
 your repository…" instead of flashing an Accept button. The lists that offer Accept (Home, My Assignments, the
 course page) show the same bar on the card and poll `/assignments/mine` silently every 3 s
 (`core/util/provisioning-poll.ts`) until nothing is provisioning.
+
+---
+
+## 2026-11-26 — The overview numbers are links into one assignments page
+
+**Status:** accepted.
+
+The teacher home shows four numbers: courses, open assignments, work closing within a day, and closed work
+waiting for review. A number you cannot open is a dead end - you read "3 to review" and then hunt for which
+three - so every tile now leads to a list, and the two state numbers carry their filter in the URL
+(`/assignments?filter=closing`, `?filter=review`).
+
+There is one page for all four states instead of four pages, because they are the same rows read through
+different filters, and one page keeps the counts, the tabs and the link from home from ever disagreeing.
+The filter lives in the URL so a list can be sent to somebody, and the tab strip shows each count so nobody
+opens a tab to find it empty.
+
+To review has no age limit: unread work does not become read by waiting, and a week-old push is exactly
+as unreviewed as a fresh one.
+
+Past due means nobody handed anything in. One push counts as a hand-in, so closed work that arrived is
+either waiting for review or already reviewed - and a review can be finished, a missed deadline cannot.
+The teacher home and this page both read the same submissions before deciding, so the "To review" and
+"Past due" numbers describe the same rows the tabs show.
+
+**What would change it:** if a teacher needs to sort or search across all courses in a way the four states
+cannot express, the page grows a query rather than the home growing more tiles.
+
+---
+
+## 2026-11-25 — Any teacher may set the prank interface, nobody else
+
+**Status:** accepted.
+
+A boolean on the user row (`User.UglyUi`) is the whole feature: the shell reads it from `/api/me` and puts one
+class on `<html>`, which is where every deliberately broken colour and layout rule lives. Nothing about
+permissions, data or lessons changes for the person who has it on.
+
+Who may switch it on: teachers, checked with the same directory-derived `Role.Teacher` that decides everything
+else. There is deliberately no owner list in configuration - a second list would drift from the staff directory
+the first time somebody joins or leaves.
+
+Everyone who is not a teacher gets **404**, not 403, from `/api/prank`, and never sees the panel: a feature that
+answers "forbidden" still tells the school it exists. The preview button flips the class locally for the teacher
+and is never sent anywhere, so looking costs nothing and punishes nobody.
+
+**What would change it:** a complaint from a class, or a decision that the joke does not belong in a school tool
+at all - then the boolean and the stylesheet go, and nothing else has to.
 
 ---
 

@@ -71,7 +71,7 @@ internal sealed class RosterRepository(DbSet<Roster> rosters, DbSet<Course> cour
                                                  .SelectMany(r => r.Members)
                                                  .OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
                                                  .Select(u => new UserSummary(u.Id, u.StudentId, u.FirstName,
-                                                             u.LastName, u.Class, u.Role))
+                                                             u.LastName, u.Class, u.Role, u.Email))
                                                  .ToListAsync();
 
         return members.AsReadOnly();

@@ -40,12 +40,11 @@
   padding: 0;
 }
 
-.stepper__item + .stepper__item::before {
-  background-color: var(--color-border);
-  block-size: var(--border-width);
-  content: '';
-  display: block;
-  inline-size: var(--space-5);
+/* The connector is a block, so the item has to lay its children in a row; otherwise
+   the line breaks above the circle */
+.stepper__item {
+  align-items: center;
+  display: flex;
 }
 
 .stepper__button {
@@ -77,6 +76,11 @@
   border-radius: 50%;
   display: inline-flex;
   font-size: var(--font-size-sm);
+
+  /* A line box is taller than the digits in it, which pushes their ink above the circle's middle.
+     Hugging the type keeps every number sitting where the check mark sits. */
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   height: 1.5rem;
   justify-content: center;
   width: 1.5rem;
@@ -197,13 +201,244 @@
 }
 
 // The other courses a new assignment is created in.
-.course-picks {
-  border: 0;
+
+/* A short card that scrolls: a hundred courses should not make the page a hundred rows longer. */
+.share {
+  border-block-start: var(--border-width) solid var(--color-border);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0.75rem;
+  padding-block-start: var(--space-4);
+}
+
+.share__head {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.share__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.share__title {
+  font-size: 1rem;
   margin: 0;
+}
+
+.share__hint,
+.share__count {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* The field sits on the darker page colour so it reads as a well inside the card. */
+.share__search {
+  align-items: center;
+  background-color: var(--color-bg-body);
+  border: 0.0625rem solid var(--color-input-border);
+  border-radius: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+}
+
+.share__search-icon {
+  color: var(--color-text-subtle);
+  flex: none;
+  font-size: 1.125rem;
+  block-size: 1.125rem;
+  inline-size: 1.125rem;
+}
+
+/* The frame belongs to .share__search; the field itself must draw nothing, or the
+   browser paints a second box inside the first one. */
+.share__query {
+  appearance: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--color-text);
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: 0.875rem;
+  min-inline-size: 0;
+  outline: none;
   padding: 0;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--color-text-subtle);
+  }
+}
+
+.share__clear {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 0.25rem;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+
+  mat-icon {
+    block-size: 1rem;
+    font-size: 1rem;
+    inline-size: 1rem;
+  }
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+  }
+}
+
+.share__list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  max-block-size: 17rem;
+  overflow-y: auto;
+  padding: 0;
+  scrollbar-width: thin;
+}
+
+.share__row {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border: 0.0625rem solid transparent;
+  border-radius: 0.625rem;
+  cursor: pointer;
+  display: flex;
+  gap: 0.875rem;
+  padding: 0.5rem 0.875rem;
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+  }
+
+  &--on {
+    border-color: var(--color-accent);
+  }
+}
+
+/* A drawn box, because a native checkbox cannot carry this border and radius. */
+.share__box {
+  align-items: center;
+  block-size: 1.25rem;
+  border: 0.125rem solid var(--color-input-border);
+  border-radius: 0.3rem;
+  display: flex;
+  flex: none;
+  inline-size: 1.25rem;
+  justify-content: center;
+
+  mat-icon {
+    block-size: 0.875rem;
+    color: var(--color-on-accent);
+    font-size: 0.875rem;
+    inline-size: 0.875rem;
+  }
+}
+
+.share__row--on .share__box {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* The avatar is a picture on a plain tile; the row's own border is the only edge. */
+.share__row app-course-icon {
+  --course-avatar-radius: 0.5rem;
+  --course-icon-size: 2.25rem;
+
+  background-color: var(--color-bg-input);
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: none;
+  flex: none;
+  outline: 0;
+  overflow: hidden;
+}
+
+.share__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.share__name,
+.share__roster {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share__name {
+  color: var(--color-text-strong);
+}
+
+.share__roster {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.share__role {
+  align-items: center;
+  color: var(--color-accent);
+  display: flex;
+  flex: none;
+  font-size: 0.875rem;
+  gap: var(--space-1);
+
+  mat-icon {
+    block-size: 1.125rem;
+    font-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+}
+
+.share__empty {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.share__foot {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.share__footnote {
+  color: var(--color-text-subtle);
+  font-size: 0.875rem;
 }
 
 // Segmented controls (deadline kind, snapshot mode).
@@ -257,6 +492,32 @@
   }
 }
 
+.starter-outcome {
+  align-items: flex-start;
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+
+  mat-icon {
+    color: var(--color-text-subtle);
+    flex: 0 0 auto;
+    font-size: 1.125rem;
+    block-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+
+  // The download case is the one people mix up, so it gets the accent and a firmer tone.
+  &--download {
+    color: var(--color-text);
+
+    mat-icon {
+      color: var(--color-accent);
+    }
+  }
+}
+
 .starter-wrap {
   display: flex;
   min-width: 0;
@@ -300,60 +561,215 @@
   }
 }
 
-.archive-preview {
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-card);
+/* The label carries the outcome too, so nobody has to guess what an option leaves behind. */
+.zip-preview {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: 1rem;
 }
 
-.archive-preview__head {
+/* The uploaded file is a card of its own: the archive icon, its name, and what is inside it. */
+.zip-preview__head {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border-radius: var(--radius-card);
   display: flex;
   gap: var(--space-3);
-  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
 
-  h3 {
-    font-size: var(--font-size-sm);
-    margin: 0;
-  }
+.zip-preview__icon {
+  color: var(--color-accent);
+  flex: none;
+  font-size: 1.75rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
 
-  p {
-    margin: var(--space-1) 0 0;
+.zip-preview__text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.zip-preview__name {
+  color: var(--color-text-strong);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.zip-preview__meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.zip-preview button.zip-preview__replace {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  padding-block: 0.25rem;
+  padding-inline: 0.5rem;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text);
   }
 }
 
-.archive-preview__entries {
-  background-color: var(--color-bg-input);
-  border-radius: var(--radius);
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  max-block-size: 12rem;
-  overflow: auto;
-  padding: 0;
-
-  li {
-    align-items: center;
-    display: flex;
-    gap: var(--space-2);
-    padding-block: 0.125rem;
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  code {
-    overflow-wrap: anywhere;
-  }
-}
-
-.archive-confirm {
-  align-items: flex-start;
+/* Checks the preview really made; a failing check turns the same line red. */
+.zip-preview__status {
+  align-items: center;
+  color: var(--color-text-muted);
   display: flex;
   font-size: var(--font-size-sm);
   gap: var(--space-2);
-  margin-block-start: var(--space-3);
+  margin: 0;
+
+  mat-icon {
+    color: var(--color-success-text);
+    flex: none;
+    font-size: 1rem;
+    block-size: 1rem;
+    inline-size: 1rem;
+  }
+}
+
+/* The switch sits at the far end of the same line as the checks. */
+.zip-preview__icons {
+  font-size: var(--font-size-sm);
+  margin-inline-start: auto;
+}
+
+.zip-box {
+  background-color: var(--color-bg-code);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.zip-box__top,
+.zip-box__foot {
+  align-items: center;
   color: var(--color-text-muted);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+  padding: 0.375rem var(--space-3);
+}
+
+.zip-box__top {
+  border-block-end: var(--border-width) solid var(--color-border);
+  justify-content: space-between;
+}
+
+.zip-box__foot {
+  border-block-start: var(--border-width) solid var(--color-border);
+  color: var(--color-text-subtle);
+}
+
+.zip-box .zip-box__action {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  padding: 0;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.zip-tree {
+  max-block-size: 60vh;
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  scrollbar-color: var(--color-input-border) transparent;
+  scrollbar-width: thin;
+}
+
+.zip-tree__list,
+.zip-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* One thin guide per level instead of ever-growing indentation. */
+.zip-children {
+  border-inline-start: var(--border-width) solid var(--color-border);
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 0.625rem;
+}
+
+.zip-node__row {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  display: flex;
+  font: inherit;
+  gap: 0.375rem;
+  inline-size: 100%;
+  padding: 0.125rem 0;
+}
+
+/* The global button shape gives every button a control height; a tree row is a line. */
+.zip-tree button.zip-node__row {
+  cursor: pointer;
+  min-block-size: 1.375rem;
+
+  &:hover .zip-node__name {
+    color: var(--color-text);
+  }
+}
+
+/* A logo is a picture, not a glyph: the slot keeps every name on one edge. */
+.zip-node__logo {
+  block-size: 1.5rem;
+  flex: none;
+  inline-size: 1.5rem;
+  object-fit: contain;
+}
+
+/* The plain set draws a glyph instead of a logo, in the same slot so names keep one edge. */
+.zip-node__icon {
+  block-size: 1.5rem;
+  color: var(--color-text-subtle);
+  flex: none;
+  font-size: 1.5rem;
+  inline-size: 1.5rem;
+}
+
+.zip-node__name {
+  font-family: var(--font-family-mono);
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zip-node__name--folder {
+  color: var(--color-text-strong);
+}
+
+.zip-preview__confirm {
+  align-items: center;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+
+  input {
+    accent-color: var(--color-accent);
+    block-size: 1.0625rem;
+    inline-size: 1.0625rem;
+    margin: 0;
+  }
 }
 
 .edit-nav {
@@ -524,6 +940,9 @@
   background-color: var(--color-bg-input);
   transition: border-color var(--transition), background-color var(--transition);
 
+  /* The whole bar opens the chooser, not only the Browse button inside it. */
+  cursor: pointer;
+
   &:focus-within {
     border-color: var(--color-input-border);
   }
@@ -575,6 +994,7 @@
     outline: none;
   }
 
+  /* Nothing can be typed in a download-only bar, so it should not look like a field either. */
   &[readonly] {
     cursor: pointer;
   }
@@ -584,6 +1004,20 @@
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+/* The bar already draws one edge; a second box around Browse only adds noise. */
+.dropbar .dropbar__browse {
+  flex: none;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-text-muted);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text);
+  }
 }
 
 .dropbar__drop {
@@ -644,24 +1078,16 @@
   color: var(--color-text-muted);
 }
 
+.slot__role {
+  margin: 0.125rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-subtle);
+}
+
 .slot__actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.archive-preview__count {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.archive-preview__folder code {
-  color: var(--color-text);
-}
-
-.archive-preview__more {
-  color: var(--color-text-subtle);
 }
 
 @media (prefers-reduced-motion: reduce) {

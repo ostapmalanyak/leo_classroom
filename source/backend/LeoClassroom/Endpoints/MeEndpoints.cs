@@ -1,11 +1,14 @@
+using LeoClassroom.Persistence.Model;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Services;
 using LeoClassroom.Services.Auth;
 using LeoClassroom.Services.Forgejo;
+using LeoClassroom.Services.Util;
 using LeoClassroom.Shared;
 using LeoClassroom.Util;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using ServiceNotFound = OneOf.Types.NotFound;
 using ResetResult = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.Ok<LeoClassroom.Endpoints.IssuedGitCredentialDto>,
@@ -44,11 +47,15 @@ public static class MeEndpoints
     }
 
     private static async ValueTask<Results<Ok<MeDto>, NotFound>> GetMeAsync(
-        [FromServices] IGitCredentialService credentials, [FromServices] ICurrentUser currentUser)
+        [FromServices] IGitCredentialService credentials, [FromServices] ICurrentUser currentUser,
+        [FromServices] IUnitOfWork uow, [FromServices] IOptions<UiSettings> ui)
     {
         var result = await credentials.GetStatusAsync();
+        User? user = await uow.UserRepository.GetTrackedByStudentIdAsync(currentUser.StudentId);
 
-        return result.ToOk(status => MeDto.From(currentUser, status));
+        return result.ToOk(status => MeDto.From(
+            currentUser, status, user?.UglyUi ?? false, PrankAccess.Allowed(currentUser),
+            ui.Value.AlwaysShow.Contains(currentUser.StudentId, StringComparer.OrdinalIgnoreCase)));
     }
 
     private static async ValueTask<ResetResult> ResetGitCredentialAsync(
@@ -78,15 +85,21 @@ public static class MeEndpoints
 /// <param name="Roles">The roles the backend enforces with, not what the token claims</param>
 /// <param name="GitCredentialIssuedAt">When a git password was last issued, or null if never</param>
 /// <param name="GitCredentialManaged">False when Forgejo passwords come from an external login source</param>
+/// <param name="FullView">True when this account always sees the steps the app otherwise hides once done</param>
 public sealed record MeDto(
     string StudentId,
     string? Class,
     IReadOnlyCollection<Role> Roles,
     Instant? GitCredentialIssuedAt,
-    bool GitCredentialManaged)
+    bool GitCredentialManaged,
+    bool UglyUi,
+    bool CanPrank,
+    bool FullView)
 {
-    public static MeDto From(ICurrentUser currentUser, GitCredentialStatus status) =>
-        new(status.Username, currentUser.Class, [.. currentUser.Roles], status.IssuedAt, status.Managed);
+    public static MeDto From(
+        ICurrentUser currentUser, GitCredentialStatus status, bool uglyUi, bool canPrank, bool fullView) =>
+        new(status.Username, currentUser.Class, [.. currentUser.Roles], status.IssuedAt, status.Managed, uglyUi,
+            canPrank, fullView);
 }
 
 /// <param name="Password">
