@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { Instant } from '@js-joda/core';
 import { IssuedGitCredential, Me, MeService } from '../../core/services/me-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
@@ -10,11 +11,12 @@ import { SessionService } from '../../core/auth/session-service';
 import { forgejoOrigin } from '../../core/auth/auth-config';
 import { GitLoginStep } from '../shared/git-login-step/git-login-step';
 import { Person, PersonSearch } from '../shared/person-search/person-search';
+import { IconStyleService } from '../../core/services/icon-style-service';
 import { PrankService, PrankTarget } from '../../core/services/prank-service';
 
 @Component({
   selector: 'app-account',
-  imports: [MatButton, LoadingBar, MatIcon, DatePipe, GitLoginStep, PersonSearch],
+  imports: [MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -23,6 +25,7 @@ export class Account implements OnInit {
   private readonly session = inject(SessionService);
   private readonly snackbar = inject(SnackbarService);
   private readonly prank = inject(PrankService);
+  private readonly iconStyle = inject(IconStyleService);
 
   protected readonly me: Signal<Me | null> = this.meService.value;
   protected readonly identity = this.session.identity;
@@ -33,6 +36,13 @@ export class Account implements OnInit {
   protected readonly issued: WritableSignal<IssuedGitCredential | null> = signal(null);
 
   /** True only for teachers, the only ones who may use the prank panel. */
+  /** The archive tree's icon set, kept in this browser and changed here or on the upload page. */
+  protected readonly useDefaultIcons = this.iconStyle.useDefault;
+
+  protected setDefaultIcons(useDefault: boolean): void {
+    this.iconStyle.set(useDefault);
+  }
+
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
 
   /** The rail mirrors the page: one entry per panel, in the order the panels appear. */

@@ -685,6 +685,11 @@ mat-card.mat-mdc-card {
   --mdc-switch-selected-handle-color: var(--color-on-accent);
 }
 
+/* A switch beside a line of text should read as quiet as that text, not as a control of its own. */
+.compact-switch .mdc-switch {
+  transform: scale(0.8);
+}
+
 .mat-mdc-button,
 .mat-mdc-outlined-button {
   transition: color var(--transition), background-color var(--transition), border-color var(--transition);

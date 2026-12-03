@@ -60,6 +60,17 @@
             }
           </dd>
         </div>
+        <div class="row row--action">
+          <div class="row__text">
+            <span class="row__label">File icons</span>
+            <span class="row__hint">
+              The archive tree shows each file with its language's logo. Switch this on for the app's plain icons.
+            </span>
+          </div>
+          <mat-slide-toggle class="compact-switch" labelPosition="before" [checked]="useDefaultIcons()" (change)="setDefaultIcons($event.checked)">
+            Use default icons
+          </mat-slide-toggle>
+        </div>
       </dl>
     </section>
 
