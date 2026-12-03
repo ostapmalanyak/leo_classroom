@@ -22,8 +22,8 @@
     @if (hasStarterArchive()) {
       <section class="starter-download" aria-label="Starter archive">
         <div>
-          <h2>Starter archive</h2>
-          <p>Download the ZIP archive your teacher provided for this assignment.</p>
+          <h2>Starter files</h2>
+          <p>Download the ZIP your teacher attached. This assignment has no repository to clone.</p>
         </div>
         <button type="button" mat-flat-button color="primary" [disabled]="downloading()"
                 (click)="handleStarterArchiveDownload()">
@@ -82,14 +82,8 @@
       }
 
       @case ('clone') {
-        <section class="next" [class.next--locked]="!gitReady()" [attr.inert]="gitReady() ? null : ''">
-          <p class="next__label">
-            Next: clone your repository
-            @if (gitIcon(); as icon) {
-              <mat-icon class="next__git-lock" [class.next__git-lock--accent]="gitReady()"
-                        aria-hidden="true">{{ icon }}</mat-icon>
-            }
-          </p>
+        <section class="next">
+          <p class="next__label">Clone your repository</p>
 
           <div class="code" [class.code--dim]="locked()">
             <code class="code__text">{{ cloneCommands() }}</code>
@@ -117,8 +111,7 @@
 
       @case ('push') {
         <section class="next">
-          <p class="next__label">Next: push your work</p>
-
+          <p class="next__label">Push your work</p>
           <div class="code" [class.code--dim]="locked()">
             <code class="code__text">{{ pushCommands }}</code>
             <button type="button" class="code__copy" (click)="copyBlock(pushCommands)"

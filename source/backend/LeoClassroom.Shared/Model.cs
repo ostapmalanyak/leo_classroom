@@ -24,7 +24,8 @@ public sealed record UserSummary(
     string FirstName,
     string LastName,
     string? Class,
-    Role Role);
+    Role Role,
+    string? Email);
 
 public sealed record StudentSubmission(
     long AcceptanceId,

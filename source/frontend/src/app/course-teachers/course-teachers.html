@@ -14,23 +14,10 @@
     <mat-card class="section">
       <mat-card-title>Add a co-teacher</mat-card-title>
       <mat-card-content>
-        <mat-form-field class="search-field">
-          <mat-label>Find a teacher</mat-label>
-          <input matInput [ngModel]="searchTerm()" (ngModelChange)="handleSearchChange($event)">
-        </mat-form-field>
-        <app-loading-bar [loading]="searching()" label="Searching teachers" />
-        @if (searchResults().length > 0) {
-          <mat-list class="search-results">
-            @for (user of searchResults(); track user.id) {
-              <mat-list-item>
-                <span matListItemTitle>{{ user.firstName }} {{ user.lastName }} ({{ user.studentId }})</span>
-                <button mat-icon-button matListItemMeta (click)="handleAddTeacher(user)" title="Add">
-                  <mat-icon>add</mat-icon>
-                </button>
-              </mat-list-item>
-            }
-          </mat-list>
-        }
+        <app-person-search
+          [term]="searchTerm()" (termChange)="handleSearchChange($event)"
+          [people]="people()" [busy]="searching()" actionIcon="add" action="Add"
+          label="Search teachers" placeholder="Search teachers" (picked)="pick($any($event).studentId)" />
       </mat-card-content>
     </mat-card>
   }

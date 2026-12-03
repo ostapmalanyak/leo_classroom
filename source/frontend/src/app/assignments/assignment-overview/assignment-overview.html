@@ -1,0 +1,88 @@
+<div class="page-header overview-head">
+  <div>
+    <h1>Assignments</h1>
+    <p class="overview-lead">Every assignment in your courses, by what needs you next.</p>
+  </div>
+</div>
+
+<div class="overview-controls">
+  <nav class="tabs overview-tabs" aria-label="Assignment states">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" class="tabs__item"
+              [class.is-active]="filter() === tab.id"
+              [attr.aria-pressed]="filter() === tab.id"
+              (click)="select(tab.id)">
+        {{ tab.label }}
+        <span class="overview-tabs__count">{{ count(tab.id) }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (!loading() && courses().length > 1) {
+    <div class="overview-picker" role="group" aria-label="Filter by course">
+      @if (chosen().length > 0) {
+        <button type="button" class="overview-picker__summary"
+                title="Show every course again"
+                (click)="clearCourses()">
+          {{ courseSummary() }}
+        </button>
+      }
+
+      <button type="button" class="overview-picker__more"
+              [class.is-active]="chosen().length > 0"
+              [matMenuTriggerFor]="courseMenu"
+              [attr.aria-label]="'Course filter: ' + courseSummary()"
+              [attr.title]="'Course filter: ' + courseSummary()">
+        <mat-icon>more_horiz</mat-icon>
+      </button>
+
+      <mat-menu #courseMenu="matMenu" class="course-menu">
+        @for (course of courses(); track course.id) {
+          <button mat-menu-item type="button" (click)="toggleCourse(course.id)">
+            <mat-icon class="course-menu__tick" [class.course-menu__tick--on]="isChosen(course.id)">{{ isChosen(course.id) ? 'check' : '' }}</mat-icon>
+            <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
+                             [name]="course.title"></app-course-icon>
+            <span class="overview-menu__label" [title]="course.title">{{ course.title }}</span>
+          </button>
+        }
+      </mat-menu>
+    </div>
+  }
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (!loading() && sections().length === 0) {
+  <app-empty-state [message]="emptyMessage()" icon="task_alt" />
+} @else {
+  @for (section of sections(); track section.id) {
+    <section class="overview-course">
+      <h2 class="overview-course__title">
+        <app-course-icon size="sm" [courseId]="section.id" [iconSeed]="iconSeed(section.id)"
+                         [name]="section.title"></app-course-icon>
+        <span>{{ section.title }}</span>
+      </h2>
+
+      <ul class="next-list">
+        @for (row of section.assignments; track row.id) {
+          <li class="next-row">
+            <span class="next-row__text">
+              <strong>{{ row.title }}</strong>
+              @if (row.waiting > 0) {
+                <span class="next-row__course">{{ row.waiting }} waiting for review</span>
+              }
+            </span>
+
+            <span class="pill pill--due"
+                  [class]="'pill pill--due due--' + row.urgency"
+                  [attr.title]="row.due">{{ row.due }}</span>
+
+            <a class="btn btn--secondary" [routerLink]="target(row)">{{ action(row) }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

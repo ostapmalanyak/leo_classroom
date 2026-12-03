@@ -180,6 +180,34 @@ export type DueUrgency = 'none' | 'later' | 'soon' | 'warm' | 'imminent' | 'urge
  * orange-red inside the last hour. Red is reserved for a deadline that has already passed:
  * work that is still on time never borrows the colour of missed work.
  */
+/**
+ * The time left, short enough for a badge: "12 days", "6 hours", "40 minutes". Empty when
+ * the assignment has no deadline, so a badge is simply not drawn.
+ */
+export function shortRemaining(deadline: Instant | null, now: Instant = Instant.now()): string {
+  if (deadline === null) {
+    return '';
+  }
+
+  const minutes = Math.max(1, now.until(deadline, ChronoUnit.MINUTES));
+
+  if (minutes < 60) {
+    return count(minutes, 'minute');
+  }
+
+  if (minutes < 120) {
+    const rest = minutes % 60;
+
+    return rest === 0 ? '1 hour' : `1 hour ${count(rest, 'minute')}`;
+  }
+
+  if (minutes < 24 * 60) {
+    return count(Math.floor(minutes / 60), 'hour');
+  }
+
+  return count(Math.round(minutes / (24 * 60)), 'day');
+}
+
 export function dueUrgency(deadline: Instant | null, now: Instant = Instant.now()): DueUrgency {
   if (deadline === null) {
     return 'none';

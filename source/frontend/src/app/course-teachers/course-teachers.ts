@@ -1,16 +1,15 @@
 import { Component, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCard, MatCardContent, MatCardTitle } from '@angular/material/card';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { MatIconButton } from '@angular/material/button';
+import { MatListModule } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
-import { MatListModule } from '@angular/material/list';
 import { CourseTeachers, CourseTeacherService } from '../../core/services/course-teacher-service';
 import { UserRole, UserService, UserSummary } from '../../core/services/user-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
+import { Person, PersonSearch } from '../shared/person-search/person-search';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SEARCH_LENGTH = 2;
@@ -22,13 +21,11 @@ const MIN_SEARCH_LENGTH = 2;
     MatCard,
     MatCardContent,
     MatCardTitle,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatIconButton,
     MatIcon,
+    MatIconButton,
+    MatListModule,
     LoadingBar,
-    MatListModule
+    PersonSearch
   ],
   templateUrl: './course-teachers.html',
   styleUrl: './course-teachers.scss'
@@ -65,6 +62,24 @@ export class CourseTeacherManagement implements OnInit {
       return;
     }
     this.searchTimer = setTimeout(() => void this.runSearch(term.trim()), SEARCH_DEBOUNCE_MS);
+  }
+
+  /** The teacher results in the shape the shared picker renders. */
+  protected people(): Person[] {
+    return this.searchResults().map(user => ({
+      studentId: user.studentId,
+      name: `${user.firstName} ${user.lastName}`.trim(),
+      schoolClass: user.class,
+      email: user.email
+    }));
+  }
+
+  /** The picker hands back a school id; the add call needs the directory row. */
+  protected async pick(studentId: string): Promise<void> {
+    const user = this.searchResults().find(candidate => candidate.studentId === studentId);
+    if (user !== undefined) {
+      await this.handleAddTeacher(user);
+    }
   }
 
   protected async handleAddTeacher(user: UserSummary): Promise<void> {

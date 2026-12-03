@@ -47,6 +47,8 @@
 
 .markdown-editor__field {
   min-height: 10rem;
+  /* .input only pads sideways, so the first line would sit on the top edge of a textarea. */
+  padding-block: var(--space-3);
   resize: vertical;
 }
 

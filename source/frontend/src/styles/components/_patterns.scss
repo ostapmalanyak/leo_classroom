@@ -704,6 +704,11 @@ mat-card.mat-mdc-card {
   --mdc-switch-selected-handle-color: var(--color-on-accent);
 }
 
+/* A switch beside a line of text should read as quiet as that text, not as a control of its own. */
+.compact-switch .mdc-switch {
+  transform: scale(0.8);
+}
+
 .mat-mdc-button,
 .mat-mdc-outlined-button {
   transition: color var(--transition), background-color var(--transition), border-color var(--transition);
@@ -1031,12 +1036,12 @@ h2[mat-dialog-title] {
 .mat-mdc-menu-panel.course-menu {
   --mat-menu-container-color: var(--color-bg-input);
   --mat-menu-item-label-text-color: var(--color-text);
-  --mat-menu-item-hover-state-layer-color: var(--color-bg-hover);
+  --mat-menu-item-hover-state-layer-color: transparent;
 
-  min-width: 12rem;
-  max-width: 18rem;
+  min-width: 10rem;
+  max-width: 13rem;
   padding: var(--space-1);
-  border: var(--border-width) solid var(--color-border);
+  border: 0;
   border-radius: var(--radius);
   background-color: var(--color-bg-input);
   box-shadow: 0 0.75rem 1.75rem -1rem rgb(0 0 0 / 80%);
@@ -1068,7 +1073,7 @@ h2[mat-dialog-title] {
 
   &:hover,
   &:focus-visible {
-    background-color: var(--color-bg-hover);
+    background-color: transparent;
     color: var(--color-text-strong);
   }
 }
@@ -1081,16 +1086,32 @@ h2[mat-dialog-title] {
   min-width: 0;
 }
 
-// The destructive row says so, but quietly: a hint of red while the pointer is on it,
-// never a red block.
+// The destructive row is red from the start, so nobody opens it by reflex. In this dark
+// theme danger-text is near-white (it is meant for text on a red block), so the row uses
+// danger-strong, which is the red the rest of the app already reads as "careful".
 .mat-mdc-menu-panel.course-menu button.course-menu__delete {
-  color: var(--color-text-muted);
+  color: var(--color-danger-strong);
 
   &:hover,
   &:focus-visible {
-    background-color: color-mix(in srgb, var(--color-danger-bg) 30%, var(--color-bg-hover));
-    color: var(--color-danger-text);
+    background-color: transparent;
+    color: var(--color-danger-strong);
+    filter: brightness(1.15);
   }
+}
+
+// Material lifts a mat-icon into the leading slot of a menu row, so the tick lands before the
+// course icon. It is drawn on every row - empty when the course is not picked - so the names
+// of the menu keep one left edge.
+.course-menu__tick {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  color: transparent;
+}
+
+.course-menu__tick--on {
+  color: var(--color-accent);
 }
 
 .course-menu__label {
@@ -1192,6 +1213,7 @@ h2[mat-dialog-title] {
 }
 
 .stat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -1216,6 +1238,24 @@ h2[mat-dialog-title] {
   }
 }
 
+// The arrow that says the number is a way in. It stays faint until the tile is hovered,
+// so four tiles still read as four numbers, not four links.
+.stat__go {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.stat:hover .stat__go,
+.stat:focus-visible .stat__go {
+  opacity: 1;
+  transform: translateX(0.125rem);
+}
+
 .stat__value {
   color: var(--color-text-strong);
   font-size: 1.75rem;
@@ -1223,9 +1263,8 @@ h2[mat-dialog-title] {
   line-height: 1.1;
 }
 
-// Only the numbers that ask for attention change colour.
-// The number that is due within a day wears the warm end of the urgency ramp, so the tile
-// and the deadline badges below it read as the same scale.
+// A tile may still ask for the warm end of the urgency ramp, for the lists that read as a
+// single number. The teacher overview does not: four counts in four alarms read as noise.
 .stat--warning .stat__value {
   color: var(--color-urgency-soon);
 }

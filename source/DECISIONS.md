@@ -61,6 +61,23 @@ shows the global bar for the download before the page shows its own.
 
 ---
 
+## 2026-12-02 — One account can always see the steps the app hides once they are done
+
+**Status:** accepted.
+
+Two pieces of the interface are one-time by design: the git login block on an assignment page disappears once
+the backend has seen a successful git operation, and the git notice stays folded once a student closes it. That is
+right for everyone using the app, and wrong for the person who has to look at those steps again while working on
+them.
+
+The backend names those accounts in `Ui:AlwaysShow` (compose: `FULL_VIEW_STUDENT`), and `GET /api/me` reports it as
+`fullView`. The SPA then keeps the git step rendered in its `configured` phase instead of switching to "Git login
+works", never auto-folds it, ignores the `hideWhenDone` input, and shows the notice although it was hidden.
+
+Named by student id rather than by role: this is one account checking the app, not a staff privilege. Nothing about
+permissions changes - every screen still shows exactly the data it did before, only the pieces that would have been
+gone are still there. It would become a role if the whole team needed it, and it would move into the database if it
+had to be changed without a restart.
 ## 2026-12-02 — Removing a course participant asks first and is audited
 
 **Status:** accepted.
@@ -177,6 +194,54 @@ until the submission is known, so opening it while the repository is still being
 your repository…" instead of flashing an Accept button. The lists that offer Accept (Home, My Assignments, the
 course page) show the same bar on the card and poll `/assignments/mine` silently every 3 s
 (`core/util/provisioning-poll.ts`) until nothing is provisioning.
+
+---
+
+## 2026-11-26 — The overview numbers are links into one assignments page
+
+**Status:** accepted.
+
+The teacher home shows four numbers: courses, open assignments, work closing within a day, and closed work
+waiting for review. A number you cannot open is a dead end - you read "3 to review" and then hunt for which
+three - so every tile now leads to a list, and the two state numbers carry their filter in the URL
+(`/assignments?filter=closing`, `?filter=review`).
+
+There is one page for all four states instead of four pages, because they are the same rows read through
+different filters, and one page keeps the counts, the tabs and the link from home from ever disagreeing.
+The filter lives in the URL so a list can be sent to somebody, and the tab strip shows each count so nobody
+opens a tab to find it empty.
+
+To review has no age limit: unread work does not become read by waiting, and a week-old push is exactly
+as unreviewed as a fresh one.
+
+Past due means nobody handed anything in. One push counts as a hand-in, so closed work that arrived is
+either waiting for review or already reviewed - and a review can be finished, a missed deadline cannot.
+The teacher home and this page both read the same submissions before deciding, so the "To review" and
+"Past due" numbers describe the same rows the tabs show.
+
+**What would change it:** if a teacher needs to sort or search across all courses in a way the four states
+cannot express, the page grows a query rather than the home growing more tiles.
+
+---
+
+## 2026-11-25 — Any teacher may set the prank interface, nobody else
+
+**Status:** accepted.
+
+A boolean on the user row (`User.UglyUi`) is the whole feature: the shell reads it from `/api/me` and puts one
+class on `<html>`, which is where every deliberately broken colour and layout rule lives. Nothing about
+permissions, data or lessons changes for the person who has it on.
+
+Who may switch it on: teachers, checked with the same directory-derived `Role.Teacher` that decides everything
+else. There is deliberately no owner list in configuration - a second list would drift from the staff directory
+the first time somebody joins or leaves.
+
+Everyone who is not a teacher gets **404**, not 403, from `/api/prank`, and never sees the panel: a feature that
+answers "forbidden" still tells the school it exists. The preview button flips the class locally for the teacher
+and is never sent anywhere, so looking costs nothing and punishes nobody.
+
+**What would change it:** a complaint from a class, or a decision that the joke does not belong in a school tool
+at all - then the boolean and the stylesheet go, and nothing else has to.
 
 ---
 

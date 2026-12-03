@@ -39,5 +39,14 @@ public class User
     /// </summary>
     public string? GitSetupToken { get; set; }
 
+    /// <summary>
+    ///     When set, this user's interface is deliberately broken
+    /// </summary>
+    /// <remarks>
+    ///     Only a teacher can set it (see <c>PrankAccess</c>), and only the SPA reads it. It changes
+    ///     nothing about what the user may do: every permission, query and response stays exactly the same.
+    /// </remarks>
+    public bool UglyUi { get; set; }
+
     public ICollection<Roster> Rosters { get; set; } = [];
 }
