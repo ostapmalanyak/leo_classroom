@@ -88,6 +88,8 @@ export class AssignmentEdit implements OnInit {
   protected readonly collapsed: WritableSignal<ReadonlySet<string>> = signal(new Set<string>());
   protected readonly archiveHasTemplate: WritableSignal<boolean> = signal(false);
   protected readonly readme: WritableSignal<string> = signal('');
+  // no longer offered in the form: starters now age out on their own (Repositories page); kept so that an
+  // assignment saved before keeps its stored setting when it is saved again
   protected readonly autoDeleteEnabled: WritableSignal<boolean> = signal(false);
   protected readonly autoDeleteOn: WritableSignal<string> = signal('');
   protected readonly snapshotMode: WritableSignal<DownloadSnapshotMode> = signal(DownloadSnapshotMode.Deadline);

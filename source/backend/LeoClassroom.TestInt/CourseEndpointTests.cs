@@ -448,6 +448,26 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
     }
 
     [Fact]
+    public async Task DeleteCourseParticipant_WritesAuditRowNamingTheStudent()
+    {
+        CourseDto course = await CreateCourseAsOwnerAsync();
+
+        var response = await ApiClient.DeleteAsync(
+            $"api/courses/{course.Id}/participants/{_studentId}", TestCancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        List<AuditEvent> events = [];
+        await ModifyDatabaseContentAsync(async context =>
+            events = await context.AuditEvents
+                .Where(e => e.Action == AuditAction.CourseParticipantRemoved)
+                .ToListAsync(TestCancellationToken));
+
+        events.Should().ContainSingle(e => e.TargetId == course.Id.ToString()
+                                           && e.ActorStudentId == OwnerIf
+                                           && e.Metadata.Contains(StudentIf));
+    }
+
+    [Fact]
     public async Task DeleteCourseParticipant_StudentIsForbidden()
     {
         CourseDto course = await CreateCourseAsOwnerAsync();

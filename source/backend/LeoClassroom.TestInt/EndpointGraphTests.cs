@@ -112,6 +112,7 @@ public sealed class EndpointGraphTests
     [InlineData("/api/rosters")]
     [InlineData("/api/users/search")]
     [InlineData("/api/assignments/mine")]
+    [InlineData("/api/my-repos")]
     [InlineData("/api/notifications/preferences")]
     [InlineData("/api/audit")]
     [InlineData("/api/admin/users/purge-preview")]
