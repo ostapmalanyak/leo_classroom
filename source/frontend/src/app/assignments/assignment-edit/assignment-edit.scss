@@ -76,6 +76,7 @@
   border-radius: 50%;
   display: inline-flex;
   font-size: var(--font-size-sm);
+
   /* A line box is taller than the digits in it, which pushes their ink above the circle's middle.
      Hugging the type keeps every number sitting where the check mark sits. */
   line-height: 1;
@@ -200,6 +201,7 @@
 }
 
 // The other courses a new assignment is created in.
+
 /* A short card that scrolls: a hundred courses should not make the page a hundred rows longer. */
 .share {
   border-block-start: var(--border-width) solid var(--color-border);
@@ -374,6 +376,7 @@
 .share__row app-course-icon {
   --course-avatar-radius: 0.5rem;
   --course-icon-size: 2.25rem;
+
   background-color: var(--color-bg-input);
   border: 0;
   border-radius: 0.5rem;
@@ -936,6 +939,7 @@
   border-radius: var(--radius-card);
   background-color: var(--color-bg-input);
   transition: border-color var(--transition), background-color var(--transition);
+
   /* The whole bar opens the chooser, not only the Browse button inside it. */
   cursor: pointer;
 
@@ -973,11 +977,6 @@
   color: var(--color-text-subtle);
 }
 
-/* Nothing can be typed in a download-only bar, so it should not look like a field either. */
-.dropbar__input[readonly] {
-  cursor: pointer;
-}
-
 .dropbar__input {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -995,6 +994,7 @@
     outline: none;
   }
 
+  /* Nothing can be typed in a download-only bar, so it should not look like a field either. */
   &[readonly] {
     cursor: pointer;
   }
