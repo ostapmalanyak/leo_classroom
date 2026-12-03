@@ -11,6 +11,7 @@ export interface RuntimeConfig {
   /** Origin of the API. Empty means "same origin as this page", which is how the stack is deployed. */
   readonly backendOrigin: string;
   readonly forgejoOrigin: string;
+  readonly forgejoSshPort: number;
   readonly keycloak: {
     readonly url: string;
     readonly realm: string;
@@ -33,6 +34,7 @@ export interface RuntimeConfig {
 const developmentDefaults: RuntimeConfig = {
   backendOrigin: 'http://localhost:5080',
   forgejoOrigin: 'http://localhost:3000',
+  forgejoSshPort: 2222,
   keycloak: {
     url: 'http://localhost:8080',
     realm: 'leo',
@@ -56,6 +58,7 @@ export async function loadRuntimeConfig(): Promise<void> {
     current = {
       backendOrigin: loaded.backendOrigin ?? developmentDefaults.backendOrigin,
       forgejoOrigin: loaded.forgejoOrigin ?? developmentDefaults.forgejoOrigin,
+      forgejoSshPort: loaded.forgejoSshPort ?? developmentDefaults.forgejoSshPort,
       keycloak: { ...developmentDefaults.keycloak, ...loaded.keycloak }
     };
   } catch {
@@ -74,6 +77,10 @@ export function backendApiBaseUrl(): string {
 
 export function forgejoOrigin(): string {
   return current.forgejoOrigin.replace(/\/$/, '');
+}
+
+export function forgejoSshPort(): number {
+  return current.forgejoSshPort;
 }
 
 export function keycloakConfig(): RuntimeConfig['keycloak'] {

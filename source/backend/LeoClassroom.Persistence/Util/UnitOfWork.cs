@@ -15,6 +15,7 @@ public interface ITransactionProvider : IAsyncDisposable, IDisposable
 public interface IUnitOfWork
 {
     public ICourseRepository CourseRepository { get; }
+    public ILessonRepository LessonRepository { get; }
     public IRosterRepository RosterRepository { get; }
     public IUserRepository UserRepository { get; }
     public IAssignmentRepository AssignmentRepository { get; }
@@ -36,6 +37,8 @@ internal sealed class UnitOfWork(DatabaseContext context, ILogger<UnitOfWork> lo
     private IDbContextTransaction? _transaction;
 
     public ICourseRepository CourseRepository => new CourseRepository(context.Courses);
+    public ILessonRepository LessonRepository =>
+        new LessonRepository(context.CourseLessons, context.LessonParticipations, context.Courses);
     public IRosterRepository RosterRepository => new RosterRepository(context.Rosters, context.Courses);
     public IUserRepository UserRepository => new UserRepository(context.Users);
     public IAssignmentRepository AssignmentRepository => new AssignmentRepository(context.Assignments);

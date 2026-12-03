@@ -1,0 +1,115 @@
+<div class="lesson-manager">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <section class="lesson-section">
+    <h2 class="section-heading">Add lesson</h2>
+    <div class="lesson-form">
+      <mat-form-field>
+        <mat-label>Lesson title</mat-label>
+        <input matInput [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" maxlength="200">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Date and time</mat-label>
+        <input matInput type="datetime-local" [ngModel]="newHeldAt()" (ngModelChange)="newHeldAt.set($event)">
+      </mat-form-field>
+      <mat-form-field class="notes-field">
+        <mat-label>Lesson notes</mat-label>
+        <textarea matInput rows="3" [ngModel]="newNotes()" (ngModelChange)="newNotes.set($event)"
+                  maxlength="10000"></textarea>
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="button" [disabled]="savingLesson()" (click)="createLesson()">
+        Add lesson
+      </button>
+    </div>
+  </section>
+
+  <div class="lesson-layout">
+    <section class="lesson-section lesson-list-section">
+      <h2 class="section-heading">Lessons <span class="pill">{{ lessons().length }}</span></h2>
+      @if (lessons().length === 0 && !loading()) {
+        <p class="empty">No lessons yet. Add one above to start recording participation.</p>
+      } @else {
+        <div class="lesson-list">
+          @for (lesson of lessons(); track lesson.id) {
+            <button type="button" class="lesson-choice"
+                    [class.lesson-choice--selected]="selectedLessonId() === lesson.id"
+                    [attr.aria-pressed]="selectedLessonId() === lesson.id"
+                    (click)="selectLesson(lesson)">
+              <strong>{{ lesson.title }}</strong>
+              <span>{{ displayDate(lesson) | date: 'EEEE, d MMM y · HH:mm' }}</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (selectedLessonId() !== null) {
+      <section class="lesson-section selected-lesson">
+        <h2 class="section-heading">Lesson details</h2>
+        <div class="lesson-form">
+          <mat-form-field>
+            <mat-label>Lesson title</mat-label>
+            <input matInput [ngModel]="title()" (ngModelChange)="title.set($event)" maxlength="200">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Date and time</mat-label>
+            <input matInput type="datetime-local" [ngModel]="heldAt()" (ngModelChange)="heldAt.set($event)">
+          </mat-form-field>
+          <mat-form-field class="notes-field">
+            <mat-label>Lesson notes</mat-label>
+            <textarea matInput rows="3" [ngModel]="notes()" (ngModelChange)="notes.set($event)"
+                      maxlength="10000"></textarea>
+          </mat-form-field>
+          <button mat-flat-button color="primary" type="button" [disabled]="savingLesson()" (click)="saveLesson()">
+            Save lesson
+          </button>
+        </div>
+
+        <div class="participants-heading">
+          <h3 class="section-heading">Student participation</h3>
+          <span class="participant-count">{{ participants().length }} students</span>
+        </div>
+        @if (participants().length === 0) {
+          <p class="empty">No students are enrolled in this course.</p>
+        } @else {
+          <div class="participation-list">
+            @for (participant of participants(); track participant.studentId) {
+              <article class="participation-card">
+                <div class="student-heading">
+                  <strong>{{ studentName(participant) }}</strong>
+                  @if (participant.class) {
+                    <span>{{ participant.class }}</span>
+                  }
+                </div>
+                <div class="participation-fields">
+                  <mat-form-field class="count-field">
+                    <mat-label>Thumbs up</mat-label>
+                    <input matInput type="number" min="0" step="1"
+                           [ngModel]="participant.thumbsUpCount"
+                           (ngModelChange)="updateParticipant(participant.studentId, 'thumbsUpCount', $event)">
+                  </mat-form-field>
+                  <mat-form-field class="count-field">
+                    <mat-label>Thumbs down</mat-label>
+                    <input matInput type="number" min="0" step="1"
+                           [ngModel]="participant.thumbsDownCount"
+                           (ngModelChange)="updateParticipant(participant.studentId, 'thumbsDownCount', $event)">
+                  </mat-form-field>
+                  <mat-form-field class="remark-field">
+                    <mat-label>Remark</mat-label>
+                    <textarea matInput rows="2" maxlength="2000"
+                              [ngModel]="participant.remark ?? ''"
+                              (ngModelChange)="updateParticipant(participant.studentId, 'remark', $event)"></textarea>
+                  </mat-form-field>
+                  <button mat-button type="button" [disabled]="savingStudentId() === participant.studentId"
+                          (click)="saveParticipant(participant)">Save</button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

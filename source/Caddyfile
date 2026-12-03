@@ -1,5 +1,5 @@
-# Caddy is the ONLY externally bound service. It terminates TLS at the edge and proxies to the
-# backend, frontend, and Forgejo over the internal `leo` network. Git is HTTPS-only (no SSH anywhere).
+# Caddy publishes web traffic and terminates TLS at the edge. Forgejo's built-in SSH Git endpoint is
+# published directly by the Forgejo service because SSH is a separate TCP protocol.
 
 {
 	# Used by the public-ACME TLS mode below.

@@ -23,12 +23,14 @@ import {
   CourseParticipant, CourseService, CourseTeacherParticipant
 } from '../../../core/services/course-service';
 import { CourseTeacherService } from '../../../core/services/course-teacher-service';
+import { LessonManagerService } from '../../../core/services/lesson-manager-service';
 import { MeService } from '../../../core/services/me-service';
 import { SessionService } from '../../../core/auth/session-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { NowService } from '../../../core/services/now-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
 import { Role } from '../../../core/auth/roles';
+import { LessonManager } from './lesson-manager/lesson-manager';
 import {
   AssignmentView,
   assignmentViewOf,
@@ -106,8 +108,8 @@ interface AssignmentSections {
   selector: 'app-course-assignments',
   imports: [
     DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
-    MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, LoadingBar, MatTabsModule,
-    CourseDetail, CourseIcon
+    MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatTabsModule,
+    CourseDetail, CourseIcon, LoadingBar, LessonManager
   ],
   templateUrl: './course-assignments.html',
   styleUrls: ['./course-assignments.scss', '../../my-courses/my-courses.scss']
@@ -117,6 +119,7 @@ export class CourseAssignments implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly courseService = inject(CourseService);
   private readonly courseTeacherService = inject(CourseTeacherService);
+  private readonly lessonManagerService = inject(LessonManagerService);
   private readonly userService = inject(UserService);
   private readonly me = inject(MeService);
   protected readonly session = inject(SessionService);
@@ -130,6 +133,7 @@ export class CourseAssignments implements OnInit {
   protected readonly title: WritableSignal<string> = signal('Course');
   protected readonly assignments: WritableSignal<CourseAssignment[]> = signal([]);
   protected readonly participants: WritableSignal<CourseParticipant[]> = signal([]);
+  protected readonly participantTotals = signal(new Map<number, { thumbsUpCount: number; thumbsDownCount: number }>());
   protected readonly teachers: WritableSignal<CourseTeacherParticipant[]> = signal([]);
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly selectedTab = signal(0);
@@ -204,10 +208,7 @@ export class CourseAssignments implements OnInit {
         return left.deadline.compareTo(right.deadline);
       }));
 
-  /**
-   * The heading follows the tab that is open. Students have an extra Overview tab in front of
-   * Participants, so the index of the participants tab depends on the role.
-   */
+  /** The heading follows the open tab; teachers have Lessons where students have Overview. */
   protected readonly heading: Signal<string> = computed(() => {
     const index = this.selectedTab();
 
@@ -216,7 +217,7 @@ export class CourseAssignments implements OnInit {
     }
 
     if (this.session.isTeacher()) {
-      return `${this.title()}'s ${index === 1 ? 'Participants' : 'Settings'}`;
+      return `${this.title()}'s ${index === 1 ? 'Lessons' : index === 2 ? 'Participants' : 'Settings'}`;
     }
 
     // Overview is a shortcut to My Assignments, so the course keeps its own name there.
@@ -388,10 +389,10 @@ export class CourseAssignments implements OnInit {
   public async ngOnInit(): Promise<void> {
     const tab = this.route.snapshot.queryParamMap.get('tab');
     if (tab === 'settings' && this.session.isTeacher()) {
-      this.selectedTab.set(2);
+      this.selectedTab.set(3);
     } else if (tab === 'participants') {
-      // Students have an Overview tab in front of Participants, so the index differs per role.
-      this.selectedTab.set(this.session.isTeacher() ? 1 : 2);
+      // Both role-specific course layouts put Participants at index 2.
+      this.selectedTab.set(2);
     } else if (!this.session.isTeacher()) {
       // A student opens the course on Overview, where their own work is split by state.
       this.selectedTab.set(1);
@@ -412,11 +413,34 @@ export class CourseAssignments implements OnInit {
       this.participants.set(course.participants);
       this.teachers.set(course.teachers);
       this.iconSeeds.set(await this.courseService.getCourseIconSeeds());
+      if (this.session.isTeacher() && this.selectedTab() === 2) {
+        await this.loadParticipantTotals();
+      }
 
       await this.loadAssignments();
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected handleTabSelected(index: number): void {
+    this.selectedTab.set(index);
+    if (this.session.isTeacher() && index === 2) {
+      void this.loadParticipantTotals();
+    }
+  }
+
+  private async loadParticipantTotals(): Promise<void> {
+    const participants = await this.lessonManagerService.getParticipantTotals(Number(this.courseId()));
+    if (participants === null) {
+      this.snackbar.show('Could not load student participation totals');
+
+      return;
+    }
+    this.participantTotals.set(new Map(participants.map(participant => [
+      participant.studentId,
+      { thumbsUpCount: participant.thumbsUpCount, thumbsDownCount: participant.thumbsDownCount }
+    ])));
   }
 
   /** Loads the assignments of this course: all of them for a teacher, the student's own for a student. */
@@ -587,6 +611,7 @@ export class CourseAssignments implements OnInit {
       ? participants
       : [...participants, { id: user.id, firstName: user.firstName, lastName: user.lastName,
         class: user.class, role: Role.Student }]);
+    await this.loadParticipantTotals();
     this.toggleStudentSearch();
     this.snackbar.show(`Added ${user.firstName} ${user.lastName}`);
   }

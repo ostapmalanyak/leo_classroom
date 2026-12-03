@@ -303,6 +303,38 @@ namespace LeoClassroom.Persistence.Migrations
                     b.ToTable("Course", "leo_classroom");
                 });
 
+            modelBuilder.Entity("LeoClassroom.Persistence.Model.CourseLesson", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CourseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Instant>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Instant>("HeldAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "HeldAt");
+
+                    b.ToTable("CourseLesson", "leo_classroom");
+                });
+
             modelBuilder.Entity("LeoClassroom.Persistence.Model.DownloadJob", b =>
                 {
                     b.Property<long>("Id")
@@ -356,6 +388,31 @@ namespace LeoClassroom.Persistence.Migrations
                     b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("DownloadJob", "leo_classroom");
+                });
+
+            modelBuilder.Entity("LeoClassroom.Persistence.Model.LessonParticipation", b =>
+                {
+                    b.Property<long>("CourseLessonId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("ThumbsDownCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ThumbsUpCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CourseLessonId", "StudentId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("LessonParticipation", "leo_classroom");
                 });
 
             modelBuilder.Entity("LeoClassroom.Persistence.Model.MoodleItemMapping", b =>
@@ -870,6 +927,36 @@ namespace LeoClassroom.Persistence.Migrations
                     b.Navigation("Roster");
                 });
 
+            modelBuilder.Entity("LeoClassroom.Persistence.Model.CourseLesson", b =>
+                {
+                    b.HasOne("LeoClassroom.Persistence.Model.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("LeoClassroom.Persistence.Model.LessonParticipation", b =>
+                {
+                    b.HasOne("LeoClassroom.Persistence.Model.CourseLesson", "Lesson")
+                        .WithMany("Participations")
+                        .HasForeignKey("CourseLessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LeoClassroom.Persistence.Model.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("LeoClassroom.Persistence.Model.MoodleLink", b =>
                 {
                     b.HasOne("LeoClassroom.Persistence.Model.Course", "Course")
@@ -931,6 +1018,11 @@ namespace LeoClassroom.Persistence.Migrations
             modelBuilder.Entity("LeoClassroom.Persistence.Model.Assignment", b =>
                 {
                     b.Navigation("Acceptances");
+                });
+
+            modelBuilder.Entity("LeoClassroom.Persistence.Model.CourseLesson", b =>
+                {
+                    b.Navigation("Participations");
                 });
 #pragma warning restore 612, 618
         }

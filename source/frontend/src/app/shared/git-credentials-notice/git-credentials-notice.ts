@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
+import { MeService } from '../../../core/services/me-service';
 
 /**
  * The key carries a version on purpose: bumping it makes the notice come back for every
@@ -20,6 +21,10 @@ const HIDDEN_KEY = 'git-credentials-notice-v1-hidden';
   styleUrl: './git-credentials-notice.scss'
 })
 export class GitCredentialsNotice {
+  private readonly me = inject(MeService);
+
+  protected readonly gitCredentialManaged = computed(() => this.me.value()?.gitCredentialManaged);
+
   /** True once the student asked for the banner to go away. */
   protected readonly hidden = signal(this.readHidden());
 

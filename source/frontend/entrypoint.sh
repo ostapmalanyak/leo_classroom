@@ -10,12 +10,24 @@ set -eu
 : "${FORGEJO_URL:?FORGEJO_URL is required}"
 KEYCLOAK_FLOW="${KEYCLOAK_FLOW:-implicit}"
 SESSION_TIMEOUT_MINUTES="${SESSION_TIMEOUT_MINUTES:-180}"
+FORGEJO_SSH_PORT="${FORGEJO_SSH_PORT:-2222}"
+case "$FORGEJO_SSH_PORT" in
+  ''|*[!0-9]*)
+    echo "frontend: FORGEJO_SSH_PORT must be a port number" >&2
+    exit 1
+    ;;
+esac
+if [ "$FORGEJO_SSH_PORT" -lt 1 ] || [ "$FORGEJO_SSH_PORT" -gt 65535 ]; then
+  echo "frontend: FORGEJO_SSH_PORT must be between 1 and 65535" >&2
+  exit 1
+fi
 # backendOrigin stays empty: Caddy serves the SPA and proxies /api on the same origin, so the browser talks
 # to its own origin and no CORS preflight is involved.
 cat > /srv/config.json <<JSON
 {
   "backendOrigin": "",
   "forgejoOrigin": "${FORGEJO_URL}",
+  "forgejoSshPort": ${FORGEJO_SSH_PORT},
   "keycloak": {
     "url": "${KEYCLOAK_URL}",
     "realm": "${KEYCLOAK_REALM}",

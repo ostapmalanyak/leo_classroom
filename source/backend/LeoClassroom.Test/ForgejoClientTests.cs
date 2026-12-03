@@ -142,7 +142,7 @@ public sealed class ForgejoClientTests
     public async Task EnsureUserAsync_AlreadyExists_IsSuccessWithoutCreatingAgain()
     {
         Respond(HttpStatusCode.UnprocessableEntity, """{"message":"user already exists [name: IF000001]"}""");
-        Respond(HttpStatusCode.OK, """{"id":1,"login":"IF000001","full_name":"Ada Student"}""");
+        Respond(HttpStatusCode.OK, """{"id":1,"login":"IF000001","full_name":"Ada Student","source_id":0}""");
 
         OneOf<Success, ForgejoError> result =
             await Build().EnsureUserAsync("IF000001", "a@b.at", "Ada Student", authSourceId: 0);
@@ -159,13 +159,30 @@ public sealed class ForgejoClientTests
         Respond(HttpStatusCode.OK);
 
         OneOf<Success, ForgejoError> result =
-            await Build().EnsureUserAsync("IF000001", "a@b.at", "Ada Student", authSourceId: 0);
+            await Build().EnsureUserAsync("IF000001", "a@b.at", "Ada Student", authSourceId: 42);
 
         result.ShouldBe<Success>();
         _requests[2].Method.Should().Be(HttpMethod.Patch);
         _requests[2].RequestUri!.AbsolutePath.Should().Be("/api/v1/admin/users/IF000001");
         (await _requests[2].Content!.ReadAsStringAsync(TestContext.Current.CancellationToken))
-            .Should().Contain("\"full_name\":\"Ada Student\"");
+            .Should().Contain("\"full_name\":\"Ada Student\"")
+            .And.Contain("\"source_id\":42")
+            .And.Contain("\"login_name\":\"IF000001\"");
+    }
+
+    [Fact]
+    public async Task EnsureUserAsync_ExistingAccount_RebindsToConfiguredAuthSourceEvenWhenNameMatches()
+    {
+        Respond(HttpStatusCode.UnprocessableEntity, """{"message":"user already exists"}""");
+        Respond(HttpStatusCode.OK, """{"id":1,"login":"IF000001","full_name":"Ada Student","source_id":0}""");
+        Respond(HttpStatusCode.OK);
+
+        OneOf<Success, ForgejoError> result =
+            await Build().EnsureUserAsync("IF000001", "a@b.at", "Ada Student", authSourceId: 7);
+
+        result.ShouldBe<Success>();
+        (await _requests[2].Content!.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should().Contain("\"source_id\":7");
     }
 
     [Fact]

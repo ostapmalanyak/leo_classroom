@@ -10,6 +10,8 @@ import {
 import { NowService } from '../../../core/services/now-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { relativeDue } from '../../../core/util/assignment-state';
+import { forgejoOrigin, forgejoSshPort } from '../../../core/auth/auth-config';
+import { forgejoSshCloneUrl } from '../../../core/util/forgejo-ssh-url';
 import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeline';
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
 import { MarkdownView } from '../../shared/markdown-view/markdown-view';
@@ -17,6 +19,7 @@ import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 
 /** What the student has to do next; only one of them is ever on screen. */
 type Step = 'archive' | 'accept' | 'clone' | 'push' | 'feedback';
+type CloneProtocol = 'https' | 'ssh';
 
 /**
  * The student's page for one assignment. It answers a single question — what do I do next — and
@@ -47,6 +50,7 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   protected readonly description: WritableSignal<string> = signal('');
   protected readonly lastPushAt: WritableSignal<number | null> = signal(null);
   protected readonly copied: WritableSignal<boolean> = signal(false);
+  protected readonly cloneProtocol = signal<CloneProtocol>('https');
   protected readonly instructionsOpen: WritableSignal<boolean> = signal(false);
   protected readonly provisioning: WritableSignal<boolean> = signal(false);
 
@@ -75,7 +79,8 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   protected readonly hasPushed = computed(() => this.lastPushAt() !== null);
 
   /** The login step only matters once there is a repository to clone from. */
-  protected readonly needsGitLogin = computed(() => this.step() !== 'accept' && this.step() !== 'archive');
+  protected readonly needsGitLogin = computed(() =>
+    this.cloneProtocol() === 'https' && this.step() !== 'accept' && this.step() !== 'archive');
 
   private readonly gitStep = viewChild(GitLoginStep);
 
@@ -83,12 +88,16 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   protected readonly gitSettled = computed(() => !this.needsGitLogin() || (this.gitStep()?.decided() ?? false));
 
   /** Unlocked once git remembers the password, or once the student chose to type it by hand. */
-  protected readonly gitReady = computed(() => this.gitStep()?.ready() ?? true);
+  protected readonly gitReady = computed(() =>
+    this.cloneProtocol() === 'ssh' || (this.gitStep()?.ready() ?? true));
 
   private readonly gitAuthorized = computed(() => this.gitStep()?.authorized() ?? false);
 
   /** Lock while the login is still missing, an open lock while it is only unconfirmed, nothing afterwards. */
   protected readonly gitIcon = computed<string | null>(() => {
+    if (this.cloneProtocol() === 'ssh') {
+      return null;
+    }
     if (!this.gitReady()) {
       return 'lock';
     }
@@ -124,9 +133,13 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   });
 
   protected readonly cloneUrl = computed(() => this.submission()?.repoUrl ?? '');
+  protected readonly sshUrl = computed(() => forgejoSshCloneUrl(this.cloneUrl(), forgejoSshPort()));
+  protected readonly selectedRepoUrl = computed(() =>
+    this.cloneProtocol() === 'ssh' ? this.sshUrl() ?? this.cloneUrl() : this.cloneUrl());
+  protected readonly sshKeysUrl = `${forgejoOrigin()}/user/settings/keys`;
 
   /** The block shows and copies the same thing: the whole URL, never a shortened one. */
-  protected readonly cloneCommands = computed(() => `git clone ${this.cloneUrl()}`);
+  protected readonly cloneCommands = computed(() => `git clone ${this.selectedRepoUrl()}`);
 
   /** A push that landed after a soft deadline still counts, and the row says so. */
   protected readonly pushedLate = computed(() => {
@@ -138,7 +151,8 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
       && pushed !== null
       && Instant.ofEpochMilli(pushed).isAfter(deadline);
   });
-  protected readonly pushCommands = 'git add . && git commit -m "Describe your change"\ngit push';
+  protected readonly pushCommands = computed(() =>
+    `git add . && git commit -m "Describe your change"\ngit remote set-url origin ${this.selectedRepoUrl()}\ngit push`);
 
   public async ngOnInit(): Promise<void> {
     this.loading.set(true);
@@ -261,6 +275,10 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
     } catch {
       this.snackbar.show('Could not copy the commands');
     }
+  }
+
+  protected setCloneProtocol(protocol: CloneProtocol): void {
+    this.cloneProtocol.set(protocol);
   }
 
   protected toggleInstructions(): void {
