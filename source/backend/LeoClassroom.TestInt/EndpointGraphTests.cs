@@ -109,6 +109,8 @@ public sealed class EndpointGraphTests
 
     [Theory]
     [InlineData("/api/courses")]
+    [InlineData("/api/courses/1/lessons")]
+    [InlineData("/api/courses/1/lessons/participants")]
     [InlineData("/api/rosters")]
     [InlineData("/api/users/search")]
     [InlineData("/api/assignments/mine")]

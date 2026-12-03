@@ -86,13 +86,15 @@
 
         <p class="panel__text">Your repos live in Forgejo, signed in with your school account.</p>
 
-        <div class="forgejo__actions">
-          <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
-            Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
-          </a>
+      <div class="forgejo__actions">
+        <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
+          Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
+        </a>
+        @if (me.value()?.gitCredentialManaged === true) {
           <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
 }
