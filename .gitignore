@@ -29,5 +29,5 @@ yarn-debug.log*
 yarn-error.log*
 /.idea/
 
-# playwright-cli output (may contain credentials)
+# playwright-cli output may contain credentials
 .playwright-cli/

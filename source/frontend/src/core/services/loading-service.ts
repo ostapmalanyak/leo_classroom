@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, Signal, signal } from '@angular/core';
+import { computed, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import { HttpContext, HttpContextToken, HttpInterceptorFn } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
@@ -13,22 +13,39 @@ export function silentRequest(): { context: HttpContext } {
 /**
  * Counts what the app is waiting on (requests, lazy page loads) and drives the global bar at the
  * top of the window.
+ *
+ * The global bar is the fallback for waits nothing else shows. While any bar on the page is loading,
+ * that bar already says the app is busy, so the global one stays away rather than showing the same wait
+ * twice: the request behind a page, card or button bar always lights up the global count as well.
  */
 @Injectable({ providedIn: 'root' })
 export class LoadingService {
   private readonly pending = signal(0);
+  private readonly localBars = signal(0);
 
   public readonly busy: Signal<boolean> = computed(() => this.pending() > 0);
 
+  /** Whether the global bar shows: something is pending and no bar on the page is showing a wait. */
+  public readonly showsGlobal: Signal<boolean> = computed(() => this.pending() > 0 && this.localBars() === 0);
+
   /** Starts a wait; call the returned function exactly once when it is over. */
   public begin(): () => void {
-    this.pending.update(count => count + 1);
+    return this.counted(this.pending);
+  }
+
+  /** A bar on the page has started showing a wait; call the returned function exactly once when it stops. */
+  public claimLocal(): () => void {
+    return this.counted(this.localBars);
+  }
+
+  private counted(counter: WritableSignal<number>): () => void {
+    counter.update(count => count + 1);
     let ended = false;
 
     return () => {
       if (!ended) {
         ended = true;
-        this.pending.update(count => Math.max(0, count - 1));
+        counter.update(count => Math.max(0, count - 1));
       }
     };
   }

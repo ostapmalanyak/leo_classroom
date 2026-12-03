@@ -44,7 +44,8 @@ public sealed record ForgejoRepo(
     [property: JsonPropertyName("clone_url")] string CloneUrl,
     [property: JsonPropertyName("html_url")] string HtmlUrl,
     [property: JsonPropertyName("default_branch")] string? DefaultBranch,
-    [property: JsonPropertyName("private")] bool Private = false);
+    [property: JsonPropertyName("private")] bool Private = false,
+    [property: JsonPropertyName("forks_count")] int ForksCount = 0);
 
 public sealed record ForgejoTree(IReadOnlyCollection<ForgejoTreeEntry> Tree);
 

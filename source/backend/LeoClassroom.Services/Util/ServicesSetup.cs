@@ -42,6 +42,8 @@ public static class ServicesSetup
         services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddScoped<IStudentAssignmentService, StudentAssignmentService>();
         services.AddScoped<IAssignmentAutoDeleteService, AssignmentAutoDeleteService>();
+        services.AddScoped<IStarterRepoService, StarterRepoService>();
+        services.AddScoped<IStarterRepoRetentionService, StarterRepoRetentionService>();
         services.AddScoped<IAssignmentPublishService, AssignmentPublishService>();
         services.AddScoped<IAuditLog, AuditLog>();
         services.AddScoped<IAuditQueryService, AuditQueryService>();

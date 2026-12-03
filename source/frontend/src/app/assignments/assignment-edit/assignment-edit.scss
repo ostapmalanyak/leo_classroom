@@ -769,20 +769,6 @@
   }
 }
 
-// The lifecycle switch.
-.switch-row {
-  align-items: center;
-  cursor: pointer;
-  display: flex;
-  gap: var(--space-4);
-  justify-content: space-between;
-
-  strong {
-    display: block;
-    font-weight: var(--font-weight-medium);
-  }
-}
-
 .edit-nav {
   display: flex;
   gap: var(--space-2);

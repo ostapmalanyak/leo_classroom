@@ -18,6 +18,7 @@ export const navEntries: readonly NavEntry[] = [
   { label: 'My Assignments', route: '/my-assignments', icon: 'assignment', requiredRole: Role.Student },
   { label: 'My Courses', route: '/my-courses', icon: 'school' },
   { label: 'Assignments', route: '/assignments', icon: 'assignment', requiredRole: Role.Teacher },
+  { label: 'Repositories', route: '/repositories', icon: 'source', requiredRole: Role.Teacher },
   { label: 'Teacher CLI', route: '/cli', icon: 'terminal', requiredRole: Role.Teacher },
   { label: 'Audit Log', route: '/audit', icon: 'fact_check', requiredRole: Role.Admin },
   { label: 'Forgejo Connection', route: '/admin/forgejo', icon: 'cable', requiredRole: Role.Admin }

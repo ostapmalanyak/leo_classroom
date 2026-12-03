@@ -21,6 +21,64 @@ Named by student id rather than by role: this is one account checking the app, n
 permissions changes - every screen still shows exactly the data it did before, only the pieces that would have been
 gone are still there. It would become a role if the whole team needed it, and it would move into the database if it
 had to be changed without a restart.
+## 2026-12-02 — Removing a course participant asks first and is audited
+
+**Status:** accepted.
+
+On 2026-11-24 a teacher emptied a course in two minutes, 49 students one click at a time. The remove button on
+the *Participants* tab acted on the first click, and the list closes up after every removal, so the next student
+sits under the cursor and repeated clicking on one spot takes them out in turn. The removal was not audited, and
+the application log named each student only by row id.
+
+The button now opens a confirmation dialog, which focuses *Cancel* first, so a stray click or Enter does nothing.
+Each removal writes a `CourseParticipantRemoved` audit row with the course as target and the student's IF number
+as `participant`. The IF number, not the row id, because audit history outlives the user row (see the backend's
+*Deletion* rules); the name is deliberately not stored, for the same reason. Adding a participant is not audited:
+it destroys nothing, and the log line is enough to trace it.
+
+Removing a participant still leaves their repositories, acceptances and Forgejo access as they were, so adding
+them back restores everything.
+
+---
+
+## 2026-12-02 — Unused starter repositories delete themselves after two years
+
+**Status:** accepted.
+
+A **starter** is the Forgejo repository an assignment seeds student repositories from: the linked repository of a
+*Copy repository* or *Fork own repository* assignment, or the template generated from an *Archive* ZIP. Only
+starters on this application's Forgejo count (`ForgejoRepoUrl`, which accepts the internal and the public base
+URL); a starter on GitHub or anywhere else is never touched. The clock belongs to the repository, not to an
+assignment, so copies of an assignment in several courses share one clock (`StarterRepoRetention`, keyed by
+lower-case owner and name).
+
+A starter is deleted two calendar years after a student last accepted any assignment seeded from it. A starter
+nobody used counts from when the nightly `StarterRepoRetentionJob` first saw it, which also means that starters
+older than this feature get two full years from its deployment rather than being due on the first night.
+Teachers of an assignment that uses it (its owner and co-teachers, and the owner and co-teachers of its course)
+can extend it by a year at a time on the *Repositories* page, up to three years from today. They are mailed
+30 days before the date, once per date, so a later extension that runs out warns again; the mail is mandatory,
+because the alternative is losing the repository.
+
+Deleting a starter leaves its assignments in place: a student accepting one afterwards gets a provisioning
+failure, which is right for an assignment nobody accepted in two years. The deletion restarts the clock instead
+of dropping the row, so a repository re-created under the same name gets a full period again, and the job drops
+the row only once no assignment uses the repository any more - from then on it is an ordinary repository and is
+never deleted automatically.
+
+The *Repositories* page also lists every repository in the teacher's own Forgejo account with its fork count,
+without a clock. Students do not get the page and their repositories are never deleted by this. From the same
+page a teacher can delete a repository at once: one in their own account, or a starter they teach with, with
+the same effect on its assignments as the automatic deletion.
+
+The assignment form no longer offers the per-assignment *Auto-delete* switch, which deleted the students'
+repositories; cleaning up is now the starters' clock. The stored setting and its job are untouched, so an
+assignment that had it switched on keeps it.
+
+**What would change it:** courses needing a starter kept regardless of use (a per-course exemption), or Forgejo
+storage pressure calling for a shorter period.
+
+---
 
 ## 2026-11-29 — Sharing an assignment makes one copy per course
 
@@ -64,6 +122,15 @@ The shell renders one `global` bar at the top of the window, driven by `LoadingS
 counts every backend request and the shell counts lazy route loads. It waits 150 ms before showing so a fast
 answer never flashes. Background polls must not keep it lit, so they pass `silentRequest()` (the provisioning,
 export-job and git-setup polls do).
+
+The global bar is only the fallback for waits nothing else shows. The request behind a page, card or button
+bar counts towards it too, so both used to show the same wait. Now every other bar claims the wait while it
+is loading (`LoadingService.claimLocal`), and the global bar stays hidden while any claim is held. A bar
+claims from the moment it is loading, not from when its own `delay` lets it appear, so during that delay
+neither bar shows. The cost is that an unrelated request running at the same time as a bar on the page shows
+nothing at the top; the page is visibly busy either way. A page bar stays on until its content can be shown
+(the student list of an assignment covers its three requests, not just the first); requests that only fill in
+details afterwards, such as the counts on the dashboards, fall back to the global bar.
 
 A student's repository is created in the background after Accept. The assignment page now keeps its page bar
 until the submission is known, so opening it while the repository is still being created shows "Setting up
