@@ -8,6 +8,7 @@ import { SessionService } from '../../../core/auth/session-service';
 import { AssignedAssignment, AssignmentService, SubmissionStatus } from '../../../core/services/assignment-service';
 import { NowService } from '../../../core/services/now-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { MeService } from '../../../core/services/me-service';
 import {
   DueUrgency, dueLabel, dueUrgency, dueWithinHours, relativeDue, StatePresentation, statePresentation,
   urgencyMarks
@@ -44,6 +45,7 @@ export class StudentDashboard implements OnInit {
   private readonly service = inject(AssignmentService);
   private readonly courseService = inject(CourseService);
   private readonly session = inject(SessionService);
+  protected readonly me = inject(MeService);
   private readonly clock = inject(NowService);
   private readonly snackbar = inject(SnackbarService);
 
