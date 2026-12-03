@@ -303,6 +303,16 @@ export class CourseAssignments implements OnInit {
   });
 
   protected readonly students = computed(() => this.participants().filter(participant => participant.role === Role.Student));
+
+  /** Every thumbs mark across all lessons, so the students heading can say how much was recorded. */
+  protected readonly totalThumbs = computed(() => {
+    let total = 0;
+    for (const totals of this.participantTotals().values()) {
+      total += totals.thumbsUpCount + totals.thumbsDownCount;
+    }
+
+    return total;
+  });
   protected readonly showStudentSearch = signal(false);
   protected readonly studentSearchTerm = signal('');
   protected readonly studentSearchResults = signal<CourseParticipant[]>([]);
@@ -610,6 +620,13 @@ export class CourseAssignments implements OnInit {
     await this.loadParticipantTotals();
     this.toggleStudentSearch();
     this.snackbar.show(`Added ${user.firstName} ${user.lastName}`);
+  }
+
+  /** Two letters, so every row keeps a face without loading a picture for everyone. */
+  protected initials(firstName: string, lastName: string): string {
+    const letters = `${firstName[0] ?? ''}${lastName[0] ?? ''}`;
+
+    return letters === '' ? '?' : letters.toUpperCase();
   }
 
   protected toggleTeacherSearch(): void {

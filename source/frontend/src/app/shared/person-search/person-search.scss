@@ -1,5 +1,10 @@
 // One search affordance for every person picker in the app: co-teachers, roster members, punished students.
 
+/* A request in flight dims the field; nothing on the page rotates. */
+.person-search__field--busy {
+  opacity: 0.6;
+}
+
 .person-search__field {
   align-items: center;
   background-color: var(--color-bg-input);
@@ -39,10 +44,6 @@
   &:focus {
     outline: none;
   }
-}
-
-.person-search__busy {
-  flex: none;
 }
 
 .person-search__list {

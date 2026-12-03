@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DateTimeFormatter, Instant, LocalDateTime, ZoneId } from '@js-joda/core';
 import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { CourseLesson, LessonManagerService, LessonParticipant } from '../../../../core/services/lesson-manager-service';
@@ -12,9 +13,24 @@ import { SnackbarService } from '../../../../core/services/snackbar-service';
 const localInputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 const localTimeZone = ZoneId.systemDefault();
 
+/** How the student cards are laid out: two columns, three columns, or one row each. */
+type StudentView = 'big' | 'mid' | 'list';
+
+const STUDENT_VIEW_KEY = 'lesson-manager-view';
+
+/** The chosen layout survives leaving the page, like the course grid's own switch. */
+function readStudentView(): StudentView {
+  try {
+    const stored = localStorage.getItem(STUDENT_VIEW_KEY);
+    return stored === 'big' || stored === 'mid' || stored === 'list' ? stored : 'big';
+  } catch {
+    return 'big';
+  }
+}
+
 @Component({
   selector: 'app-lesson-manager',
-  imports: [DatePipe, FormsModule, MatButton, MatFormField, MatInput, MatLabel, MatProgressBar],
+  imports: [DatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, MatProgressBar],
   templateUrl: './lesson-manager.html',
   styleUrl: './lesson-manager.scss'
 })
@@ -30,6 +46,31 @@ export class LessonManager implements OnInit {
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly savingLesson: WritableSignal<boolean> = signal(false);
   protected readonly savingStudentId: WritableSignal<number | null> = signal(null);
+  protected readonly editing: WritableSignal<boolean> = signal(false);
+  protected readonly creating: WritableSignal<boolean> = signal(false);
+  protected readonly studentSearch: WritableSignal<string> = signal('');
+  protected readonly view: WritableSignal<StudentView> = signal(readStudentView());
+  private readonly openRemarks: WritableSignal<ReadonlySet<number>> = signal(new Set<number>());
+
+  /** The lesson whose title and date the header shows. */
+  protected readonly selectedLesson = computed(() => {
+    const id = this.selectedLessonId();
+
+    return this.lessons().find(lesson => lesson.id === id) ?? null;
+  });
+
+  /** Only the students the search kept, in the order the server sent them. */
+  protected readonly visibleParticipants = computed(() => {
+    const term = this.studentSearch().trim().toLowerCase();
+    if (term === '') {
+      return this.participants();
+    }
+
+    return this.participants().filter(participant =>
+      `${participant.firstName} ${participant.lastName} ${participant.class ?? ''}`
+        .toLowerCase()
+        .includes(term));
+  });
 
   protected readonly newTitle: WritableSignal<string> = signal('');
   protected readonly newHeldAt: WritableSignal<string> = signal('');
@@ -72,6 +113,8 @@ export class LessonManager implements OnInit {
   }
 
   protected async selectLesson(lesson: CourseLesson): Promise<void> {
+    this.editing.set(false);
+    this.studentSearch.set('');
     this.selectedLessonId.set(lesson.id);
     this.title.set(lesson.title);
     this.heldAt.set(this.toLocalInput(lesson.heldAt));
@@ -112,6 +155,57 @@ export class LessonManager implements OnInit {
     this.snackbar.show('Lesson saved');
   }
 
+  protected toggleEdit(): void {
+    this.editing.update(open => !open);
+  }
+
+  protected show(view: StudentView): void {
+    this.view.set(view);
+    try {
+      localStorage.setItem(STUDENT_VIEW_KEY, view);
+    } catch {
+      // A browser with storage switched off still gets the layout for this visit.
+    }
+  }
+
+  protected toggleCreate(): void {
+    this.creating.update(open => !open);
+  }
+
+  /** Two letters, so the rows keep a face without loading a picture for everyone. */
+  protected initials(participant: LessonParticipant): string {
+    const letters = `${participant.firstName[0] ?? ''}${participant.lastName[0] ?? ''}`;
+
+    return letters === '' ? '?' : letters.toUpperCase();
+  }
+
+  protected isRemarkOpen(participant: LessonParticipant): boolean {
+    return this.openRemarks().has(participant.studentId);
+  }
+
+  protected toggleRemark(studentId: number): void {
+    this.openRemarks.update(open => {
+      const next = new Set(open);
+      if (!next.delete(studentId)) {
+        next.add(studentId);
+      }
+
+      return next;
+    });
+  }
+
+  /** A step on a counter is a whole action: it is written straight away, so nothing waits for a save button. */
+  protected bump(participant: LessonParticipant, kind: 'up' | 'down', delta: number): void {
+    const field = kind === 'up' ? 'thumbsUpCount' : 'thumbsDownCount';
+    const current = kind === 'up' ? participant.thumbsUpCount : participant.thumbsDownCount;
+    this.updateParticipant(participant.studentId, field, Math.max(0, current + delta));
+
+    const updated = this.participants().find(item => item.studentId === participant.studentId);
+    if (updated !== undefined) {
+      void this.saveParticipant(updated, true);
+    }
+  }
+
   protected updateParticipant(
     studentId: number,
     field: 'thumbsUpCount' | 'thumbsDownCount' | 'remark',
@@ -133,7 +227,7 @@ export class LessonManager implements OnInit {
     }));
   }
 
-  protected async saveParticipant(participant: LessonParticipant): Promise<void> {
+  protected async saveParticipant(participant: LessonParticipant, quiet = false): Promise<void> {
     const lessonId = this.selectedLessonId();
     if (lessonId === null) {
       return;
@@ -151,7 +245,9 @@ export class LessonManager implements OnInit {
 
     this.participants.update(participants => participants.map(item =>
       item.studentId === result.value.studentId ? result.value : item));
-    this.snackbar.show(`Saved ${result.value.firstName} ${result.value.lastName}`);
+    if (!quiet) {
+      this.snackbar.show(`Saved ${result.value.firstName} ${result.value.lastName}`);
+    }
   }
 
   protected studentName(participant: LessonParticipant): string {
