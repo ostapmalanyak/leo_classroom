@@ -5,7 +5,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatButton } from '@angular/material/button';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { Course, CourseService } from '../../core/services/course-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
 
@@ -18,7 +18,7 @@ import { SnackbarService } from '../../core/services/snackbar-service';
     MatInput,
     MatSlideToggle,
     MatButton,
-    MatProgressBar
+    LoadingBar
   ],
   templateUrl: './course-detail.html',
   styleUrl: './course-detail.scss'

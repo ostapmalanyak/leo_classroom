@@ -1,6 +1,5 @@
 import { Component, computed, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
@@ -15,6 +14,7 @@ import { SnackbarService } from '../../core/services/snackbar-service';
 import { NowService } from '../../core/services/now-service';
 import { DueUrgency } from '../../core/util/assignment-state';
 import { CourseIcon } from '../shared/course-icon/course-icon';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { DeleteRepositoryDialog, DeleteRepositoryDialogData } from './delete-repository-dialog/delete-repository-dialog';
 
 const zone = ZoneId.systemDefault();
@@ -28,7 +28,7 @@ type StarterRepository = OwnedRepository & { starter: StarterRetention };
  */
 @Component({
   selector: 'app-repositories',
-  imports: [RouterLink, MatProgressBar, MatIconModule, MatTooltip, CourseIcon],
+  imports: [RouterLink, LoadingBar, MatIconModule, MatTooltip, CourseIcon],
   templateUrl: './repositories.html',
   styleUrl: './repositories.scss'
 })

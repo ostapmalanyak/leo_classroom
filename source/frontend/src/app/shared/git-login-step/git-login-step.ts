@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { LoadingBar } from '../loading-bar/loading-bar';
 import { GitSetup, GitSetupService } from '../../../core/services/git-setup-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
@@ -70,7 +71,7 @@ function detectWindows(): boolean {
  */
 @Component({
   selector: 'app-git-login-step',
-  imports: [MatIcon],
+  imports: [MatIcon, LoadingBar],
   templateUrl: './git-login-step.html',
   styleUrl: './git-login-step.scss'
 })
@@ -145,6 +146,12 @@ export class GitLoginStep implements OnInit, OnDestroy {
 
     return setup !== null && (setup.configured || setup.authorized);
   });
+
+  /**
+   * True once the first answer came back, even a failed one; a page can wait for it so the step never
+   * pushes content down.
+   */
+  public readonly decided = signal(false);
 
   protected readonly phase = computed<Phase>(() => {
     const setup = this.setup();
@@ -285,6 +292,7 @@ export class GitLoginStep implements OnInit, OnDestroy {
   private async load(): Promise<void> {
     const setup = await this.service.get();
     this.setup.set(setup);
+    this.decided.set(true);
 
     // One full half-minute from the first answer, not from every poll: the clock restarts on interaction only.
     if (!this.autoCloseStarted && setup !== null) {
@@ -311,7 +319,7 @@ export class GitLoginStep implements OnInit, OnDestroy {
 
   private async poll(): Promise<void> {
     this.timer = null;
-    const setup = await this.service.get();
+    const setup = await this.service.get(true);
     this.setup.set(setup);
 
     if (setup?.authorized !== true) {

@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { RosterKind, RosterOverview, RosterService } from '../../../core/services/roster-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
@@ -24,7 +24,7 @@ const MIN_SEARCH_LENGTH = 2;
     MatLabel,
     MatInput,
     MatIcon,
-    MatProgressBar
+    LoadingBar
   ],
   templateUrl: './roster-detail.html',
   styleUrl: './roster-detail.scss'
@@ -42,6 +42,7 @@ export class RosterDetail implements OnInit {
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly name: WritableSignal<string> = signal('');
   protected readonly saving: WritableSignal<boolean> = signal(false);
+  protected readonly deleting: WritableSignal<boolean> = signal(false);
 
   protected readonly members: WritableSignal<UserSummary[]> = signal([]);
   protected readonly searchTerm: WritableSignal<string> = signal('');
@@ -139,7 +140,9 @@ export class RosterDetail implements OnInit {
       return;
     }
 
+    this.deleting.set(true);
     const result = await this.rosterService.deleteRoster(current.id);
+    this.deleting.set(false);
     if (result === 'ok') {
       await this.router.navigate(['rosters']);
 

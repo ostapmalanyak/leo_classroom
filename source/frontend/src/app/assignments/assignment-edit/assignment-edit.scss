@@ -360,6 +360,11 @@
   display: flex;
   gap: var(--space-2);
   justify-content: space-between;
+
+  // Save, Saving…, Creating… and Publishing… take the same room.
+  .btn--primary {
+    min-inline-size: 7.5rem;
+  }
 }
 
 // The summary panel.
