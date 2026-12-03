@@ -108,7 +108,7 @@ services:
       Forgejo__BotEmail: ${FORGEJO_BOT_EMAIL}
       # Where Forgejo posts its events; also internal, so webhooks never leave the host.
       Forgejo__WebhookTargetUrl: http://backend:8080/api/webhooks/forgejo
-      # Id of the Keycloak OAuth2 source inside Forgejo; see DEPLOY.md step 7. 0 until it exists.
+      # Id of the external Forgejo login source (LDAP in this deployment); see DEPLOY.md step 7. 0 for local accounts.
       Forgejo__AuthSourceId: ${FORGEJO_AUTH_SOURCE_ID}
       Forgejo__OAuthClientId: ${FORGEJO_OAUTH_CLIENT_ID:-leo-classroom-git}
       Ldap__Host: ${LDAP_HOST}

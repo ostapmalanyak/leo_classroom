@@ -266,74 +266,88 @@ printf '%s' '<token>' > secrets/Forgejo__AdminToken     # printf, so there is no
 podman compose up -d --force-recreate backend
 ```
 
-## 7. (Optional) Delegate Forgejo login to LDAP or Keycloak
+## 7. Use school credentials for Git over HTTPS (LDAP)
 
-**Skip this for the proof of concept.** With `FORGEJO_AUTH_SOURCE_ID=0` the backend creates each user's
-Forgejo account itself and issues them a random password on their account page, so nothing external is
-needed. See `DECISIONS.md`.
+Forgejo's reverse-proxy setting signs users into its website; Git clients do not use that browser session.
+To let Git authenticate with the same username and password as Keycloak/Moodle, add an LDAP authentication
+source to Forgejo. The LDAP server, bind DN, bind-password secret and search bases already configured for the
+backend must also be reachable from the Forgejo container.
 
-Do this only when you want single sign-on for git as well. `FORGEJO_AUTH_SOURCE_ID` binds accounts to a
-login source; once set, the app stops managing passwords and says so on the account page.
+Use the Forgejo **web administration page over HTTPS** to add one LDAP (Bind DN) source. Do not pass its
+bind password to `forgejo admin auth add-ldap`: command-line arguments can be read from the process list.
+Set the source fields from `.env` and `secrets/Ldap__BindPassword`:
 
-### Option A — LDAP source (needs nothing from the Keycloak administrator)
+| Forgejo field | Value |
+|---|---|
+| Name | `school-ldap` |
+| Security protocol | `LDAPS` (or the matching `LDAP_TLS_MODE`) |
+| Host / port | `LDAP_HOST` / `LDAP_PORT` |
+| Bind DN / password | `LDAP_BIND_DN` / contents of `secrets/Ldap__BindPassword` |
+| User search base | `LDAP_BASE_DN` |
+| User filter | `(uid=%s)` |
+| Username attribute | `uid` |
+| First name / surname / email attributes | `givenName` / `sn` / `mail` |
 
-Forgejo binds to the same directory the backend syncs from, and students sign in with their school
-credentials:
+Use the shared `LDAP_BASE_DN`, not only the student or teacher search base, so both students and teachers can
+authenticate through this one source. Keep the admin filter empty; Forgejo access does not grant app or Forgejo
+administrator rights. Save the source and verify it is enabled.
 
-```sh
-podman compose exec -u git forgejo forgejo admin auth add-ldap \
-  --name school-ldap \
-  --security-protocol ldaps --host "$LDAP_HOST" --port 636 \
-  --bind-dn "$LDAP_BIND_DN" --bind-password "$(cat /run/secrets/Ldap__BindPassword)" \
-  --user-search-base "$LDAP_STUDENT_BASE_DN" \
-  --user-filter '(uid=%s)' \
-  --username-attribute uid --email-attribute mail
-```
-
-That registers students only. Teachers live under `LDAP_TEACHER_BASE_DN`, so repeat the command with
-`--name school-ldap-teachers` and `--user-search-base "$LDAP_TEACHER_BASE_DN"`; otherwise teachers cannot use
-git once the generated passwords stop. `FORGEJO_AUTH_SOURCE_ID` holds a single id, so check that
-`GitCredentialService` and `SetUserActiveAsync` accept accounts bound to the other source before relying on it.
-
-### Option B — OIDC source (single sign-on, needs a second Keycloak client)
-
-Only if the Keycloak administrator gives you a confidential client for Forgejo. Its secret goes into the
-`Keycloak__ForgejoClientSecret` secret, and its redirect URI is
-`http://<server-ip>:<FORGEJO_PORT>/user/oauth2/keycloak/callback` — note the **port differs** from the
-app's, so a wildcard registered for the app alone will not cover it.
+Get its numeric id from Forgejo's Authentication Sources page or `forgejo admin auth list`. Set that id as
+`FORGEJO_AUTH_SOURCE_ID` in `.env`, then recreate the backend:
 
 ```sh
-podman compose exec -u git forgejo forgejo admin auth add-oauth \
-  --name keycloak --provider openidConnect \
-  --key <client-id> --secret "$(cat /run/secrets/Keycloak__ForgejoClientSecret)" \
-  --auto-discover-url https://auth.htl-leonding.ac.at/realms/htlleonding/.well-known/openid-configuration
+podman compose up -d --force-recreate backend
 ```
 
-### Either way
+In Leo Classroom, go to **Rosters** and click **Test LDAP sync / update rosters**. The sync creates or updates
+the Forgejo users and binds existing accounts to the LDAP source. Their generated Git passwords stop working
+after they are rebound; Git-over-HTTPS prompts then accept their school credentials. The account page changes
+to explain this mode and no longer offers a generated Git password.
 
-```sh
-podman compose exec -u git forgejo forgejo admin auth list
-```
+Verify with a real student account using `git -c credential.helper= ls-remote <HTTPS-repository-URL>`. Enter
+the IF number and school password only at Git's prompts; do not put the password in the URL or share it.
+This tests read access. Push access can be checked with a temporary branch in a disposable repository.
 
-Take the **id** into `.env` as `FORGEJO_AUTH_SOURCE_ID`, then
-`podman compose up -d --force-recreate backend`.
-
-Switching later is just a different id: existing accounts are re-bound by the next sync.
+To switch back to app-managed Git passwords, set `FORGEJO_AUTH_SOURCE_ID=0`, recreate the backend and run the
+LDAP sync again. Existing accounts are rebound to local authentication by that sync.
 
 ## 7b. (Optional) Browser sign-in for git, no password and no school IT
 
 Forgejo is its own OAuth2 provider. `git-credential-oauth` opens the browser (already signed in through
 Keycloak), gets a token and hands it to git as the password. Needs only the Caddy rule for
-`/login/oauth/access_token` (already in the `Caddyfile`) and one OAuth app, created once with the bot's
-admin token:
+`/login/oauth/access_token` (already in the `Caddyfile`) and one OAuth app. The following creates a public
+client and reads the admin token from its secret file inside Python, so the token is not in the command line.
+It refuses to send the token over plain HTTP.
 
 ```sh
-curl -s -X POST "$PUBLIC_SCHEME://$FORGEJO_DOMAIN/api/v1/user/applications/oauth2" \
-  -H "Authorization: token $(cat secrets/Forgejo__AdminToken)" -H 'Content-Type: application/json' \
-  -d '{"name":"git-credential-oauth","redirect_uris":["http://127.0.0.1"],"confidential_client":false}'
+python3 - <<'PY'
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+settings = dict(
+    line.split("=", 1) for line in Path(".env").read_text().splitlines()
+    if line and not line.startswith("#") and "=" in line
+)
+if settings["PUBLIC_SCHEME"] != "https":
+    raise SystemExit("Set up HTTPS before creating the OAuth app.")
+token = Path("secrets/Forgejo__AdminToken").read_text().strip()
+request = Request(
+    f'https://{settings["FORGEJO_DOMAIN"]}/api/v1/user/applications/oauth2',
+    data=json.dumps({
+        "name": "git-credential-oauth",
+        "redirect_uris": ["http://127.0.0.1"],
+        "confidential_client": False,
+    }).encode(),
+    headers={"Authorization": f"token {token}", "Content-Type": "application/json"},
+    method="POST",
+)
+with urlopen(request, timeout=30) as response:
+    print(json.load(response)["client_id"])
+PY
 ```
 
-Hand the returned `client_id` to students (see `cli/README.md`, "Sign in with the browser"). It is public.
+Hand the public `client_id` to students (see `cli/README.md`, "Sign in with the browser").
 The generated password from the account page keeps working as a fallback. Untested end to end: if git
 rejects the token, check the redirect URI first (loopback port matching needs a current Forgejo).
 
@@ -363,6 +377,8 @@ secret file changed without recreating the backend.
 - [ ] `https://FORGEJO_DOMAIN` loads and "Sign in with keycloak" works.
 - [ ] Forgejo shows SSH clone URLs using `FORGEJO_SSH_PORT`; a user can add a public key under
       **Settings → SSH / GPG Keys** and clone with that URL.
+- [ ] With the LDAP source enabled and `FORGEJO_AUTH_SOURCE_ID` set, a test user can clone over HTTPS using
+      their school username and password at Git's credential prompt.
 - [ ] Creating a course creates a Forgejo organisation.
 - [ ] A student accepts an assignment and can clone over HTTPS or SSH after adding a public SSH key in Forgejo.
 - [ ] `podman compose logs backup` shows the cron installed; force one run and confirm a restic snapshot:
