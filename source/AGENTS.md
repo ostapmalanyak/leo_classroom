@@ -154,17 +154,17 @@ users. Refactors, tests, CI, internal docs and other changes nobody can see get 
   ### Everyone
 
   #### Fixed
-  - The deadline bar shows the right day after midnight.
+  - Deadline bar showing the wrong day after midnight.
 
   ### Teachers
 
   #### Added
-  - Export a course's grades as CSV.
+  - Export grades as CSV.
 
   ### Students
 
   #### Changed
-  - Accepting an assignment shows the repository link straight away.
+  - Repository link shown right after accepting.
   ```
 
   The heading is exactly `## [X.Y.Z] - YYYY-MM-DD`, using today's date in Europe/Vienna. Under it come the
@@ -182,9 +182,22 @@ users. Refactors, tests, CI, internal docs and other changes nobody can see get 
     Everyone.
   - The whole file ships in the app bundle and anyone can read it. The grouping keeps the dialog relevant,
     but it is not access control. Nothing secret goes in any group.
-- **Wording.** One line per change, written for the person reading that group. Teachers' lines can address
-  the teacher directly ("Share an assignment…"). Never name files, classes or endpoints. Wrap a long line
-  with a two-space indent. Plain inline markdown (`**bold**`, `` `code` ``, links) is allowed.
+- **Wording: what changed for the user, never how.** Each entry is a short line, usually under ten words,
+  that names what the reader sees or can now do. Leave out everything about how it was built, why it was
+  built that way, and what it replaced internally. The commit message and `DECISIONS.md` are where that
+  goes.
+  - Don't write about shared or merged components ("the same dialog", "one loading bar"), what runs in the
+    background, the database, jobs, caching, tokens, retention periods, exact limits, or the reason for a
+    rule.
+  - A redesign or visual tweak is "Redesigned …" or "Revised …", with no list of what moved where.
+  - A fix names what works again or the symptom that's gone ("Logging in no longer gets stuck"), not the
+    cause.
+  - Bad: "Every delete or remove asks through the same dialog, including deleting a course." Good: "Revised
+    delete buttons."
+  - Bad: "A git password stays valid for a year, and the page shows the commands that save it." Good: "Git
+    can remember your login."
+  - Teachers' lines can address the teacher directly ("Share assignments with your other courses"). Never
+    name files, classes, endpoints or internal tools. Plain inline markdown is allowed.
 - Never edit or renumber a release that is already on `main`, except to fix a typo.
 
 ## Merge conflicts
