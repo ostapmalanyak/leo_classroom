@@ -22,11 +22,35 @@ export function silentRequest(): { context: HttpContext } {
 export class LoadingService {
   private readonly pending = signal(0);
   private readonly localBars = signal(0);
+  private readonly pageWaits: WritableSignal<readonly { readonly label: string }[]> = signal([]);
 
   public readonly busy: Signal<boolean> = computed(() => this.pending() > 0);
 
   /** Whether the global bar shows: something is pending and no bar on the page is showing a wait. */
   public readonly showsGlobal: Signal<boolean> = computed(() => this.pending() > 0 && this.localBars() === 0);
+
+  /** Whether the bar at the top of the page shows: some `page` bar of the open page is waiting. */
+  public readonly showsPage: Signal<boolean> = computed(() => this.pageWaits().length > 0);
+
+  /** What the bar at the top of the page tells a screen reader: the wait that started last. */
+  public readonly pageLabel: Signal<string> = computed(() => this.pageWaits().at(-1)?.label ?? 'Loading');
+
+  /**
+   * A `page` bar is waiting. Every page bar is drawn once, by the shell, at the top of the page, so it is in
+   * the same place on every page however far down its template it sits. Call the returned function once.
+   */
+  public claimPage(label: string): () => void {
+    const wait = { label };
+    this.pageWaits.update(waits => [...waits, wait]);
+    let ended = false;
+
+    return () => {
+      if (!ended) {
+        ended = true;
+        this.pageWaits.update(waits => waits.filter(other => other !== wait));
+      }
+    };
+  }
 
   /** Starts a wait; call the returned function exactly once when it is over. */
   public begin(): () => void {

@@ -15,13 +15,13 @@
     <h2>My Rosters</h2>
 
     <!-- Making a roster is the first thing a teacher comes here for, so it sits on top. -->
-    <div class="create-roster loading-edge loading-edge--below">
+    <div class="create-roster">
       <input class="input" type="text" placeholder="Name of the new roster" aria-label="Name of the new roster"
              [value]="newName()" (input)="newName.set($any($event.target).value)">
       <button class="btn btn--primary" type="button" [disabled]="creating()" (click)="handleCreateClicked()">
         {{ creating() ? 'Creating…' : 'Create roster' }}
       </button>
-      <app-loading-bar variant="edge" [loading]="creating()" message="Creating the roster" />
+      <app-loading-bar [loading]="creating()" message="Creating the roster" />
     </div>
 
     @if (myRosters().length === 0) {

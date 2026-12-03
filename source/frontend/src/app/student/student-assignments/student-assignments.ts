@@ -4,7 +4,7 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
 import { Instant } from '@js-joda/core';
-import { AssignedAssignment, AssignmentService, SubmissionStatus } from '../../../core/services/assignment-service';
+import { AssignedAssignment, AssignmentService, StudentAssignmentList, SubmissionStatus } from '../../../core/services/assignment-service';
 import { CourseService } from '../../../core/services/course-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { NowService } from '../../../core/services/now-service';
@@ -195,8 +195,9 @@ export class StudentAssignments implements OnInit {
       this.view.set(requestedView);
     }
 
-    await this.load();
-    this.iconSeeds.set(await this.courseService.getCourseIconSeeds());
+    // The icons are asked for alongside the list and under the same bar: asked for afterwards, they lit the
+    // global bar as soon as the page bar had gone, so the page showed two loading bars one after the other.
+    await this.load(this.courseService.getCourseIconSeeds().then(seeds => this.iconSeeds.set(seeds)));
   }
 
   protected setView(view: AssignmentView): void {
@@ -288,10 +289,15 @@ export class StudentAssignments implements OnInit {
     this.watchSetup();
   }
 
-  private async load(): Promise<void> {
+  /** `alongside` is other work of the first load that the page bar covers as well. */
+  private async load(alongside: Promise<unknown> = Promise.resolve()): Promise<void> {
     this.loading.set(true);
-    const result = await this.service.listMine();
-    this.loading.set(false);
+    let result: StudentAssignmentList | null;
+    try {
+      [result] = await Promise.all([this.service.listMine(), alongside]);
+    } finally {
+      this.loading.set(false);
+    }
     if (result === null) {
       this.snackbar.show('Could not load your assignments');
 
