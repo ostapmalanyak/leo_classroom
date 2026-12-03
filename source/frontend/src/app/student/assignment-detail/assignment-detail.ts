@@ -4,7 +4,6 @@ import {
 import { Instant } from '@js-joda/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import {
   AssignmentInfo, AssignmentService, DeadlineKind, FeedbackState, Submission, SubmissionStatus
 } from '../../../core/services/assignment-service';
@@ -16,6 +15,7 @@ import { forgejoSshCloneUrl } from '../../../core/util/forgejo-ssh-url';
 import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeline';
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
 import { MarkdownView } from '../../shared/markdown-view/markdown-view';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 
 /** What the student has to do next; only one of them is ever on screen. */
 type Step = 'archive' | 'accept' | 'clone' | 'push' | 'feedback';
@@ -27,7 +27,7 @@ type CloneProtocol = 'https' | 'ssh';
  */
 @Component({
   selector: 'app-assignment-detail',
-  imports: [MatButton, MatIcon, MatProgressBar, DeadlineTimeline, GitLoginStep, MarkdownView],
+  imports: [MatButton, MatIcon, LoadingBar, DeadlineTimeline, GitLoginStep, MarkdownView],
   templateUrl: './assignment-detail.html',
   styleUrl: './assignment-detail.scss'
 })
@@ -39,7 +39,9 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   public readonly id: InputSignal<string> = input.required<string>();
 
   protected readonly loading: WritableSignal<boolean> = signal(true);
-  protected readonly working: WritableSignal<boolean> = signal(false);
+  /** The accept request itself; the repository is then created in the background (see provisioning). */
+  protected readonly accepting: WritableSignal<boolean> = signal(false);
+  protected readonly downloading: WritableSignal<boolean> = signal(false);
   protected readonly failed: WritableSignal<boolean> = signal(false);
   protected readonly archiveDownloadFailed: WritableSignal<boolean> = signal(false);
   protected readonly info: WritableSignal<AssignmentInfo | null> = signal(null);
@@ -81,6 +83,9 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
     this.cloneProtocol() === 'https' && this.step() !== 'accept' && this.step() !== 'archive');
 
   private readonly gitStep = viewChild(GitLoginStep);
+
+  /** The page stays invisible until the login step has decided whether it shows, so it never pushes the rest down. */
+  protected readonly gitSettled = computed(() => !this.needsGitLogin() || (this.gitStep()?.decided() ?? false));
 
   /** Unlocked once git remembers the password, or once the student chose to type it by hand. */
   protected readonly gitReady = computed(() =>
@@ -151,26 +156,29 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
 
   public async ngOnInit(): Promise<void> {
     this.loading.set(true);
-    const info = await this.service.getInfo(Number(this.id()));
-    this.loading.set(false);
-    if (info === 'forbidden' || info === null) {
-      this.snackbar.show('Assignment not available');
+    try {
+      const info = await this.service.getInfo(Number(this.id()));
+      if (info === 'forbidden' || info === null) {
+        this.snackbar.show('Assignment not available');
 
-      return;
+        return;
+      }
+      this.info.set(info);
+
+      // Always look at the submission: the acceptance may have been started somewhere else, and the
+      // page has to show the set-up bar instead of the clone step until the repository exists. The page
+      // keeps loading until it knows, so a repository being created never shows an Accept button first.
+      await Promise.all([this.loadCourseTitle(), this.refreshSubmission()]);
+    } finally {
+      this.loading.set(false);
     }
-    this.info.set(info);
-    await this.loadCourseTitle();
-
-    // Always look at the submission: the acceptance may have been started somewhere else, and the
-    // page has to show the set-up bar instead of the clone step until the repository exists.
-    await this.refreshSubmission();
   }
 
   protected async handleAccept(): Promise<void> {
-    this.working.set(true);
+    this.accepting.set(true);
     this.failed.set(false);
     const result = await this.service.accept(Number(this.id()));
-    this.working.set(false);
+    this.accepting.set(false);
 
     if (result === 'forbidden' || result === 'not-found' || result === 'conflict' || result === null) {
       this.failed.set(true);
@@ -197,7 +205,7 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   }
 
   private async checkProvisioning(): Promise<void> {
-    const submission = await this.service.getSubmission(Number(this.id()));
+    const submission = await this.service.getSubmission(Number(this.id()), true);
     if (submission === 'forbidden' || submission === null) {
       return;
     }
@@ -235,10 +243,10 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   }
 
   protected async handleStarterArchiveDownload(): Promise<void> {
-    this.working.set(true);
+    this.downloading.set(true);
     this.archiveDownloadFailed.set(false);
     const result = await this.service.downloadStarterArchive(Number(this.id()));
-    this.working.set(false);
+    this.downloading.set(false);
 
     if (result !== 'ok') {
       this.archiveDownloadFailed.set(true);

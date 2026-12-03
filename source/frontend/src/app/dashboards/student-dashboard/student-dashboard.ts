@@ -1,8 +1,9 @@
-import { Component, computed, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, viewChild, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
+import { pollWhilePending } from '../../../core/util/provisioning-poll';
 import { forgejoOrigin } from '../../../core/auth/auth-config';
 import { SessionService } from '../../../core/auth/session-service';
 import { AssignedAssignment, AssignmentService, SubmissionStatus } from '../../../core/services/assignment-service';
@@ -37,11 +38,16 @@ interface StatTile {
 
 @Component({
   selector: 'app-student-dashboard',
-  imports: [GitLoginStrip, RouterLink, MatCard, MatCardContent, MatIcon, MatProgressBar, CourseIcon, GitCredentialsNotice],
+  imports: [GitLoginStrip, RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon, GitCredentialsNotice],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss'
 })
 export class StudentDashboard implements OnInit {
+  private readonly strip = viewChild(GitLoginStrip);
+
+  /** The content waits for the git login strip to decide, so the strip never pushes it down. */
+  protected readonly stripSettled = computed(() => this.strip()?.settled() ?? false);
+
   private readonly service = inject(AssignmentService);
   private readonly courseService = inject(CourseService);
   private readonly session = inject(SessionService);
@@ -54,6 +60,17 @@ export class StudentDashboard implements OnInit {
   protected readonly forgejoLoginUrl = `${forgejoOrigin()}/user/login`;
 
   private readonly all: WritableSignal<AssignedAssignment[]> = signal([]);
+
+  /** Asks again while a repository is still being created, so the row's bar ends by itself. */
+  private readonly watchSetup = pollWhilePending(
+    inject(DestroyRef),
+    () => this.all().some(assignment => assignment.accepted && assignment.status === SubmissionStatus.Provisioning),
+    () => this.load(true));
+
+  /** Accepted, but the backend is still creating the repository. */
+  protected settingUp(assignment: AssignedAssignment): boolean {
+    return assignment.accepted && assignment.status === SubmissionStatus.Provisioning;
+  }
 
   /** The icon seed of every course, so a course always shows the icon it really has. */
   protected readonly iconSeeds: WritableSignal<Map<number, string | null>> = signal(new Map());
@@ -116,12 +133,13 @@ export class StudentDashboard implements OnInit {
     return this.iconSeeds().get(courseId) ?? null;
   }
 
-  private async load(): Promise<void> {
-    const result = await this.service.listMine();
+  private async load(silent = false): Promise<void> {
+    const result = await this.service.listMine(silent);
     this.loading.set(false);
     if (result !== null) {
       this.all.set([...result.accepted, ...result.unaccepted]);
     }
+    this.watchSetup();
   }
 
   /** Home offers the one action that makes sense before the deadline: accept the next one. */
@@ -146,5 +164,6 @@ export class StudentDashboard implements OnInit {
         ? { ...assignment, accepted: true, status: result.status ?? SubmissionStatus.Provisioning }
         : assignment));
     this.snackbar.show('Assignment accepted');
+    this.watchSetup();
   }
 }

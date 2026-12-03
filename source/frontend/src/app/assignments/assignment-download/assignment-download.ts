@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { Instant } from '@js-joda/core';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import {
   AssignmentInfo, AssignmentService, DownloadSnapshotMode, StudentSubmission, SubmissionStatus
 } from '../../../core/services/assignment-service';
@@ -19,7 +19,7 @@ type Phase = 'choose' | 'failed' | 'ready' | 'running';
  */
 @Component({
   selector: 'app-assignment-download',
-  imports: [MatIcon, MatProgressBar],
+  imports: [MatIcon, LoadingBar],
   templateUrl: './assignment-download.html',
   styleUrl: './assignment-download.scss'
 })
@@ -39,6 +39,8 @@ export class AssignmentDownload implements OnInit {
   protected readonly students: WritableSignal<StudentSubmission[] | null> = signal(null);
   protected readonly info: WritableSignal<AssignmentInfo | null> = signal(null);
   protected readonly busy: WritableSignal<boolean> = signal(false);
+  protected readonly loading: WritableSignal<boolean> = signal(true);
+  protected readonly downloading: WritableSignal<boolean> = signal(false);
   protected readonly notice: WritableSignal<string | null> = signal(null);
 
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -151,7 +153,9 @@ export class AssignmentDownload implements OnInit {
     if (current === null) {
       return;
     }
+    this.downloading.set(true);
     const result = await this.downloads.downloadArtifact(Number(this.id()), current.id);
+    this.downloading.set(false);
     if (result !== 'ok') {
       this.notice.set('Could not download the zip');
     }
@@ -166,19 +170,24 @@ export class AssignmentDownload implements OnInit {
   }
 
   private async load(): Promise<void> {
-    const [students, info] = await Promise.all([
-      this.assignments.getStudents(Number(this.id())),
-      this.assignments.getInfo(Number(this.id()))
-    ]);
-    this.students.set(students);
-    if (info !== 'forbidden' && info !== null) {
-      this.info.set(info);
-    }
+    this.loading.set(true);
+    try {
+      const [students, info] = await Promise.all([
+        this.assignments.getStudents(Number(this.id())),
+        this.assignments.getInfo(Number(this.id()))
+      ]);
+      this.students.set(students);
+      if (info !== 'forbidden' && info !== null) {
+        this.info.set(info);
+      }
 
-    // The job keeps running on the server, so a page opened earlier in the day picks it up again.
-    const remembered = this.remembered();
-    if (remembered !== null) {
-      await this.refresh(remembered);
+      // The job keeps running on the server, so a page opened earlier in the day picks it up again.
+      const remembered = this.remembered();
+      if (remembered !== null) {
+        await this.refresh(remembered);
+      }
+    } finally {
+      this.loading.set(false);
     }
   }
 

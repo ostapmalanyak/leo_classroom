@@ -13,7 +13,7 @@
   </header>
 
   @if (loading()) {
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <app-loading-bar label="Loading your rosters" />
   } @else {
     <ul class="rosters-dialog__list">
       @for (roster of rosters(); track roster.id) {
@@ -29,12 +29,13 @@
       }
     </ul>
 
-    <div class="rosters-dialog__create">
+    <div class="rosters-dialog__create loading-edge loading-edge--below">
       <input class="input" type="text" placeholder="Name of the new roster" aria-label="Name of the new roster"
              [value]="name()" (input)="name.set($any($event.target).value)">
       <button class="btn btn--primary" type="button" [disabled]="creating()" (click)="create()">
         {{ creating() ? 'Creating…' : 'Create roster' }}
       </button>
+      <app-loading-bar variant="edge" [loading]="creating()" message="Creating the roster" />
     </div>
   }
 </div>

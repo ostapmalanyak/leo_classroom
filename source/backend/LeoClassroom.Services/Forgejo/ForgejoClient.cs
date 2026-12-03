@@ -42,6 +42,13 @@ public interface IForgejoClient
 
     public ValueTask<OneOf<ForgejoRepo, NotFound, ForgejoError>> GetRepoAsync(string owner, string repo);
 
+    /// <summary>
+    ///     Every repository the user owns, private ones included because the bot is an administrator; NotFound
+    ///     when the user has no Forgejo account yet
+    /// </summary>
+    public ValueTask<OneOf<IReadOnlyCollection<ForgejoRepo>, NotFound, ForgejoError>> ListUserReposAsync(
+        string username);
+
     public ValueTask<OneOf<IReadOnlyCollection<ForgejoTreeEntry>, NotFound, ForgejoError>> GetTreeAsync(
         string owner, string repo, string reference);
     public ValueTask<OneOf<IReadOnlyCollection<ForgejoCommit>, NotFound, ForgejoError>> GetAllCommitsAsync(
@@ -302,6 +309,34 @@ internal sealed class ForgejoClient(
         }
 
         return (await ReadAsync<ForgejoRepo>(response))!;
+    }
+
+    public async ValueTask<OneOf<IReadOnlyCollection<ForgejoRepo>, NotFound, ForgejoError>> ListUserReposAsync(
+        string username)
+    {
+        var repos = new List<ForgejoRepo>();
+        const int pageSize = 50;
+
+        for (int page = 1; ; page++)
+        {
+            HttpResponseMessage response = await http.GetAsync(
+                $"api/v1/users/{Escape(username)}/repos?page={page}&limit={pageSize}");
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return new NotFound();
+            }
+            if (!response.IsSuccessStatusCode)
+            {
+                return await ErrorAsync(response, "list user repos");
+            }
+
+            ForgejoRepo[] pageRepos = (await ReadAsync<ForgejoRepo[]>(response)) ?? [];
+            repos.AddRange(pageRepos);
+            if (pageRepos.Length < pageSize)
+            {
+                return repos.AsReadOnly();
+            }
+        }
     }
 
     public async ValueTask<OneOf<IReadOnlyCollection<ForgejoTreeEntry>, NotFound, ForgejoError>> GetTreeAsync(

@@ -1,0 +1,127 @@
+// Only the flow variants take room. Every other variant overlays the layout, and its element exists
+// whether or not it is loading, so showing and hiding the bar never moves anything.
+
+:host {
+  display: block;
+}
+
+/* page: always zero high, the bar hangs over whatever follows it. */
+:host(.loading-bar-host--page) {
+  position: relative;
+  block-size: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* edge: pinned to the bottom of the nearest positioned ancestor (the `.loading-edge` container). */
+:host(.loading-bar-host--edge) {
+  position: absolute;
+  inset-inline: var(--loading-edge-inset, 0);
+  inset-block-end: var(--loading-edge-offset, 0);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* A flow bar that is not loading takes no room, so it adds no gap in a flex or grid parent either. */
+:host(.loading-bar-host--flow:empty) {
+  display: none;
+}
+
+.loading-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: 100%;
+
+  .mat-mdc-progress-bar {
+    --mdc-linear-progress-track-height: 0.25rem;
+    --mdc-linear-progress-active-indicator-height: 0.25rem;
+
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+}
+
+.loading-bar__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.loading-bar__message,
+.loading-bar__hint {
+  margin: 0;
+}
+
+.loading-bar__message {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-medium);
+}
+
+.loading-bar__hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.loading-bar__sr {
+  position: absolute;
+  inline-size: 0.0625rem;
+  block-size: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.loading-bar--page {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+}
+
+.loading-bar--edge .mat-mdc-progress-bar {
+  --mdc-linear-progress-track-height: 0.1875rem;
+  --mdc-linear-progress-active-indicator-height: 0.1875rem;
+}
+
+/* inline: a waiting state for an action, with its message under the bar. */
+.loading-bar--inline {
+  padding-block: var(--space-2);
+
+  .mat-mdc-progress-bar {
+    --mdc-linear-progress-track-height: 0.375rem;
+    --mdc-linear-progress-active-indicator-height: 0.375rem;
+  }
+}
+
+/* compact: a thinner inline. */
+.loading-bar--compact {
+  gap: var(--space-1);
+
+  .mat-mdc-progress-bar {
+    --mdc-linear-progress-track-height: 0.1875rem;
+    --mdc-linear-progress-active-indicator-height: 0.1875rem;
+  }
+
+  .loading-bar__message {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-text-muted);
+  }
+}
+
+/* global: a hairline pinned over the very top of the window. */
+.loading-bar--global {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2000;
+  pointer-events: none;
+
+  .mat-mdc-progress-bar {
+    --mdc-linear-progress-track-height: 0.1875rem;
+    --mdc-linear-progress-active-indicator-height: 0.1875rem;
+    --mdc-linear-progress-track-color: transparent;
+
+    border-radius: 0;
+  }
+}

@@ -3,14 +3,15 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Duration, Instant, LocalDateTime, ZoneId } from '@js-joda/core';
 import { MatIcon } from '@angular/material/icon';
-import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import {
   Assignment, AssignmentService, AssignmentWrite, DeadlineKind, DownloadSnapshotMode, RepositoryPreview,
   StarterArchivePreview, StarterSourceKind,
 } from '../../../core/services/assignment-service';
+import { CourseOverview, CourseService } from '../../../core/services/course-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { isHiddenNow } from '../../../core/util/assignment-state';
+import { CoursePicker } from '../../shared/course-picker/course-picker';
 import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
 
 /** How many issues the form has: the summary and the save button use it. */
@@ -29,12 +30,13 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, MatProgressBar, MarkdownEditor],
+  imports: [FormsModule, RouterLink, MatIcon, LoadingBar, MarkdownEditor, CoursePicker],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
 export class AssignmentEdit implements OnInit {
   private readonly service = inject(AssignmentService);
+  private readonly courses = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
   private readonly router = inject(Router);
 
@@ -60,7 +62,6 @@ export class AssignmentEdit implements OnInit {
   protected readonly hardRevokesRead: WritableSignal<boolean> = signal(false);
   protected readonly starterSource: WritableSignal<StarterSourceKind> = signal(StarterSourceKind.DescriptionOnly);
   protected readonly starterRepoUrl: WritableSignal<string> = signal('');
-  protected readonly repoStarterMode: WritableSignal<'repository' | 'archive'> = signal('repository');
   protected readonly archivePreview: WritableSignal<StarterArchivePreview | null> = signal(null);
   protected readonly archiveUploading: WritableSignal<boolean> = signal(false);
   protected readonly archiveUploadError: WritableSignal<string | null> = signal(null);
@@ -68,6 +69,8 @@ export class AssignmentEdit implements OnInit {
   protected readonly archiveConfigured: WritableSignal<boolean> = signal(false);
   protected readonly archiveHasTemplate: WritableSignal<boolean> = signal(false);
   protected readonly readme: WritableSignal<string> = signal('');
+  // no longer offered in the form: starters now age out on their own (Repositories page); kept so that an
+  // assignment saved before keeps its stored setting when it is saved again
   protected readonly autoDeleteEnabled: WritableSignal<boolean> = signal(false);
   protected readonly autoDeleteOn: WritableSignal<string> = signal('');
   protected readonly snapshotMode: WritableSignal<DownloadSnapshotMode> = signal(DownloadSnapshotMode.Deadline);
@@ -77,6 +80,10 @@ export class AssignmentEdit implements OnInit {
   /** A published assignment stays published: students may already have accepted it. */
   protected readonly alreadyPublished: WritableSignal<boolean> = signal(false);
 
+  /** The teacher's other courses: a new assignment can be created in them at the same time. */
+  protected readonly otherCourses: WritableSignal<CourseOverview[]> = signal([]);
+  protected readonly alsoIn: WritableSignal<number[]> = signal([]);
+
   /** Today, so the date input cannot offer a day that has already passed. */
   protected readonly minDate = computed(() => this.formatDate(new Date()));
 
@@ -84,14 +91,23 @@ export class AssignmentEdit implements OnInit {
   protected readonly maxDate = computed(() => `${new Date().getFullYear() + MAX_YEARS_AHEAD}-12-31`);
 
   protected readonly isEditMode = computed(() => this.id() !== undefined);
+
+  /** What the Save button says while it runs; creating also sets up the starter repository. */
+  protected readonly savingLabel = computed(() => {
+    if (this.isEditMode()) {
+      return 'Saving…';
+    }
+
+    return this.visibility() === 'now' ? 'Publishing…' : 'Creating…';
+  });
   protected readonly isCopyRepo = computed(() => this.starterSource() === StarterSourceKind.CopyRepo);
   protected readonly isForkRepo = computed(() => this.starterSource() === StarterSourceKind.ForkOwnRepo);
   protected readonly isArchive = computed(() => this.starterSource() === StarterSourceKind.Archive);
 
-  /** Copy and fork starters use either a repository URL or a ZIP upload. */
+  /** A fork starter uses either a repository link or a ZIP upload; a copy only takes a link. */
   protected readonly needsRepoUrl = computed(() => this.isCopyRepo() || this.isForkRepo());
   protected readonly usesArchiveUpload = computed(() =>
-    this.isArchive() || (!this.isEditMode() && this.needsRepoUrl() && this.repoStarterMode() === 'archive'));
+    this.isArchive() || (!this.isEditMode() && this.isForkRepo() && this.archivePreview() !== null));
 
   /**
    * A hard deadline closes the repository, so a fork that keeps receiving pushes from the
@@ -311,19 +327,18 @@ export class AssignmentEdit implements OnInit {
   private dragDepth = 0;
 
   protected readonly starterFilled = computed(() =>
-    this.isArchive() ? this.archivePreview() !== null : this.repoPreview() !== null);
+    this.archivePreview() !== null || (!this.isArchive() && this.repoPreview() !== null));
 
   protected readonly starterPlaceholder = computed(() =>
     this.isArchive() ? 'Drop a ZIP here' : 'Drop a ZIP or paste a repository link');
 
-  protected readonly starterIcon = computed(() => this.isArchive() ? 'folder_zip' : 'repository');
+  protected readonly starterIcon = computed(() => this.archivePreview() !== null ? 'folder_zip' : 'repository');
 
-  protected readonly starterName = computed(() => this.isArchive()
-    ? (this.archivePreview()?.fileName ?? '')
-    : (this.repoPreview()?.fullName ?? ''));
+  protected readonly starterName = computed(() =>
+    this.archivePreview()?.fileName ?? this.repoPreview()?.fullName ?? '');
 
   protected readonly starterMeta = computed(() => {
-    if (this.isArchive()) {
+    if (this.archivePreview() !== null) {
       const bytes = this.archiveBytes();
       const entries = this.archivePreview()?.entries.length ?? 0;
 
@@ -442,7 +457,7 @@ export class AssignmentEdit implements OnInit {
 
   /** Step two is never blocked; the reason lives next to the starter bar instead. */
   protected next(): void {
-    if (this.step() === 1 && (this.isArchive() || this.isForkRepo()) && !this.starterFilled()) {
+    if (this.step() === 1 && !this.isEditMode() && (this.isArchive() || this.isForkRepo()) && !this.starterFilled()) {
       this.starterMessage.set(this.isArchive()
         ? 'Choose a ZIP to continue'
         : 'Choose a ZIP or paste a link to continue');
@@ -507,10 +522,6 @@ export class AssignmentEdit implements OnInit {
     }
   }
 
-  protected setRepoStarterMode(mode: 'repository' | 'archive'): void {
-    this.repoStarterMode.set(mode);
-  }
-
   protected async handleArchiveFileChanged(event: Event): Promise<void> {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -545,6 +556,12 @@ export class AssignmentEdit implements OnInit {
 
   public async ngOnInit(): Promise<void> {
     if (!this.isEditMode()) {
+      this.loading.set(true);
+      const courses = await this.courses.getCourses();
+      this.otherCourses.set(
+        (courses ?? []).filter(course => course.id !== Number(this.courseId()) && !course.isReadOnly));
+      this.loading.set(false);
+
       return;
     }
 
@@ -641,7 +658,16 @@ export class AssignmentEdit implements OnInit {
       return;
     }
 
+    // The bar stays on through the copies into other courses and the navigation, so it never blinks off midway.
     this.saving.set(true);
+    try {
+      await this.save();
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private async save(): Promise<void> {
     const body = this.buildWrite();
     const result = this.isEditMode()
       ? await this.service.update(Number(this.id()), body)
@@ -650,7 +676,6 @@ export class AssignmentEdit implements OnInit {
         courseId: Number(this.courseId()),
         starterArchiveUploadId: this.usesArchiveUpload() ? this.archivePreview()?.uploadId ?? null : null
       });
-    this.saving.set(false);
 
     if (result === 'forbidden') {
       this.snackbar.show('You are not allowed to save this assignment');
@@ -662,7 +687,11 @@ export class AssignmentEdit implements OnInit {
 
       return;
     }
-    this.snackbar.show('Assignment saved');
+    const others = this.alsoIn();
+    const shared = others.length === 0 ? 'ok' : await this.service.share(result.id, others);
+    this.snackbar.show(shared === 'ok'
+      ? 'Assignment saved'
+      : 'Saved here, but not in the other courses. Share it again from this page.');
     await this.router.navigate(['assignments', result.id, 'students']);
   }
 

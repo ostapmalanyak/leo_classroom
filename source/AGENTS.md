@@ -93,6 +93,11 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   backend contract is checked at the boundary, not assumed.
 - Markdown is rendered through `core/util/markdown.ts`, which sanitises with DOMPurify. Never bind
   untrusted HTML directly.
+- Every wait on the backend shows `<app-loading-bar>` (`app/shared/loading-bar`), never a raw
+  `mat-progress-bar` or a spinner in a button; spinners are only for type-ahead searches. Showing it must
+  never move the layout: use `page` or `edge` (on a `.loading-edge` container) and put the status on the
+  button, not a message that pushes content down. A background poll
+  passes `silentRequest()` (`core/services/loading-service.ts`) so it does not keep the global bar lit.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname
