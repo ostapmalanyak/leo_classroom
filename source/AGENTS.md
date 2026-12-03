@@ -15,7 +15,7 @@ first:  consult it before re-litigating a design, and add to it when you make on
 | Path | What it is |
 |---|---|
 | `backend/` | ASP.NET Core 10 minimal API, four projects plus two test projects. Own rules in `backend/AGENTS.md`. |
-| `frontend/` | Angular 21 SPA (Material, Keycloak, zod). |
+| `frontend/` | Angular 21 SPA (Material, Keycloak, zod). `frontend/CHANGELOG.md` is the user-facing changelog and the app version. |
 | `cli/` | `leo-cli`, a single-file native teacher CLI that publishes the current folder as an assignment. |
 | `tests/OfflineChecks/` | Cross-cutting regression checks that compile production sources directly and need no packages or network. |
 | `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy is the only service that publishes host ports. |
@@ -127,8 +127,97 @@ internal `leo` network, and Forgejo runs with SSH disabled. Startup order is enf
 databases -> migrator -> forgejo + backend -> frontend + caddy. `SchemaGuard` refuses to serve traffic
 against an unmigrated database, so a schema change needs its migration committed with it.
 
+## Version and changelog
+
+`frontend/CHANGELOG.md` is the only place the app's version is written. The footer shows the newest
+heading as "LEO Classroom vX.Y.Z", and "What's new" shows the whole file as a dialog. The file lives in
+`frontend/` because the frontend image is built from that folder alone. Never type the version anywhere
+else: `package.json` stays `0.0.0`. `CliConfig.ExpectedApiVersion` and `/api/version` are a separate
+number that tracks the API contract.
+
+**Every change a user could notice bumps the version and adds an entry, in the same commit.** This includes
+new features, changed behaviour, changed UI, fixes and removals, for teachers, students, admins or CLI
+users. Refactors, tests, CI, internal docs and other changes nobody can see get no bump and no entry.
+
+- **How far to bump.** PATCH (`1.2.0` -> `1.2.1`) for a fix or a small tweak to something that already
+  exists. MINOR (`1.2.1` -> `1.3.0`) for a new feature or a behaviour change users have to notice. MAJOR
+  only after the user agrees, for a break: an old CLI stops working, or a workflow people rely on goes away.
+  Take the largest bump any part of the change needs.
+- **One bump per change, not per commit.** If your branch already bumped the version for this same piece of
+  work and it is not on `main` yet (`git diff main -- frontend/CHANGELOG.md`), add to that entry and raise
+  its bump if needed. Don't stack a second version on it.
+- **Format.** Add a new block at the top, under the introduction:
+
+  ```markdown
+  ## [1.3.0] - 2026-12-04
+
+  ### Everyone
+
+  #### Fixed
+  - The deadline bar shows the right day after midnight.
+
+  ### Teachers
+
+  #### Added
+  - Export a course's grades as CSV.
+
+  ### Students
+
+  #### Changed
+  - Accepting an assignment shows the repository link straight away.
+  ```
+
+  The heading is exactly `## [X.Y.Z] - YYYY-MM-DD`, using today's date in Europe/Vienna. Under it come the
+  audience groups `### Everyone`, `### Teachers` and `### Students`, in that order. Inside each group are the
+  kinds `#### Added`, `#### Changed`, `#### Fixed` and `#### Removed`, in that order. Leave out any group or
+  kind that is empty. The dialog parses this format (`core/util/changelog.ts`), so any other heading is
+  silently dropped along with its entries.
+- **Who sees what.** Students see Everyone and Students. Teachers and admins see all three groups. Choose the
+  group by who *notices* the change:
+  - **Teachers:** anything only a teacher can reach, such as creating, editing or sharing assignments, course
+    and roster management, the Repositories page, the teacher CLI and admin pages.
+  - **Students:** pages and behaviour only students get.
+  - **Everyone:** the rest: shared pages, login, the account page, git access and fixes that affect both.
+  - If a change looks different to each side, write one line in each group rather than one vague line in
+    Everyone.
+  - The whole file ships in the app bundle and anyone can read it. The grouping keeps the dialog relevant,
+    but it is not access control. Nothing secret goes in any group.
+- **Wording.** One line per change, written for the person reading that group. Teachers' lines can address
+  the teacher directly ("Share an assignment…"). Never name files, classes or endpoints. Wrap a long line
+  with a two-space indent. Plain inline markdown (`**bold**`, `` `code` ``, links) is allowed.
+- Never edit or renumber a release that is already on `main`, except to fix a typo.
+
+## Merge conflicts
+
+When merging (this repository merges and does not rebase branches that are already pushed), keep **what
+both sides meant to do**. Never take one side of a whole file with `--ours`/`--theirs` without reading the
+other side. If both sides changed the same behaviour in incompatible ways, stop and ask the user. Don't
+pick a winner yourself.
+
+- **`frontend/CHANGELOG.md`.** Both branches usually claim the same next version, so conflicts here are
+  expected. Releases already on the branch you merge *into* (normally `main`) keep their numbers and text
+  exactly. Your branch's releases that are not on that branch move above them, keep their entries and
+  dates, and get renumbered: apply each one's own bump size (patch/minor/major) on top of the newest
+  version below it. The result is newest first, has no duplicate versions, and loses no entry. Never fold
+  two releases into one.
+- **`DECISIONS.md`.** Keep both entries, ordered newest first by date. Same-day entries go in any order.
+- **AGENTS.md files.** Keep both rules. If they contradict each other, ask.
+- **EF migrations.** Never hand-merge `Migrations/DatabaseContextModelSnapshot.cs` or a migration's
+  `.Designer.cs`. Keep the other branch's migrations as they are, delete your branch's migration that is not
+  on that branch yet, take the other side's snapshot, and re-create your migration on top with
+  `backend/ManageMigration.ps1`. Two migrations created on parallel branches are not a valid history even
+  when the files merge cleanly, so do this whenever both sides added one.
+- **`package-lock.json`.** Don't hand-merge it. Resolve `package.json`, take either lock file, then run
+  `npm install` and commit the regenerated lock file.
+- **Generated output** (`dist/`, `bin/`, `obj/`). Never resolved by hand. Delete it and rebuild.
+- **Afterwards.** Make sure no conflict markers are left (`git diff --check`, and search for `<<<<<<<`,
+  `=======` and `>>>>>>>`). Then run everything under "Before you finish" for every part either side
+  touched. A merge commit is a change like any other. Don't commit it while the build or tests fail.
+
 ## Before you finish
 
+- A user-visible change has bumped the version and added its entry in `frontend/CHANGELOG.md` (see
+  "Version and changelog").
 - `dotnet build backend/LeoClassroom.slnx` clean, with the warnings-as-errors and Leo analyzers intact -
   fix warnings, do not suppress them.
 - Run the affected `LeoClassroom.Test` and, where the change touches routing, binding or persistence,
