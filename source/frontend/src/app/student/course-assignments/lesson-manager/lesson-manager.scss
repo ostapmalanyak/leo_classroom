@@ -2,40 +2,74 @@
   display: block;
 }
 
+/* The whole tab is one card: lessons on top, the counting below. */
 .lesson-manager {
+  background-color: var(--color-bg-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  padding-block: var(--space-4);
+  gap: var(--space-5);
+  padding: var(--space-5);
 }
 
-.lesson-section {
-  min-width: 0;
-}
-
-.section-heading {
-  align-items: center;
-  border-bottom: var(--border-width) solid var(--color-border);
-  display: flex;
-  font-size: 1rem;
-  font-weight: 600;
-  justify-content: space-between;
-  margin: 0 0 var(--space-3);
-  padding-block-end: 0.375rem;
-}
-
-.pill,
-.participant-count {
+.chip {
+  background-color: var(--color-bg-input);
+  border-radius: var(--radius-pill);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  padding: 0.1875rem 0.625rem;
+  white-space: nowrap;
 }
 
-.lesson-layout {
-  align-items: flex-start;
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: minmax(13rem, 0.65fr) minmax(0, 1.65fr);
+/* ---- lessons ---- */
+
+.lessons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lessons__head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+
+  h2 {
+    font-size: 1.125rem;
+    margin: 0;
+  }
+}
+
+/* An empty slot rather than a button: it is the first thing to do, not an action beside others. */
+.lesson-add {
+  align-items: center;
+  background: none;
+
+  /* Visible enough to read as a slot: the Create Assignment card uses the same dashed line. */
+  border: 0.0625rem dashed color-mix(in srgb, var(--color-text-muted) 60%, var(--color-border));
+  border-radius: var(--radius-card);
+  color: var(--color-accent);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--space-2);
+  justify-content: center;
+  min-block-size: 4.5rem;
+  padding-block: var(--space-4);
+  width: 100%;
+
+  mat-icon {
+    block-size: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 1.25rem;
+    inline-size: 1.25rem;
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    border-color: var(--color-accent);
+  }
 }
 
 .lesson-form {
@@ -43,9 +77,128 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
 
-  button {
-    margin-block-start: 0.375rem;
+/* The date is typed as dd/mm/yyyy and the time beside it, inside one box shaped like the title field. */
+.when-field {
+  position: relative;
+}
+
+.when-field__label {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  inset-block-start: 0.4375rem;
+  inset-inline-start: 0.75rem;
+  letter-spacing: 0.02em;
+  position: absolute;
+  text-transform: uppercase;
+}
+
+.when-field__box {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: var(--radius);
+  block-size: 3.5rem;
+  display: flex;
+  padding: 1.375rem 0.5rem 0.375rem 0.75rem;
+
+  &:focus-within {
+    border-color: var(--color-accent);
+  }
+}
+
+.when-field__date,
+.when-field__time {
+  background: none;
+  border: 0;
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  min-block-size: 0;
+  min-inline-size: 0;
+  outline: none;
+  padding: 0;
+
+  &::placeholder {
+    color: var(--color-text-subtle);
+  }
+}
+
+.when-field__date {
+  inline-size: 7.5rem;
+}
+
+/* The gap is what keeps the day apart from the hour instead of running them together. */
+.when-field__time {
+  inline-size: 3.25rem;
+  margin-inline-start: 0.75rem;
+}
+
+.when-field__pick {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-button);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  block-size: 2rem;
+  inline-size: 2rem;
+  justify-content: center;
+  margin-inline-start: auto;
+  min-block-size: 0;
+  padding: 0;
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text-strong);
+  }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: -0.125rem;
+  }
+
+  mat-icon {
+    block-size: 1.125rem;
+    font-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+}
+
+/* The native picker still exists, it just never shows: the button opens it. */
+.when-field__native {
+  block-size: 0;
+  border: 0;
+  inline-size: 0;
+  opacity: 0;
+  padding: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.lesson-form__actions {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  margin-block-start: 0.375rem;
+}
+
+.lesson-link {
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  min-block-size: 0;
+  padding: 0.25rem;
+
+  &:hover {
+    color: var(--color-text);
+    text-decoration: underline;
   }
 }
 
@@ -55,65 +208,264 @@
 
 .lesson-list {
   display: flex;
-  flex-direction: column;
-  max-block-size: 32rem;
-  overflow-y: auto;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
-.lesson-choice {
-  align-items: flex-start;
-  background: transparent;
+/* The lesson you are counting sits in a box with the pencil at its edge. */
+.lesson-chip {
+  align-items: center;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-button);
+  display: inline-flex;
+  overflow: hidden;
+
+  &--on {
+    border-color: var(--color-accent);
+  }
+}
+
+.lesson-chip__pick {
+  align-items: baseline;
+  background: none;
   border: 0;
-  border-bottom: var(--border-width) solid var(--color-border);
-  color: var(--color-text);
+  color: var(--color-text-muted);
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-height: 3.75rem;
-  padding: var(--space-3);
-  text-align: left;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+  min-block-size: 0;
+  padding: 0.5rem 0.75rem;
+
+  strong {
+    color: var(--color-text-strong);
+    font-size: 1rem;
+  }
 
   span {
     color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
   }
 
-  &:hover,
-  &.lesson-choice--selected {
-    background: var(--color-bg-input);
+  &:hover strong {
+    color: var(--color-accent);
   }
 }
 
-.selected-lesson {
-  min-width: 0;
+.lesson-chip__edit {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-inline-start: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-block-size: 0;
+  padding: 0.5rem 0.625rem;
+
+  mat-icon {
+    block-size: 1.125rem;
+    font-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text);
+  }
 }
 
-.participants-heading {
+/* ---- student participation ---- */
+
+.participation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.participation__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.participation__title {
   align-items: center;
   display: flex;
   gap: var(--space-3);
-  justify-content: space-between;
-  margin-block-start: var(--space-5);
+
+  h2 {
+    font-size: 1.125rem;
+    margin: 0;
+  }
 }
 
-.participation-list {
+
+.participation__tools {
+  align-items: center;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  flex: none;
+  gap: var(--space-2);
 }
 
-.participation-card {
+/* The same three-way control as the course grid, so both pages offer the choice the same way. */
+.view-switch {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
-  padding: var(--space-3);
+  display: inline-flex;
+  flex: none;
+  gap: 0.125rem;
+  padding: 0.125rem;
 }
 
-.student-heading {
+.view-switch .view-switch__option {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  block-size: 1.75rem;
+  inline-size: 1.75rem;
+  justify-content: center;
+  min-block-size: 0;
+  padding: 0;
+
+  &:hover {
+    color: var(--color-text-strong);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width) solid var(--color-accent);
+    outline-offset: 0.0625rem;
+  }
+
+  &.is-on {
+    background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    color: var(--color-text-strong);
+  }
+
+  mat-icon {
+    block-size: 1.125rem;
+    font-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+}
+
+.visually-hidden {
+  block-size: 0.0625rem;
+  clip-path: inset(50%);
+  inline-size: 0.0625rem;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.participation__search {  background-color: transparent;
+  border: var(--border-width) solid var(--color-input-border);
+  border-radius: var(--radius-button);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  inline-size: 16rem;
+  min-block-size: 0;
+  padding: 0.5rem 0.75rem;
+
+  &::placeholder {
+    color: var(--color-text-subtle);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-accent);
+    outline: none;
+  }
+}
+
+.student-grid {
+  align-items: start;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+/* Two columns: the roomy default, so a card has space for its steppers. */
+.student-grid--big {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+/* One student per row: name on the left, the counters on the right. */
+.student-grid--list {
+  align-items: stretch;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  margin-block-end: var(--space-2);
+  gap: 0.5rem;
+}
+
+.student-grid--list .student-card {
+  align-items: center;
+  flex-flow: row wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.student-grid--list .student-card__head {
+  flex: 1 1 12rem;
+}
+
+.student-grid--list .student-row {
+  flex: 0 1 22rem;
+}
+
+.student-grid--list .remark-box {
+  flex: 1 1 100%;
+}
+
+.student-card {
+  /* A step up from the card around it, so each student reads as its own tile. */
+  background-color: color-mix(in srgb, var(--color-bg-input) 30%, var(--color-bg-surface));
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.student-card__head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.student-card__avatar {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border-radius: 50%;
+  color: var(--color-accent);
+  display: inline-flex;
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  block-size: 2.5rem;
+  inline-size: 2.5rem;
+  justify-content: center;
+}
+
+.student-card__who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   span {
     color: var(--color-text-muted);
@@ -121,16 +473,156 @@
   }
 }
 
-.participation-fields {
-  align-items: flex-start;
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: repeat(2, minmax(7rem, 0.4fr)) minmax(12rem, 1fr) auto;
+/* Both steppers and the remark share the row, so it always spans the card. */
+.student-row {
+  align-items: stretch;
+  display: flex;
+  gap: 0.5rem;
 }
 
-.count-field,
-.remark-field {
-  width: 100%;
+/* One segmented control per direction: a single border around three parts. */
+.stepper {
+  background-color: var(--color-bg-input);
+  border: 0.0625rem solid var(--color-input-border);
+  border-radius: 0.7rem;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 2.5rem 1fr 2.5rem;
+  block-size: 2.5rem;
+  min-inline-size: 0;
+  overflow: hidden;
+
+  button {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    justify-content: center;
+    min-block-size: 0;
+    padding: 0;
+
+    &:first-child {
+      border-inline-end: 0.0625rem solid color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+
+    &:last-child {
+      border-inline-start: 0.0625rem solid color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-text) 7%, transparent);
+      color: var(--color-text-strong);
+    }
+
+    &:focus-visible {
+      outline: 0.125rem solid var(--color-accent);
+      outline-offset: -0.25rem;
+    }
+  }
+}
+
+.stepper .value {
+  align-items: center;
+  display: flex;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  gap: 0.4rem;
+  justify-content: center;
+
+  mat-icon {
+    block-size: 1.125rem;
+    color: var(--color-text-subtle);
+    font-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+}
+
+/* Only a count that is there gets a tint, and only its own icon: sage up, dusty rose down. */
+.stepper.up.is-active {
+  background-color: color-mix(in srgb, var(--color-success-text) 9%, var(--color-bg-input));
+  border-color: color-mix(in srgb, var(--color-success-text) 28%, var(--color-input-border));
+
+  .value mat-icon {
+    color: color-mix(in srgb, var(--color-success-text) 55%, var(--color-text-muted));
+  }
+}
+
+.stepper.down.is-active {
+  background-color: color-mix(in srgb, var(--color-danger-strong) 9%, var(--color-bg-input));
+  border-color: color-mix(in srgb, var(--color-danger-strong) 26%, var(--color-input-border));
+
+  .value mat-icon {
+    color: color-mix(in srgb, var(--color-danger-strong) 55%, var(--color-text-muted));
+  }
+}
+
+.remark {
+  align-items: center;
+  background-color: var(--color-bg-input);
+  border: 0.0625rem solid var(--color-input-border);
+  border-radius: 0.7rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font: inherit;
+  block-size: 2.5rem;
+  inline-size: 2.5rem;
+  justify-content: center;
+  min-block-size: 0;
+  padding: 0;
+
+  &:hover {
+    color: var(--color-text-strong);
+  }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: -0.25rem;
+  }
+
+  &--open,
+  &.has-text {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-bg-nav);
+  }
+
+  mat-icon {
+    block-size: 1.125rem;
+    font-size: 1.125rem;
+    inline-size: 1.125rem;
+  }
+}
+
+.remark-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  textarea {
+    background-color: var(--color-bg-input);
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-button);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    min-block-size: 0;
+    padding: 0.5rem 0.75rem;
+    resize: vertical;
+
+    &:focus-visible {
+      border-color: var(--color-accent);
+      outline: none;
+    }
+  }
+
+  .btn {
+    align-self: flex-start;
+  }
 }
 
 .empty {
@@ -138,16 +630,16 @@
   margin-block: var(--space-4);
 }
 
-@media (width <= 52rem) {
-  .lesson-layout {
-    grid-template-columns: minmax(0, 1fr);
+@media (width <= 40rem) {
+  .participation__search {
+    inline-size: 100%;
   }
 
-  .participation-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .student-row {
+    gap: 0.375rem;
 
-  .remark-field {
-    grid-column: 1 / -1;
+    .stepper {
+      grid-template-columns: 2rem 1fr 2rem;
+    }
   }
 }
