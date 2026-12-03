@@ -18,7 +18,7 @@ first:  consult it before re-litigating a design, and add to it when you make on
 | `frontend/` | Angular 21 SPA (Material, Keycloak, zod). `frontend/CHANGELOG.md` is the user-facing changelog and the app version. |
 | `cli/` | `leo-cli`, a single-file native teacher CLI that publishes the current folder as an assignment. |
 | `tests/OfflineChecks/` | Cross-cutting regression checks that compile production sources directly and need no packages or network. |
-| `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy is the only service that publishes host ports. |
+| `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy publishes web traffic; Forgejo publishes its SSH Git port. |
 | `DEPLOY.md`, `RESTORE.md`, `SECRETS.md`, `DECISIONS.md` | Operating and decision documentation. |
 
 Three systems sit behind the application and none of them may be assumed reachable in a test: **Forgejo**
@@ -117,13 +117,14 @@ the teacher could already perform in the web app, authorized by the backend the 
 - Device-code login against Keycloak; the token cache is written with owner-only permissions.
 - `CliConfig.ExpectedApiVersion` is checked against `/api/version` at startup, and the CLI refuses to
   run against an incompatible backend. Bump both when the contract changes.
-- git talks to Forgejo over HTTPS with the password issued by the web app. No token is ever embedded in a
-  remote URL or written to a log.
+- git talks to Forgejo over HTTPS with the school's LDAP password when an external Forgejo login source is
+  configured; otherwise the web app issues a separate password. No credential is embedded in a remote URL
+  or written to a log.
 
 ## Deployment
 
-Podman/compose. `caddy` is the only service publishing host ports; everything else is reachable only on the
-internal `leo` network, and Forgejo runs with SSH disabled. Startup order is enforced through healthchecks:
+Podman/compose. Caddy publishes web traffic and Forgejo publishes its built-in SSH Git endpoint; every other
+service is reachable only on the internal `leo` network. Startup order is enforced through healthchecks:
 databases -> migrator -> forgejo + backend -> frontend + caddy. `SchemaGuard` refuses to serve traffic
 against an unmigrated database, so a schema change needs its migration committed with it.
 
@@ -215,11 +216,13 @@ pick a winner yourself.
   two releases into one.
 - **`DECISIONS.md`.** Keep both entries, ordered newest first by date. Same-day entries go in any order.
 - **AGENTS.md files.** Keep both rules. If they contradict each other, ask.
-- **EF migrations.** Never hand-merge `Migrations/DatabaseContextModelSnapshot.cs` or a migration's
-  `.Designer.cs`. Keep the other branch's migrations as they are, delete your branch's migration that is not
-  on that branch yet, take the other side's snapshot, and re-create your migration on top with
-  `backend/ManageMigration.ps1`. Two migrations created on parallel branches are not a valid history even
-  when the files merge cleanly, so do this whenever both sides added one.
+- **EF migrations.** Never hand-edit a migration or its `.Designer.cs`, and never rename or re-create a
+  migration that has been pushed, because someone's database may already have applied it under that id.
+  When both sides added migrations, keep all of them. Resolve `DatabaseContextModelSnapshot.cs` so that it
+  contains both sides' model changes, then run `LeoClassroom.TestInt`. `MigrateAsync` there fails when the
+  model has changes no migration covers, so a pass shows the history is complete. If it fails, or if both
+  migrations change the same table or column, add one new migration on top with
+  `backend/ManageMigration.ps1` that reconciles them, and ask the user if they conflict in meaning.
 - **`package-lock.json`.** Don't hand-merge it. Resolve `package.json`, take either lock file, then run
   `npm install` and commit the regenerated lock file.
 - **Generated output** (`dist/`, `bin/`, `obj/`). Never resolved by hand. Delete it and rebuild.

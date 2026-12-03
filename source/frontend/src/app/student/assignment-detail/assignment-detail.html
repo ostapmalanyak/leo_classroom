@@ -1,9 +1,6 @@
 <app-loading-bar [loading]="loading()" label="Loading the assignment" />
 
 <div class="page" [style.visibility]="gitSettled() ? null : 'hidden'">
-  <!-- Everything appears at once, when the assignment and its submission are known: nothing
-       arrives late and pushes the rest down, and a repository that is still being created never
-       flashes an Accept button first. -->
   @if (!loading()) {
     <header class="head">
       @if (courseTitle(); as course) {
@@ -80,10 +77,30 @@
           }
         </section>
       }
-
       @case ('clone') {
         <section class="next">
           <p class="next__label">Clone your repository</p>
+
+          <div class="protocol-choice" role="group" aria-label="Git connection method">
+            <button type="button" class="protocol-choice__option"
+                    [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
+                    [attr.aria-pressed]="cloneProtocol() === 'https'"
+                    (click)="setCloneProtocol('https')">HTTPS</button>
+            @if (sshUrl()) {
+              <button type="button" class="protocol-choice__option"
+                      [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
+                      [attr.aria-pressed]="cloneProtocol() === 'ssh'"
+                      (click)="setCloneProtocol('ssh')">SSH</button>
+            }
+          </div>
+          @if (cloneProtocol() === 'ssh') {
+            <p class="next__hint">
+              SSH uses a key from your computer, not your git password.
+              <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
+              before cloning. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
+              only the <code>.pub</code> file. Never share your private key.
+            </p>
+          }
 
           <div class="code" [class.code--dim]="locked()">
             <code class="code__text">{{ cloneCommands() }}</code>
@@ -108,13 +125,34 @@
           </div>
         </section>
       }
-
       @case ('push') {
         <section class="next">
           <p class="next__label">Push your work</p>
+
+          <div class="protocol-choice" role="group" aria-label="Git connection method">
+            <button type="button" class="protocol-choice__option"
+                    [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
+                    [attr.aria-pressed]="cloneProtocol() === 'https'"
+                    (click)="setCloneProtocol('https')">HTTPS</button>
+            @if (sshUrl()) {
+              <button type="button" class="protocol-choice__option"
+                      [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
+                      [attr.aria-pressed]="cloneProtocol() === 'ssh'"
+                      (click)="setCloneProtocol('ssh')">SSH</button>
+            }
+          </div>
+          @if (cloneProtocol() === 'ssh') {
+            <p class="next__hint">
+              SSH uses a key from your computer, not your git password.
+              <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
+              before pushing. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
+              only the <code>.pub</code> file. Never share your private key.
+            </p>
+          }
+
           <div class="code" [class.code--dim]="locked()">
-            <code class="code__text">{{ pushCommands }}</code>
-            <button type="button" class="code__copy" (click)="copyBlock(pushCommands)"
+            <code class="code__text">{{ pushCommands() }}</code>
+            <button type="button" class="code__copy" (click)="copyBlock(pushCommands())"
                     [attr.aria-label]="copied() ? 'Copied' : 'Copy push commands'">
               <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
             </button>
@@ -140,11 +178,9 @@
           </div>
         </section>
       }
-
       @case ('feedback') {
         <section class="next">
           <p class="next__label">Feedback is ready</p>
-
           <div class="next__row">
             <button type="button" mat-flat-button color="primary" (click)="viewFeedback()">
               View feedback
@@ -161,7 +197,6 @@
           <mat-icon aria-hidden="true">{{ instructionsOpen() ? 'expand_more' : 'chevron_right' }}</mat-icon>
           Hints
         </button>
-
         @if (instructionsOpen()) {
           <app-markdown-view class="instructions__body" [source]="instructions" />
         }

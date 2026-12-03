@@ -77,6 +77,37 @@ h1 {
   align-items: center;
 }
 
+.protocol-choice {
+  align-items: center;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  width: fit-content;
+}
+
+.protocol-choice__option {
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius) - var(--space-1));
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  min-height: 2rem;
+  padding-inline: var(--space-3);
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.protocol-choice__option--selected {
+  background: var(--color-bg-input);
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* the danger marker that replaces the primary action once a hard deadline has passed */
 .chip {
   display: inline-flex;

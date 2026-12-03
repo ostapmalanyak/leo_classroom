@@ -78,6 +78,70 @@ Named by student id rather than by role: this is one account checking the app, n
 permissions changes - every screen still shows exactly the data it did before, only the pieces that would have been
 gone are still there. It would become a role if the whole team needed it, and it would move into the database if it
 had to be changed without a restart.
+
+---
+
+## 2026-12-02 — Git HTTPS authenticates against the school LDAP directory
+
+**Status:** accepted.
+
+Forgejo's browser reverse-proxy authentication is not Git authentication. Git over HTTPS uses Forgejo's LDAP
+authentication source, configured from the same directory connection used by the backend's LDAP sync. One
+source searches from `LDAP_BASE_DN` with the IF-number username filter so both students and teachers use the
+same Forgejo source id. The LDAP bind password is entered through Forgejo's HTTPS administration UI, never
+passed as a command-line argument or through Leo Classroom.
+
+`FORGEJO_AUTH_SOURCE_ID` switches the backend away from app-generated passwords. During each LDAP sync,
+existing Forgejo users are explicitly patched to that source id as well as having their directory-derived
+name updated; new accounts are created against it. Setting the id back to zero and syncing rebinds them to
+local Forgejo accounts.
+
+The initial source setup and id selection are a deployment operation (DEPLOY.md §7), because the source id
+is assigned by Forgejo and the bind password must not be exposed in a command line. The application never
+receives a student's school password.
+
+**What would change it:** the school no longer exposing the shared LDAP directory to this deployment, or a
+Forgejo version that supports direct integration with the existing Keycloak client without a second client.
+
+---
+
+## 2026-12-02 — Forgejo supports both HTTPS and SSH for user Git operations
+
+**Status:** accepted.
+
+Forgejo's built-in SSH server is enabled and published directly on `FORGEJO_SSH_PORT` (2222 by default).
+SSH is a TCP protocol, so it does not pass through Caddy; HTTPS web traffic remains behind Caddy. Forgejo's
+SSH domain is the same public host as its web origin, while the port is separately configurable. The student
+assignment page offers both clone methods and links to Forgejo's SSH-key settings. Users register a public
+key with Forgejo; the private key stays on their own computer.
+
+The backend's Forgejo integration deliberately remains on HTTPS with its service credentials. This feature
+only changes the Git transport available to users; it does not route server-side operations through a
+student's key or broaden the backend's accepted clone URL schemes.
+
+**What would change it:** a requirement to use a separately hosted SSH gateway or an SSH domain distinct
+from Forgejo's web host.
+
+---
+
+## 2026-12-02 — Lesson participation is recorded against each lesson
+
+**Status:** accepted.
+
+Each course lesson stores its own title, held-at instant and teacher notes. Student participation is a separate
+row keyed by lesson and student, with that lesson's thumbs-up count, thumbs-down count and remark. Participant
+summaries use the course's explicit members and add their marks across the lessons, rather than treating the
+course's source roster as its current participant list. Course owners, co-teachers and administrators can
+manage and read these records; the lesson endpoints are not student-facing.
+
+Lessons and participation rows have no external-system side effects, so their relational rows are removed by
+database cascades when their course or referenced student is deleted.
+
+**What would change it:** a requirement to keep lesson remarks as part of a separate school record-retention
+policy after a student or course is deleted.
+
+---
+
 ## 2026-12-02 — Removing a course participant asks first and is audited
 
 **Status:** accepted.
@@ -734,7 +798,7 @@ and the file sink can go, along with the bind mount.
 
 ## 2026-08-31 — Forgejo accounts get an app-managed password instead of SSO
 
-**Status:** accepted for the proof of concept, deliberately temporary.
+**Status:** superseded by "Git HTTPS authenticates against the school LDAP directory" above.
 
 ### What we do
 
