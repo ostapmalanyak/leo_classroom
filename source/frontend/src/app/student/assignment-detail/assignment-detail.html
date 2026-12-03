@@ -1,9 +1,6 @@
 <app-loading-bar [loading]="loading()" label="Loading the assignment" />
 
 <div class="page" [style.visibility]="gitSettled() ? null : 'hidden'">
-  <!-- Everything appears at once, when the assignment and its submission are known: nothing
-       arrives late and pushes the rest down, and a repository that is still being created never
-       flashes an Accept button first. -->
   @if (!loading()) {
     <header class="head">
       @if (courseTitle(); as course) {
@@ -48,8 +45,6 @@
         </section>
       }
       @case ('accept') {
-        <!-- Accepting and setting up keep the row exactly as it was: the button says what is going on
-             and the bar runs along the bottom, so nothing below moves. -->
         <section class="next loading-edge loading-edge--below">
           <div class="next__row">
             @if (provisioning() || accepting()) {
@@ -79,7 +74,6 @@
           }
         </section>
       }
-
       @case ('clone') {
         <section class="next" [class.next--locked]="!gitReady()" [attr.inert]="gitReady() ? null : ''">
           <p class="next__label">
@@ -90,7 +84,28 @@
             }
           </p>
 
-          <div class="code" [class.code--dim]="locked()">
+          <div class="protocol-choice" role="group" aria-label="Git connection method">
+            <button type="button" class="protocol-choice__option"
+                    [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
+                    [attr.aria-pressed]="cloneProtocol() === 'https'"
+                    (click)="setCloneProtocol('https')">HTTPS</button>
+            @if (sshUrl()) {
+              <button type="button" class="protocol-choice__option"
+                      [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
+                      [attr.aria-pressed]="cloneProtocol() === 'ssh'"
+                      (click)="setCloneProtocol('ssh')">SSH</button>
+            }
+          </div>
+          @if (cloneProtocol() === 'ssh') {
+            <p class="next__hint">
+              SSH uses a key from your computer, not your git password.
+              <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
+              before cloning. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
+              only the <code>.pub</code> file. Never share your private key.
+            </p>
+          }
+
+          <div class="code" [class.code--dim]="locked() || !gitReady()" [attr.inert]="gitReady() ? null : ''">
             <code class="code__text">{{ cloneCommands() }}</code>
             <button type="button" class="code__copy" (click)="copyBlock(cloneCommands())"
                     [attr.aria-label]="copied() ? 'Copied' : 'Copy clone commands'">
@@ -111,94 +126,64 @@
             }
             <span class="next__hint">Then push to main when you're done</span>
           </div>
-        }
-        @if (failed()) {
-          <p class="next__error" role="alert">
-            {{ downloadOnly() ? 'Could not accept this assignment. Try again.' : 'Could not create your repository. Try again.' }}
-          </p>
-        }
-      </section>
-    }
+        </section>
+      }
+      @case ('push') {
+        <section class="next">
+          <p class="next__label">Next: push your work</p>
 
-    @case ('clone') {
-      <section class="next">
-        <p class="next__label">
-          Next: clone your repository with
-          @if (gitIcon(); as icon) {
-            <mat-icon class="next__git-lock" [class.next__git-lock--accent]="gitReady()"
-                      aria-hidden="true">{{ icon }}</mat-icon>
-          }
-        </p>
-
-        <div class="protocol-choice" role="group" aria-label="Git connection method">
-          <button type="button" class="protocol-choice__option"
-                  [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
-                  [attr.aria-pressed]="cloneProtocol() === 'https'"
-                  (click)="setCloneProtocol('https')">HTTPS</button>
-          @if (sshUrl()) {
+          <div class="protocol-choice" role="group" aria-label="Git connection method">
             <button type="button" class="protocol-choice__option"
-                    [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
-                    [attr.aria-pressed]="cloneProtocol() === 'ssh'"
-                    (click)="setCloneProtocol('ssh')">SSH</button>
+                    [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
+                    [attr.aria-pressed]="cloneProtocol() === 'https'"
+                    (click)="setCloneProtocol('https')">HTTPS</button>
+            @if (sshUrl()) {
+              <button type="button" class="protocol-choice__option"
+                      [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
+                      [attr.aria-pressed]="cloneProtocol() === 'ssh'"
+                      (click)="setCloneProtocol('ssh')">SSH</button>
+            }
+          </div>
+          @if (cloneProtocol() === 'ssh') {
+            <p class="next__hint">
+              SSH uses a key from your computer, not your git password.
+              <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
+              before pushing. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
+              only the <code>.pub</code> file. Never share your private key.
+            </p>
           }
-        </div>
-        @if (cloneProtocol() === 'ssh') {
-          <p class="next__hint">
-            SSH uses a key from your computer, not your git password.
-            <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
-            before cloning. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
-            only the <code>.pub</code> file. Never share your private key.
-          </p>
-        }
-
-        <div class="code" [class.code--dim]="locked() || !gitReady()" [attr.inert]="gitReady() ? null : ''">
-          <code class="code__text">{{ cloneCommands() }}</code>
-          <button type="button" class="code__copy" (click)="copyBlock(cloneCommands())"
-                  [attr.aria-label]="copied() ? 'Copied' : 'Copy clone commands'">
-            <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-          </button>
-        </div>
 
           <div class="code" [class.code--dim]="locked()">
-            <code class="code__text">{{ pushCommands }}</code>
-            <button type="button" class="code__copy" (click)="copyBlock(pushCommands)"
+            <code class="code__text">{{ pushCommands() }}</code>
+            <button type="button" class="code__copy" (click)="copyBlock(pushCommands())"
                     [attr.aria-label]="copied() ? 'Copied' : 'Copy push commands'">
               <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
             </button>
           </div>
 
-    @case ('push') {
-      <section class="next">
-        <p class="next__label">Next: push your work with</p>
-        <div class="protocol-choice" role="group" aria-label="Git connection method">
-          <button type="button" class="protocol-choice__option"
-                  [class.protocol-choice__option--selected]="cloneProtocol() === 'https'"
-                  [attr.aria-pressed]="cloneProtocol() === 'https'"
-                  (click)="setCloneProtocol('https')">HTTPS</button>
-          @if (sshUrl()) {
-            <button type="button" class="protocol-choice__option"
-                    [class.protocol-choice__option--selected]="cloneProtocol() === 'ssh'"
-                    [attr.aria-pressed]="cloneProtocol() === 'ssh'"
-                    (click)="setCloneProtocol('ssh')">SSH</button>
-          }
-        </div>
-        @if (cloneProtocol() === 'ssh') {
-          <p class="next__hint">
-            SSH uses a key from your computer, not your git password.
-            <a [href]="sshKeysUrl" target="_blank" rel="noopener noreferrer">Add your public SSH key in Forgejo</a>
-            before pushing. If you need a key, create one with <code>ssh-keygen -t ed25519</code> and upload
-            only the <code>.pub</code> file. Never share your private key.
-          </p>
-        }
-
-        <div class="code" [class.code--dim]="locked()">
-          <code class="code__text">{{ pushCommands() }}</code>
-          <button type="button" class="code__copy" (click)="copyBlock(pushCommands())"
-                  [attr.aria-label]="copied() ? 'Copied' : 'Copy push commands'">
-            <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-          </button>
-        </div>
-
+          <div class="next__row">
+            @if (locked()) {
+              <span class="chip chip--danger">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                Closed
+              </span>
+            } @else {
+              <button type="button" mat-flat-button color="primary" (click)="openRepository()">
+                Open repository
+              </button>
+            }
+            <span class="next__hint">
+              @if (pushedLate()) {
+                <mat-icon class="next__late" aria-label="Pushed after the deadline">hourglass_bottom</mat-icon>
+              }
+              {{ pushLabel() }}
+            </span>
+          </div>
+        </section>
+      }
+      @case ('feedback') {
+        <section class="next">
+          <p class="next__label">Feedback is ready</p>
           <div class="next__row">
             <button type="button" mat-flat-button color="primary" (click)="viewFeedback()">
               View feedback
@@ -215,7 +200,6 @@
           <mat-icon aria-hidden="true">{{ instructionsOpen() ? 'expand_more' : 'chevron_right' }}</mat-icon>
           Hints
         </button>
-
         @if (instructionsOpen()) {
           <app-markdown-view class="instructions__body" [source]="instructions" />
         }

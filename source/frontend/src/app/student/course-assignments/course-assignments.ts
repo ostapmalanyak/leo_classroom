@@ -108,8 +108,8 @@ interface AssignmentSections {
   selector: 'app-course-assignments',
   imports: [
     DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
-    MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatProgressBar, MatTabsModule,
-    CourseDetail, CourseIcon, LessonManager
+    MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatTabsModule,
+    CourseDetail, CourseIcon, LoadingBar, LessonManager
   ],
   templateUrl: './course-assignments.html',
   styleUrls: ['./course-assignments.scss', '../../my-courses/my-courses.scss']
