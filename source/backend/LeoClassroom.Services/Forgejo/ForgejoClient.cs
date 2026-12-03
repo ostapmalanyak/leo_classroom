@@ -605,9 +605,9 @@ internal sealed class ForgejoClient(
             OneOf<ForgejoUser, NotFound, ForgejoError> existing = await GetUserAsync(studentId);
 
             return await existing.Match<ValueTask<OneOf<Success, ForgejoError>>>(
-                found => found.FullName == normalizedFullName
+                found => found.FullName == normalizedFullName && found.SourceId == authSourceId
                     ? ValueTask.FromResult<OneOf<Success, ForgejoError>>(new Success())
-                    : SetUserFullNameAsync(studentId, normalizedFullName),
+                    : SetUserIdentityAsync(studentId, normalizedFullName, authSourceId),
                 async notFound => await ErrorAsync(response, "ensure user"),
                 error => ValueTask.FromResult<OneOf<Success, ForgejoError>>(error));
         }
@@ -615,13 +615,14 @@ internal sealed class ForgejoClient(
         return await ErrorAsync(response, "ensure user");
     }
 
-    private async ValueTask<OneOf<Success, ForgejoError>> SetUserFullNameAsync(string studentId, string fullName)
+    private async ValueTask<OneOf<Success, ForgejoError>> SetUserIdentityAsync(
+        string studentId, string fullName, long authSourceId)
     {
-        var body = new EditUserFullNameBody(fullName);
+        var body = new EditUserIdentityBody(studentId, authSourceId, fullName);
         HttpResponseMessage response =
             await http.PatchAsJsonAsync($"api/v1/admin/users/{Escape(studentId)}", body);
 
-        return response.IsSuccessStatusCode ? new Success() : await ErrorAsync(response, "set user full name");
+        return response.IsSuccessStatusCode ? new Success() : await ErrorAsync(response, "set user identity");
     }
 
     public async ValueTask<OneOf<Success, NotFound, ForgejoError>> SetUserPasswordAsync(
