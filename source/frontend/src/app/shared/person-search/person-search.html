@@ -1,12 +1,9 @@
 @if (searchable()) {
-  <div class="person-search__field">
+  <div class="person-search__field" [class.person-search__field--busy]="busy()">
     <mat-icon class="person-search__icon" aria-hidden="true">search</mat-icon>
     <input class="person-search__input" type="search" autocomplete="off"
            [attr.aria-label]="label()" [placeholder]="placeholder()"
            [value]="term()" (input)="term.set($any($event.target).value)">
-    @if (busy()) {
-      <mat-progress-spinner class="person-search__busy" mode="indeterminate" diameter="16" />
-    }
   </div>
 }
 

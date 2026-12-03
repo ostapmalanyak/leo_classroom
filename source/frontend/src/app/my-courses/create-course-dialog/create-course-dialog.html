@@ -71,7 +71,6 @@
             <div id="roster-results" class="results" role="listbox" aria-label="Roster results">
               @if (searchState() === 'loading') {
                 <div class="status">
-                  <mat-progress-spinner mode="indeterminate" diameter="24"></mat-progress-spinner>
                   <span>Searching rosters…</span>
                 </div>
               } @else if (searchState() === 'error') {

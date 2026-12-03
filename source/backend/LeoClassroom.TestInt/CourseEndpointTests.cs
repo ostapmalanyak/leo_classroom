@@ -20,6 +20,7 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
     private long _secondRosterId;
     private long _studentId;
     private long _otherStudentId;
+    private long _ownerUserId;
 
     protected override async ValueTask ImportSeedDataAsync(DatabaseContext context)
     {
@@ -57,6 +58,7 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
         _secondRosterId = secondRoster.Id;
         _studentId = student.Id;
         _otherStudentId = otherStudent.Id;
+        _ownerUserId = owner.Id;
     }
 
     private CourseCreateRequest ValidCreateRequest(string title = "Algorithms") => new(title, _rosterId);
@@ -403,7 +405,7 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
     }
 
     [Fact]
-    public async Task PostCourseParticipant_StudentOutsideSelectedRoster_IsUnavailable()
+    public async Task PostCourseParticipant_StudentOutsideSelectedRoster_CanJoin()
     {
         CourseDto course = await CreateCourseAsOwnerAsync();
 
@@ -413,11 +415,31 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
         CourseParticipantDto[] candidates =
             (await searchResponse.Content.ReadFromJsonAsync<CourseParticipantDto[]>(JsonOptions,
                 TestCancellationToken))!;
-        candidates.Should().BeEmpty();
+        candidates.Should().ContainSingle()
+                  .Which.Id.Should().Be(_otherStudentId);
 
         var addResponse = await ApiClient.PostAsJsonAsync(
             $"api/courses/{course.Id}/participants", new CourseParticipantRequest(_otherStudentId),
             JsonOptions, TestCancellationToken);
+        addResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var participantsResponse = await ApiClient.GetAsync(
+            $"api/courses/{course.Id}/participants", TestCancellationToken);
+        CourseParticipantsDto participants =
+            (await participantsResponse.Content.ReadFromJsonAsync<CourseParticipantsDto>(
+                JsonOptions, TestCancellationToken))!;
+        participants.Participants.Should().Contain(participant => participant.Id == _otherStudentId);
+    }
+
+    [Fact]
+    public async Task PostCourseParticipant_TeacherIsNotTakenAsStudent()
+    {
+        CourseDto course = await CreateCourseAsOwnerAsync();
+
+        var addResponse = await ApiClient.PostAsJsonAsync(
+            $"api/courses/{course.Id}/participants", new CourseParticipantRequest(_ownerUserId),
+            JsonOptions, TestCancellationToken);
+
         addResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

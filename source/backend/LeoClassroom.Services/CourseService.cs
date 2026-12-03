@@ -155,8 +155,10 @@ internal sealed class CourseService(IUnitOfWork uow, ICurrentUser currentUser, I
             return new Forbidden();
         }
 
-        IReadOnlyCollection<UserSummary> matches = await uow.UserRepository.SearchActiveRosterMembersAsync(
-            course.RosterId, term, Role.Student, MaxStudentSearchResults);
+        // Any student in the school may join a course, not only the ones sharing its roster: classes mix
+        // when a course is opened to another department or a student repeats a subject.
+        IReadOnlyCollection<UserSummary> matches = await uow.UserRepository.SearchActiveAsync(
+            term, Role.Student, MaxStudentSearchResults);
         HashSet<long> currentMemberIds = course.Members.Select(member => member.Id).ToHashSet();
 
         return matches.Where(user => !currentMemberIds.Contains(user.Id))
@@ -182,8 +184,7 @@ internal sealed class CourseService(IUnitOfWork uow, ICurrentUser currentUser, I
         }
 
         User? student = await uow.UserRepository.GetTrackedByIdAsync(userId);
-        if (student is null || !await uow.UserRepository.IsActiveRosterMemberAsync(course.RosterId, userId,
-                                                                                   Role.Student))
+        if (student is null || student.State != UserState.Active || student.Role != Role.Student)
         {
             return new NotFound();
         }

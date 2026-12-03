@@ -396,7 +396,14 @@
 
             <section class="participant-section">
               <!-- grouped in one span: the heading spreads its children apart -->
-              <h2 class="section-heading"><span>Students <span class="pill">{{ students().length }}</span></span></h2>
+              <h2 class="section-heading">
+                <span>Students <span class="pill">{{ students().length }}</span></span>
+                @if (session.isTeacher()) {
+                  <span class="participant-total" aria-label="Thumbs marks recorded across all lessons">
+                    {{ totalThumbs() }} total
+                  </span>
+                }
+              </h2>
               @if (session.isTeacher()) {
                 <div class="add-row">
                   <span>Add Student</span>
@@ -418,7 +425,7 @@
                 @if (showStudentSearch()) {
                   <mat-form-field class="search-field">
                     <mat-label>Find a student</mat-label>
-                    <input matInput placeholder="Name or username" [ngModel]="studentSearchTerm()"
+                    <input matInput placeholder="Name, username or email — any class" [ngModel]="studentSearchTerm()"
                            (ngModelChange)="handleStudentSearchChange($event)">
                   </mat-form-field>
                   <app-loading-bar [loading]="studentSearching()" label="Searching students" />
@@ -450,16 +457,24 @@
                 <div class="participant-list">
                   @for (student of students(); track student.id) {
                     <div class="participant-row">
+                      <span class="participant-avatar" aria-hidden="true">{{ initials(student.firstName, student.lastName) }}</span>
                       <div class="participant-name">
                         <span>{{ student.firstName }} {{ student.lastName }}</span>
                         <span class="participant-subtitle">{{ student.class }}</span>
-                        @if (session.isTeacher()) {
-                          @let totals = participantTotals().get(student.id);
-                          <span class="participant-subtitle" aria-label="Total participation across all lessons">
-                            👍 {{ totals?.thumbsUpCount ?? 0 }} · 👎 {{ totals?.thumbsDownCount ?? 0 }}
-                          </span>
-                        }
                       </div>
+                      @if (session.isTeacher()) {
+                        @let totals = participantTotals().get(student.id);
+                        <span class="participant-counts">
+                          <span class="participant-count participant-count--up"
+                                [attr.aria-label]="(totals?.thumbsUpCount ?? 0) + ' thumbs up across all lessons'">
+                            <mat-icon aria-hidden="true">thumb_up</mat-icon>{{ totals?.thumbsUpCount ?? 0 }}
+                          </span>
+                          <span class="participant-count participant-count--down"
+                                [attr.aria-label]="(totals?.thumbsDownCount ?? 0) + ' thumbs down across all lessons'">
+                            <mat-icon aria-hidden="true">thumb_down</mat-icon>{{ totals?.thumbsDownCount ?? 0 }}
+                          </span>
+                        </span>
+                      }
                       @if (session.isTeacher()) {
                         <button type="button" class="icon-btn icon-btn--remove"
                                 [attr.aria-label]="'Remove ' + student.firstName + ' ' + student.lastName"

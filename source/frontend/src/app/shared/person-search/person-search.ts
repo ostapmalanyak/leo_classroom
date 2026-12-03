@@ -1,7 +1,6 @@
 import { Component, input, model, output } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 /**
  * One person a picker can offer. Only what a row needs: where the person comes from is the caller's business.
@@ -26,7 +25,7 @@ export interface Person {
  */
 @Component({
   selector: 'app-person-search',
-  imports: [MatButton, MatIcon, MatIconButton, MatProgressSpinner],
+  imports: [MatButton, MatIcon, MatIconButton],
   templateUrl: './person-search.html',
   styleUrl: './person-search.scss'
 })
