@@ -18,7 +18,7 @@ import { CourseManagementService } from '../../core/services/course-management-s
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { NowService } from '../../core/services/now-service';
 import { CreateCourseDialog } from './create-course-dialog/create-course-dialog';
-import { DeleteCourseDialog } from './delete-course-dialog/delete-course-dialog';
+import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 
 
 interface CourseTile {
@@ -44,6 +44,7 @@ export class MyCourses implements OnInit {
   private readonly snackbar = inject(SnackbarService);
   private readonly session = inject(SessionService);
   private readonly dialog = inject(MatDialog);
+  private readonly confirmDelete = inject(ConfirmDeleteService);
   private readonly palette = inject(SearchPaletteService);
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
@@ -101,23 +102,29 @@ export class MyCourses implements OnInit {
     event.stopPropagation();
   }
 
-  protected openDeleteDialog(event: Event, course: CourseTile): void {
+  protected async openDeleteDialog(event: Event, course: CourseTile): Promise<void> {
     this.stopCardNavigation(event);
-    const dialogRef = this.dialog.open(DeleteCourseDialog, {
-      width: '28rem',
-      maxWidth: '92%',
-      ariaLabelledBy: 'delete-course-title',
-      ariaModal: true,
-      autoFocus: true,
-      data: { id: course.id, title: course.title, iconSeed: course.iconSeed }
-    });
+    const deleted = await this.confirmDelete.confirm({
+      name: course.title,
+      course: { id: course.id, iconSeed: course.iconSeed },
+      message: 'The course and its assignments are deleted. This cannot be undone.',
+      busyMessage: 'Deleting the course and its repositories',
+      action: async () => {
+        const result = await this.courseManagementService.deleteCourse(course.id);
+        if (result.kind === 'deleted') {
+          return null;
+        }
+        if (result.status === 403 || result.status === 404) {
+          this.snackbar.show(result.message);
+        }
 
-    dialogRef.afterClosed().subscribe(deleted => {
-      if (deleted === true) {
-        this.snackbar.show('Course deleted');
-        void this.loadCourses();
+        return result.message;
       }
     });
+    if (deleted) {
+      this.snackbar.show('Course deleted');
+      await this.loadCourses();
+    }
   }
 
   private async loadCourses(): Promise<void> {

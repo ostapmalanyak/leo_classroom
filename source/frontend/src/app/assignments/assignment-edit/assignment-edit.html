@@ -127,7 +127,7 @@
                 <p class="edit-hint">The confirmed ZIP is attached as a download-only starter.</p>
               }
             } @else {
-              <div class="dropbar loading-edge" [class.dropbar--dragging]="dragging()"
+              <div class="dropbar" [class.dropbar--dragging]="dragging()"
                    (dragenter)="onDragEnter($event)" (dragover)="onDragOver($event)"
                    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
 
@@ -174,7 +174,7 @@
                   <p class="dropbar__drop">Drop to upload</p>
                 }
 
-                <app-loading-bar variant="edge" [loading]="archiveUploading() || resolvingLink()"
+                <app-loading-bar [loading]="archiveUploading() || resolvingLink()"
                                  [message]="archiveUploading() ? 'Uploading and checking the ZIP' : 'Looking up the repository'" />
 
                 @if (starterMessage(); as message) {
@@ -368,7 +368,7 @@
         </section>
       }
 
-      <div class="edit-nav loading-edge loading-edge--below">
+      <div class="edit-nav">
         <button class="btn btn--secondary" type="button" [disabled]="step() === 0" (click)="goTo(step() - 1)">
           Back
         </button>
@@ -379,7 +379,7 @@
             {{ saving() ? savingLabel() : 'Save' }}
           </button>
         }
-        <app-loading-bar variant="edge" [loading]="saving()" label="Saving the assignment" />
+        <app-loading-bar [loading]="saving()" label="Saving the assignment" />
       </div>
     </div>
 

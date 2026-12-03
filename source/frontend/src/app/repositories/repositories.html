@@ -21,7 +21,7 @@
     } @else {
       <ul class="next-list">
         @for (repo of starters(); track repo.fullName) {
-          <li class="next-row repo-row repo-row--starter loading-edge">
+          <li class="next-row repo-row repo-row--starter">
             @if (course(repo); as course) {
               <a class="repo-row__lead" [routerLink]="['/my-assignments/course', course.courseId]"
                  [matTooltip]="course.courseTitle" [attr.aria-label]="'Open course ' + course.courseTitle">
@@ -50,10 +50,10 @@
             </button>
 
             <button class="btn btn--icon repo-row__delete" type="button" matTooltip="Delete now"
-                    [attr.aria-label]="'Delete ' + repo.fullName" (click)="confirmDelete(repo)">
+                    [attr.aria-label]="'Delete ' + repo.fullName" (click)="deleteRepository(repo)">
               <mat-icon aria-hidden="true">delete</mat-icon>
             </button>
-            <app-loading-bar variant="edge" [loading]="isExtending(repo)" message="Keeping the repository another year" />
+            <app-loading-bar [loading]="isExtending(repo)" message="Keeping the repository another year" />
           </li>
         }
       </ul>
@@ -81,7 +81,7 @@
             </span>
 
             <button class="btn btn--icon repo-row__delete" type="button" matTooltip="Delete now"
-                    [attr.aria-label]="'Delete ' + repo.fullName" (click)="confirmDelete(repo)">
+                    [attr.aria-label]="'Delete ' + repo.fullName" (click)="deleteRepository(repo)">
               <mat-icon aria-hidden="true">delete</mat-icon>
             </button>
           </li>

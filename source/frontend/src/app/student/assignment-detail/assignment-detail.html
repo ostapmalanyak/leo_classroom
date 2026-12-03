@@ -20,7 +20,7 @@
     }
 
     @if (hasStarterArchive()) {
-      <section class="starter-download loading-edge" aria-label="Starter archive">
+      <section class="starter-download" aria-label="Starter archive">
         <div>
           <h2>Starter archive</h2>
           <p>Download the ZIP archive your teacher provided for this assignment.</p>
@@ -30,7 +30,7 @@
           <mat-icon aria-hidden="true">download</mat-icon>
           {{ downloading() ? 'Preparing…' : 'Download ZIP' }}
         </button>
-        <app-loading-bar variant="edge" [loading]="downloading()" message="Preparing the ZIP archive" />
+        <app-loading-bar [loading]="downloading()" message="Preparing the ZIP archive" />
         @if (archiveDownloadFailed()) {
           <p class="next__error" role="alert">The starter archive could not be downloaded.</p>
         }
@@ -48,9 +48,10 @@
         </section>
       }
       @case ('accept') {
-        <!-- Accepting and setting up keep the row exactly as it was: the button says what is going on
-             and the bar runs along the bottom, so nothing below moves. -->
-        <section class="next loading-edge loading-edge--below">
+        <!-- Accepting and setting up keep the row exactly as it was: the button says what is going on, and the
+             bar runs under it, as wide as the repository details that take its place. Its row is kept even while
+             idle, so nothing moves when it starts. -->
+        <section class="next">
           <div class="next__row">
             @if (provisioning() || accepting()) {
               <button type="button" mat-flat-button color="primary" disabled>
@@ -70,7 +71,7 @@
               </button>
             }
           </div>
-          <app-loading-bar variant="edge" [loading]="provisioning() || accepting()"
+          <app-loading-bar variant="slot" [loading]="provisioning() || accepting()"
                            [message]="downloadOnly() ? 'Accepting the assignment' : 'Setting up your repository'" />
           @if (failed()) {
             <p class="next__error" role="alert">

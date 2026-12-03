@@ -2,7 +2,6 @@ import { Component, computed, inject, OnInit, signal, WritableSignal } from '@an
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatDialog } from '@angular/material/dialog';
 import { ChronoUnit, Instant, LocalDate, Period, ZoneId } from '@js-joda/core';
 import {
   OwnedRepository,
@@ -15,7 +14,7 @@ import { NowService } from '../../core/services/now-service';
 import { DueUrgency } from '../../core/util/assignment-state';
 import { CourseIcon } from '../shared/course-icon/course-icon';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
-import { DeleteRepositoryDialog, DeleteRepositoryDialogData } from './delete-repository-dialog/delete-repository-dialog';
+import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 
 const zone = ZoneId.systemDefault();
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -36,7 +35,7 @@ export class Repositories implements OnInit {
   private readonly service = inject(RepositoryService);
   private readonly snackbar = inject(SnackbarService);
   private readonly clock = inject(NowService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDelete = inject(ConfirmDeleteService);
 
   protected readonly loading: WritableSignal<boolean> = signal(true);
   protected readonly failed: WritableSignal<boolean> = signal(false);
@@ -93,28 +92,38 @@ export class Repositories implements OnInit {
     this.snackbar.show(`Kept until ${this.dateLabel(result.deleteOn)}`);
   }
 
-  protected confirmDelete(repo: OwnedRepository): void {
-    const data: DeleteRepositoryDialogData = {
-      owner: repo.owner,
-      name: repo.name,
-      fullName: repo.fullName,
-      assignmentCount: repo.starter?.assignments.length ?? 0
-    };
-    const dialogRef = this.dialog.open(DeleteRepositoryDialog, {
-      width: '28rem',
-      maxWidth: '92%',
-      ariaLabelledBy: 'delete-repository-title',
-      ariaModal: true,
-      autoFocus: true,
-      data
-    });
+  protected async deleteRepository(repo: OwnedRepository): Promise<void> {
+    // Students who have not accepted an assignment that seeds from it can no longer do so afterwards.
+    const assignmentCount = repo.starter?.assignments.length ?? 0;
+    const message: string[] = [];
+    if (assignmentCount === 1) {
+      message.push('One of your assignments starts from this repository. Students who have not accepted it yet '
+        + 'will no longer be able to.');
+    } else if (assignmentCount > 1) {
+      message.push(`${assignmentCount} of your assignments start from this repository. Students who have not `
+        + 'accepted them yet will no longer be able to.');
+    }
+    message.push('The repository is deleted from Forgejo. This cannot be undone.');
 
-    dialogRef.afterClosed().subscribe(deleted => {
-      if (deleted === true) {
-        this.repositories.update(repos => repos.filter(r => r.fullName !== repo.fullName));
-        this.snackbar.show('Repository deleted');
+    const deleted = await this.confirmDelete.confirm({
+      name: repo.fullName,
+      message,
+      busyMessage: 'Deleting the repository',
+      action: async () => {
+        const result = await this.service.delete(repo.owner, repo.name);
+        if (result === 'deleted') {
+          return null;
+        }
+
+        return result === 'not-found'
+          ? 'You can no longer delete this repository.'
+          : 'Forgejo could not delete the repository. Try again later.';
       }
     });
+    if (deleted) {
+      this.repositories.update(repos => repos.filter(r => r.fullName !== repo.fullName));
+      this.snackbar.show('Repository deleted');
+    }
   }
 
   protected isExtending(repo: OwnedRepository): boolean {
