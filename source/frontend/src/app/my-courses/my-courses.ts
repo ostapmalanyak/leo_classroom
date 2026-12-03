@@ -18,8 +18,32 @@ import { CourseManagementService } from '../../core/services/course-management-s
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { NowService } from '../../core/services/now-service';
 import { CreateCourseDialog } from './create-course-dialog/create-course-dialog';
-import { DeleteCourseDialog } from './delete-course-dialog/delete-course-dialog';
+import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 
+
+type CourseView = 'compact' | 'cards' | 'list';
+
+const VIEW_KEY = 'my-courses-view';
+const VIEWS: readonly CourseView[] = ['compact', 'cards', 'list'];
+
+/** The last layout the reader picked, or the classic cards on a first visit. */
+function readView(): CourseView {
+  try {
+    const stored = localStorage.getItem(VIEW_KEY) as CourseView | null;
+
+    return stored && VIEWS.includes(stored) ? stored : 'cards';
+  } catch {
+    return 'cards';
+  }
+}
+
+function rememberView(view: CourseView): void {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Storage can be refused (private mode, quota); the layout then simply resets next time.
+  }
+}
 
 interface CourseTile {
   id: number;
@@ -44,10 +68,18 @@ export class MyCourses implements OnInit {
   private readonly snackbar = inject(SnackbarService);
   private readonly session = inject(SessionService);
   private readonly dialog = inject(MatDialog);
+  private readonly confirmDelete = inject(ConfirmDeleteService);
   private readonly palette = inject(SearchPaletteService);
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly courses: WritableSignal<CourseTile[]> = signal([]);
+
+  /** How the courses are laid out. Cards are the default, as they always have been. */
+  /**
+   * How the courses are shown. Kept in local storage so opening a course and coming back, or
+   * reloading, does not silently put the page back into the layout the reader did not choose.
+   */
+  protected readonly view: WritableSignal<CourseView> = signal(readView());
 
   private assignmentsFailureNotified = false;
   private readonly clock = inject(NowService);
@@ -62,6 +94,12 @@ export class MyCourses implements OnInit {
     await this.loadCourses();
   }
 
+  /** Switches the layout; the choice only lasts for this visit. */
+  protected show(view: CourseView): void {
+    this.view.set(view);
+    rememberView(view);
+  }
+
   /** The field on the page opens the palette of the shell. */
   protected openSearch(): void {
     this.palette.open();
@@ -73,7 +111,7 @@ export class MyCourses implements OnInit {
 
   protected openCreateDialog(): void {
     const dialogRef = this.dialog.open(CreateCourseDialog, {
-      width: 'min(56rem, 92vw)',
+      width: 'min(36rem, 94vw)',
       maxWidth: '92vw',
       maxHeight: '92vh',
       ariaLabelledBy: 'create-course-title',
@@ -101,23 +139,29 @@ export class MyCourses implements OnInit {
     event.stopPropagation();
   }
 
-  protected openDeleteDialog(event: Event, course: CourseTile): void {
+  protected async openDeleteDialog(event: Event, course: CourseTile): Promise<void> {
     this.stopCardNavigation(event);
-    const dialogRef = this.dialog.open(DeleteCourseDialog, {
-      width: '28rem',
-      maxWidth: '92%',
-      ariaLabelledBy: 'delete-course-title',
-      ariaModal: true,
-      autoFocus: true,
-      data: { id: course.id, title: course.title, iconSeed: course.iconSeed }
-    });
+    const deleted = await this.confirmDelete.confirm({
+      name: course.title,
+      course: { id: course.id, iconSeed: course.iconSeed },
+      message: 'The course and its assignments are deleted. This cannot be undone.',
+      busyMessage: 'Deleting the course and its repositories',
+      action: async () => {
+        const result = await this.courseManagementService.deleteCourse(course.id);
+        if (result.kind === 'deleted') {
+          return null;
+        }
+        if (result.status === 403 || result.status === 404) {
+          this.snackbar.show(result.message);
+        }
 
-    dialogRef.afterClosed().subscribe(deleted => {
-      if (deleted === true) {
-        this.snackbar.show('Course deleted');
-        void this.loadCourses();
+        return result.message;
       }
     });
+    if (deleted) {
+      this.snackbar.show('Course deleted');
+      await this.loadCourses();
+    }
   }
 
   private async loadCourses(): Promise<void> {

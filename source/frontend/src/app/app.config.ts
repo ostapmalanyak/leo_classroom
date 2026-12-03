@@ -4,7 +4,7 @@ import {
   LOCALE_ID,
   provideZonelessChangeDetection
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { registerLocaleData } from '@angular/common';
@@ -68,7 +68,9 @@ export function createAppConfig(): ApplicationConfig {
         useValue: [backendBearerCondition]
       },
       provideZonelessChangeDetection(),
-      provideRouter(routes, withComponentInputBinding()),
+      // Every page is fetched in the background once the app is up, so opening one for the first time does
+      // not light the global bar for the download before the page shows its own bar for its data.
+      provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
       provideHttpClient(withInterceptors([loadingInterceptor, includeBearerTokenInterceptor])),
       provideDateFnsAdapter(),
       // The interface is English and there is no translation system, but the users are at an Austrian

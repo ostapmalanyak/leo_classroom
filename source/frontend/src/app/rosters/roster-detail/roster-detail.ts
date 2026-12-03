@@ -1,16 +1,15 @@
 import { Component, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
-import { MatDialog } from '@angular/material/dialog';
 import { RosterKind, RosterOverview, RosterService } from '../../../core/services/roster-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
+import { Person, PersonSearch } from '../../shared/person-search/person-search';
 import { SnackbarService } from '../../../core/services/snackbar-service';
-import { DeleteRosterDialog } from '../delete-roster-dialog/delete-roster-dialog';
+import { ConfirmDeleteService } from '../../shared/confirm-delete-dialog/confirm-delete-dialog';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SEARCH_LENGTH = 2;
@@ -24,7 +23,8 @@ const MIN_SEARCH_LENGTH = 2;
     MatLabel,
     MatInput,
     MatIcon,
-    LoadingBar
+    LoadingBar,
+    PersonSearch
   ],
   templateUrl: './roster-detail.html',
   styleUrl: './roster-detail.scss'
@@ -34,7 +34,7 @@ export class RosterDetail implements OnInit {
   private readonly userService = inject(UserService);
   private readonly snackbar = inject(SnackbarService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDelete = inject(ConfirmDeleteService);
 
   public readonly id: InputSignal<string> = input.required<string>();
 
@@ -128,15 +128,11 @@ export class RosterDetail implements OnInit {
     }
 
     // A roster cannot be undone, so the question is asked before it is gone.
-    const confirmed = this.dialog.open(DeleteRosterDialog, {
-      width: '24rem',
-      maxWidth: '92%',
-      ariaLabelledBy: 'delete-roster-title',
-      ariaModal: true,
-      data: { name: current.name }
+    const confirmed = await this.confirmDelete.confirm({
+      name: current.name,
+      message: 'The roster is deleted for good. This cannot be undone.'
     });
-    const answer = await firstValueFrom(confirmed.afterClosed());
-    if (answer !== 'delete') {
+    if (!confirmed) {
       return;
     }
 
@@ -159,6 +155,24 @@ export class RosterDetail implements OnInit {
       return;
     }
     this.snackbar.show('Could not delete the roster');
+  }
+
+  /** The student results in the shape the shared picker renders. */
+  protected people(): Person[] {
+    return this.searchResults().map(user => ({
+      studentId: user.studentId,
+      name: `${user.firstName} ${user.lastName}`.trim(),
+      schoolClass: user.class,
+      email: user.email
+    }));
+  }
+
+  /** The picker hands back a school id; the roster calls need the directory row. */
+  protected async pickMember(studentId: string): Promise<void> {
+    const user = this.searchResults().find(candidate => candidate.studentId === studentId);
+    if (user !== undefined) {
+      await this.handleAddMember(user);
+    }
   }
 
   protected handleSearchChange(term: string): void {

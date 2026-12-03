@@ -1,8 +1,8 @@
 import { Component, computed, DestroyRef, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { LoadingBar } from '../loading-bar/loading-bar';
 import { GitSetup, GitSetupService } from '../../../core/services/git-setup-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { MeService } from '../../../core/services/me-service';
 
 type Phase = 'authorized' | 'configured' | 'fresh' | 'loading';
 
@@ -71,7 +71,7 @@ function detectWindows(): boolean {
  */
 @Component({
   selector: 'app-git-login-step',
-  imports: [MatIcon, LoadingBar],
+  imports: [MatIcon],
   templateUrl: './git-login-step.html',
   styleUrl: './git-login-step.scss'
 })
@@ -95,6 +95,13 @@ export class GitLoginStep implements OnInit, OnDestroy {
   public readonly autoClose = input(true);
 
   private readonly service = inject(GitSetupService);
+
+  /**
+   * Accounts named in the backend's `Ui:AlwaysShow` see this step even after it is done, and it never folds
+   * away on its own: they are the ones who have to look at it more than once.
+   */
+  private readonly me = inject(MeService);
+  protected readonly fullView = computed(() => this.me.fullView());
   private readonly snackbar = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -112,7 +119,6 @@ export class GitLoginStep implements OnInit, OnDestroy {
   protected readonly mac = signal(false);
   protected readonly stillAsked = signal(false);
   protected readonly copied = signal(false);
-  protected readonly saving = signal(false);
   /** The commands are one click away, not on screen: the step is one button until someone wants to read them. */
   protected readonly showCommands = signal(false);
 
@@ -157,6 +163,11 @@ export class GitLoginStep implements OnInit, OnDestroy {
     const setup = this.setup();
     if (setup === null) {
       return 'loading';
+    }
+
+    if (this.fullView()) {
+      // Nobody has to be told "git login works" twice; this account wants the commands back.
+      return setup.configured ? 'configured' : 'fresh';
     }
 
     return setup.authorized ? 'authorized' : setup.configured ? 'configured' : 'fresh';
@@ -261,26 +272,6 @@ export class GitLoginStep implements OnInit, OnDestroy {
     }
   }
 
-  /** The user's word that the paste ran. The next git command is what actually proves it. */
-  protected async done(): Promise<void> {
-    const setup = this.setup();
-    if (setup === null || this.saving()) {
-      return;
-    }
-
-    this.saving.set(true);
-
-    try {
-      if (await this.service.markConfigured(setup.token)) {
-        this.setup.set({ ...setup, configured: true });
-      } else {
-        this.snackbar.show('Could not save that. Reload the page and try again.');
-      }
-    } finally {
-      this.saving.set(false);
-    }
-  }
-
   private readonly onVisibilityChange = (): void => {
     if (document.hidden) {
       this.stopPolling();
@@ -330,7 +321,7 @@ export class GitLoginStep implements OnInit, OnDestroy {
   /** The step is not a dialog: after half a minute it folds into the line that reopens it. */
   private restartAutoClose(): void {
     this.clearAutoClose();
-    if (!this.autoClose() || this.windowsDevice) {
+    if (!this.autoClose() || this.windowsDevice || this.fullView()) {
       return;
     }
 

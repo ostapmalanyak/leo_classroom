@@ -16,6 +16,7 @@ import { CourseManagementService, RosterSummary } from '../../../core/services/c
 import { CourseTeacherService } from '../../../core/services/course-teacher-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
+import { Person, PersonSearch } from '../../shared/person-search/person-search';
 
 export interface CreateCourseDialogData {
   readonly titleId: string;
@@ -24,8 +25,8 @@ export interface CreateCourseDialogData {
 @Component({
   selector: 'app-create-course-dialog',
   imports: [
-    MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, LoadingBar, MatSlideToggle, MatTooltipModule,
-    ReactiveFormsModule
+    MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, LoadingBar, MatSlideToggle,
+    MatTooltipModule, PersonSearch, ReactiveFormsModule
   ],
   templateUrl: './create-course-dialog.html',
   styleUrl: './create-course-dialog.scss'
@@ -207,12 +208,46 @@ export class CreateCourseDialog implements OnDestroy {
     }
   }
 
+  /** The teacher results in the shape the shared picker renders. Picked rows stay, ticked. */
+  protected people(): Person[] {
+    return this.teacherResults().map(user => ({
+      studentId: user.studentId,
+      name: `${user.firstName} ${user.lastName}`.trim(),
+      schoolClass: user.class,
+      email: user.email
+    }));
+  }
+
+  /** The co-teachers already on the course, so the picker can tick their rows. */
+  protected chosenTeacherIds(): readonly string[] {
+    return this.selectedCoTeachers().map(selected => selected.studentId);
+  }
+
+  /** The preview line counts the roster's members; nothing is picked until one is chosen. */
+  protected studentCount(): number {
+    return this.selectedRoster()?.memberCount ?? 0;
+  }
+
+  /** The picker hands back a school id; the dialog tracks the directory row itself. */
+  protected pickCoTeacher(studentId: string): void {
+    const teacher = this.teacherResults().find(candidate => candidate.studentId === studentId);
+    if (teacher === undefined) {
+      return;
+    }
+
+    if (this.selectedCoTeachers().some(selected => selected.id === teacher.id)) {
+      this.removeCoTeacher(teacher);
+    } else {
+      this.addCoTeacher(teacher);
+    }
+  }
+
+  // The box keeps what was typed and the list keeps what was found, so another co-teacher can
+  // be added with one click instead of a new search.
   protected addCoTeacher(teacher: UserSummary): void {
     if (!this.selectedCoTeachers().some(selected => selected.id === teacher.id)) {
       this.selectedCoTeachers.update(selected => [...selected, teacher]);
     }
-    this.teacherSearch.setValue('');
-    this.teacherResults.set([]);
   }
 
   protected removeCoTeacher(teacher: UserSummary): void {
@@ -359,8 +394,7 @@ export class CreateCourseDialog implements OnDestroy {
 
     const selectedIds = new Set(this.selectedCoTeachers().map(teacher => teacher.id));
     this.teacherResults.set(results.filter(user => user.role === UserRole.Teacher
-      && !selectedIds.has(user.id)
-      && `${user.firstName} ${user.lastName}`.trim().length > 0));
+      && !selectedIds.has(user.id)));
   }
 
   private releaseAvatarUrl(): void {

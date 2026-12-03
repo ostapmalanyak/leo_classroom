@@ -51,7 +51,7 @@
 }
 
 @if (session.isTeacher()) {
-<section class="create-course loading-edge loading-edge--below">
+<section class="create-course">
   <h2>New course</h2>
   <mat-form-field>
     <mat-label>Title</mat-label>
@@ -70,7 +70,7 @@
   <button mat-flat-button color="primary" [disabled]="creating()" (click)="handleCreateClicked()">
     {{ creating() ? 'Creating…' : 'Create' }}
   </button>
-  <app-loading-bar variant="edge" [loading]="creating()" message="Creating the course" />
+  <app-loading-bar [loading]="creating()" message="Creating the course" />
 
   @if (rosters().length === 0) {
     <p class="empty">

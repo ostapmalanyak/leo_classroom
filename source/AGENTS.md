@@ -15,7 +15,7 @@ first:  consult it before re-litigating a design, and add to it when you make on
 | Path | What it is |
 |---|---|
 | `backend/` | ASP.NET Core 10 minimal API, four projects plus two test projects. Own rules in `backend/AGENTS.md`. |
-| `frontend/` | Angular 21 SPA (Material, Keycloak, zod). |
+| `frontend/` | Angular 21 SPA (Material, Keycloak, zod). `frontend/CHANGELOG.md` is the user-facing changelog and the app version. |
 | `cli/` | `leo-cli`, a single-file native teacher CLI that publishes the current folder as an assignment. |
 | `tests/OfflineChecks/` | Cross-cutting regression checks that compile production sources directly and need no packages or network. |
 | `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy publishes web traffic; Forgejo publishes its SSH Git port. |
@@ -95,9 +95,15 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   untrusted HTML directly.
 - Every wait on the backend shows `<app-loading-bar>` (`app/shared/loading-bar`), never a raw
   `mat-progress-bar` or a spinner in a button; spinners are only for type-ahead searches. Showing it must
-  never move the layout: use `page` or `edge` (on a `.loading-edge` container) and put the status on the
-  button, not a message that pushes content down. A background poll
+  never move the layout. On a page every wait - loading, saving, accepting, searching, a card's action - is
+  the default `page` bar: put it anywhere in the template, the shell draws it at the top of the page. The one
+  exception is a wait that is the point of its section (setting up the repository under Accept): `slot` keeps
+  a row of its own there, as wide as the section. A dialog uses `edge`, first in its `.loading-edge` root. Put the status on the button
+  ("Accepting…"), not a message that pushes content down. A background poll
   passes `silentRequest()` (`core/services/loading-service.ts`) so it does not keep the global bar lit.
+- Every delete or remove confirmation is `ConfirmDeleteService.confirm()` (`app/shared/confirm-delete-dialog`):
+  heading, message, labels, icon and an optional `action` that runs while the dialog stays open. Do not add
+  another delete dialog. A red button elsewhere is `.btn .btn--danger`; its label never wraps.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname
@@ -122,8 +128,112 @@ service is reachable only on the internal `leo` network. Startup order is enforc
 databases -> migrator -> forgejo + backend -> frontend + caddy. `SchemaGuard` refuses to serve traffic
 against an unmigrated database, so a schema change needs its migration committed with it.
 
+## Version and changelog
+
+`frontend/CHANGELOG.md` is the only place the app's version is written. The footer shows the newest
+heading as "LEO Classroom vX.Y.Z", and "What's new" shows the whole file as a dialog. The file lives in
+`frontend/` because the frontend image is built from that folder alone. Never type the version anywhere
+else: `package.json` stays `0.0.0`. `CliConfig.ExpectedApiVersion` and `/api/version` are a separate
+number that tracks the API contract.
+
+**Every change a user could notice bumps the version and adds an entry, in the same commit.** This includes
+new features, changed behaviour, changed UI, fixes and removals, for teachers, students, admins or CLI
+users. Refactors, tests, CI, internal docs and other changes nobody can see get no bump and no entry.
+
+- **How far to bump.** PATCH (`1.2.0` -> `1.2.1`) for a fix or a small tweak to something that already
+  exists. MINOR (`1.2.1` -> `1.3.0`) for a new feature or a behaviour change users have to notice. MAJOR
+  only after the user agrees, for a break: an old CLI stops working, or a workflow people rely on goes away.
+  Take the largest bump any part of the change needs.
+- **One bump per change, not per commit.** If your branch already bumped the version for this same piece of
+  work and it is not on `main` yet (`git diff main -- frontend/CHANGELOG.md`), add to that entry and raise
+  its bump if needed. Don't stack a second version on it.
+- **Format.** Add a new block at the top, under the introduction:
+
+  ```markdown
+  ## [1.3.0] - 2026-12-04
+
+  ### Everyone
+
+  #### Fixed
+  - Deadline bar showing the wrong day after midnight.
+
+  ### Teachers
+
+  #### Added
+  - Export grades as CSV.
+
+  ### Students
+
+  #### Changed
+  - Repository link shown right after accepting.
+  ```
+
+  The heading is exactly `## [X.Y.Z] - YYYY-MM-DD`, using today's date in Europe/Vienna. Under it come the
+  audience groups `### Everyone`, `### Teachers` and `### Students`, in that order. Inside each group are the
+  kinds `#### Added`, `#### Changed`, `#### Fixed` and `#### Removed`, in that order. Leave out any group or
+  kind that is empty. The dialog parses this format (`core/util/changelog.ts`), so any other heading is
+  silently dropped along with its entries.
+- **Who sees what.** Students see Everyone and Students. Teachers and admins see all three groups. Choose the
+  group by who *notices* the change:
+  - **Teachers:** anything only a teacher can reach, such as creating, editing or sharing assignments, course
+    and roster management, the Repositories page, the teacher CLI and admin pages.
+  - **Students:** pages and behaviour only students get.
+  - **Everyone:** the rest: shared pages, login, the account page, git access and fixes that affect both.
+  - If a change looks different to each side, write one line in each group rather than one vague line in
+    Everyone.
+  - The whole file ships in the app bundle and anyone can read it. The grouping keeps the dialog relevant,
+    but it is not access control. Nothing secret goes in any group.
+- **Wording: what changed for the user, never how.** Each entry is a short line, usually under ten words,
+  that names what the reader sees or can now do. Leave out everything about how it was built, why it was
+  built that way, and what it replaced internally. The commit message and `DECISIONS.md` are where that
+  goes.
+  - Don't write about shared or merged components ("the same dialog", "one loading bar"), what runs in the
+    background, the database, jobs, caching, tokens, retention periods, exact limits, or the reason for a
+    rule.
+  - A redesign or visual tweak is "Redesigned …" or "Revised …", with no list of what moved where.
+  - A fix names what works again or the symptom that's gone ("Logging in no longer gets stuck"), not the
+    cause.
+  - Bad: "Every delete or remove asks through the same dialog, including deleting a course." Good: "Revised
+    delete buttons."
+  - Bad: "A git password stays valid for a year, and the page shows the commands that save it." Good: "Git
+    can remember your login."
+  - Teachers' lines can address the teacher directly ("Share assignments with your other courses"). Never
+    name files, classes, endpoints or internal tools. Plain inline markdown is allowed.
+- Never edit or renumber a release that is already on `main`, except to fix a typo.
+
+## Merge conflicts
+
+When merging (this repository merges and does not rebase branches that are already pushed), keep **what
+both sides meant to do**. Never take one side of a whole file with `--ours`/`--theirs` without reading the
+other side. If both sides changed the same behaviour in incompatible ways, stop and ask the user. Don't
+pick a winner yourself.
+
+- **`frontend/CHANGELOG.md`.** Both branches usually claim the same next version, so conflicts here are
+  expected. Releases already on the branch you merge *into* (normally `main`) keep their numbers and text
+  exactly. Your branch's releases that are not on that branch move above them, keep their entries and
+  dates, and get renumbered: apply each one's own bump size (patch/minor/major) on top of the newest
+  version below it. The result is newest first, has no duplicate versions, and loses no entry. Never fold
+  two releases into one.
+- **`DECISIONS.md`.** Keep both entries, ordered newest first by date. Same-day entries go in any order.
+- **AGENTS.md files.** Keep both rules. If they contradict each other, ask.
+- **EF migrations.** Never hand-edit a migration or its `.Designer.cs`, and never rename or re-create a
+  migration that has been pushed, because someone's database may already have applied it under that id.
+  When both sides added migrations, keep all of them. Resolve `DatabaseContextModelSnapshot.cs` so that it
+  contains both sides' model changes, then run `LeoClassroom.TestInt`. `MigrateAsync` there fails when the
+  model has changes no migration covers, so a pass shows the history is complete. If it fails, or if both
+  migrations change the same table or column, add one new migration on top with
+  `backend/ManageMigration.ps1` that reconciles them, and ask the user if they conflict in meaning.
+- **`package-lock.json`.** Don't hand-merge it. Resolve `package.json`, take either lock file, then run
+  `npm install` and commit the regenerated lock file.
+- **Generated output** (`dist/`, `bin/`, `obj/`). Never resolved by hand. Delete it and rebuild.
+- **Afterwards.** Make sure no conflict markers are left (`git diff --check`, and search for `<<<<<<<`,
+  `=======` and `>>>>>>>`). Then run everything under "Before you finish" for every part either side
+  touched. A merge commit is a change like any other. Don't commit it while the build or tests fail.
+
 ## Before you finish
 
+- A user-visible change has bumped the version and added its entry in `frontend/CHANGELOG.md` (see
+  "Version and changelog").
 - `dotnet build backend/LeoClassroom.slnx` clean, with the warnings-as-errors and Leo analyzers intact -
   fix warnings, do not suppress them.
 - Run the affected `LeoClassroom.Test` and, where the change touches routing, binding or persistence,

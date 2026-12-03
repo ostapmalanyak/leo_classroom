@@ -87,24 +87,6 @@ export class StudentAssignmentDetail implements OnInit, OnDestroy {
   /** The page stays invisible until the login step has decided whether it shows, so it never pushes the rest down. */
   protected readonly gitSettled = computed(() => !this.needsGitLogin() || (this.gitStep()?.decided() ?? false));
 
-  /** Unlocked once git remembers the password, or once the student chose to type it by hand. */
-  protected readonly gitReady = computed(() =>
-    this.cloneProtocol() === 'ssh' || (this.gitStep()?.ready() ?? true));
-
-  private readonly gitAuthorized = computed(() => this.gitStep()?.authorized() ?? false);
-
-  /** Lock while the login is still missing, an open lock while it is only unconfirmed, nothing afterwards. */
-  protected readonly gitIcon = computed<string | null>(() => {
-    if (this.cloneProtocol() === 'ssh') {
-      return null;
-    }
-    if (!this.gitReady()) {
-      return 'lock';
-    }
-
-    return this.gitAuthorized() ? null : 'lock_open';
-  });
-
   protected readonly step = computed<Step>(() => {
     if (this.downloadOnly()) {
       return this.accepted() ? 'archive' : 'accept';

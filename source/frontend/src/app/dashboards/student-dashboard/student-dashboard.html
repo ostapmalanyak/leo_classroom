@@ -38,7 +38,7 @@
         } @else {
           <ul class="next-list">
             @for (item of nextUp(); track item.assignment.id) {
-              <li class="next-row loading-edge">
+              <li class="next-row">
                 <a class="next-row__main" [routerLink]="['/my-assignments', item.assignment.id]">
                   <app-course-icon size="sm" [courseId]="item.assignment.courseId"
                                    [iconSeed]="iconSeed(item.assignment.courseId)"
@@ -66,7 +66,7 @@
                     Accept
                   </button>
                 }
-                <app-loading-bar variant="edge" [loading]="accepting() === item.assignment.id || settingUp(item.assignment)"
+                <app-loading-bar [loading]="accepting() === item.assignment.id || settingUp(item.assignment)"
                                  [message]="accepting() === item.assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
               </li>
             }

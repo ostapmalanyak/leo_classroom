@@ -26,30 +26,11 @@
         <section class="card-surface roster-card">
           <h2 class="roster-card__title">Add students</h2>
 
-          <div class="roster-search">
-            <mat-icon class="roster-search__icon" aria-hidden="true">search</mat-icon>
-            <input class="input roster-search__field" type="search" placeholder="Search students"
-                   aria-label="Search students" [value]="searchTerm()"
-                   (input)="handleSearchChange($any($event.target).value)">
-            <app-loading-bar [loading]="searching()" label="Searching students" />
-
-            @if (searchResults().length > 0) {
-              <ul class="roster-results">
-                @for (user of searchResults(); track user.id) {
-                  <li>
-                    <button class="roster-result" type="button" (click)="handleAddMember(user)">
-                      <span class="roster-avatar" aria-hidden="true">{{ initials(user) }}</span>
-                      <span class="roster-result__text">
-                        <strong>{{ displayName(user) }}</strong>
-                        <span>{{ user.class ?? user.studentId }}</span>
-                      </span>
-                      <span class="roster-result__add">+ Add</span>
-                    </button>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
+          <app-person-search
+            [term]="searchTerm()" (termChange)="handleSearchChange($event)"
+            [people]="people()" [busy]="searching()" actionIcon="add" action="Add"
+            label="Search students" placeholder="Search students"
+            (picked)="pickMember($any($event).studentId)" />
 
           <p class="roster-hint">Search everyone at the school, then add them to this roster.</p>
         </section>
@@ -90,7 +71,7 @@
 
     @if (isEditable()) {
       <aside class="roster-grid__side">
-        <section class="card-surface roster-card loading-edge">
+        <section class="card-surface roster-card">
           <h2 class="roster-card__title">Roster name</h2>
 
           <mat-form-field class="roster-name-field">
@@ -101,10 +82,10 @@
           <button class="btn btn--primary roster-save" type="button" [disabled]="saving()" (click)="handleRenameClicked()">
             {{ saving() ? 'Saving…' : 'Save' }}
           </button>
-          <app-loading-bar variant="edge" [loading]="saving()" message="Renaming the roster" />
+          <app-loading-bar [loading]="saving()" message="Renaming the roster" />
         </section>
 
-        <section class="card-surface roster-card roster-card--danger loading-edge">
+        <section class="card-surface roster-card roster-card--danger">
           <h2 class="roster-card__title">Danger zone</h2>
           <p class="roster-danger__text">Deleting a roster can't be undone.</p>
 
@@ -112,7 +93,7 @@
             <mat-icon aria-hidden="true">delete</mat-icon>
             <span>{{ deleting() ? 'Deleting…' : 'Delete roster' }}</span>
           </button>
-          <app-loading-bar variant="edge" [loading]="deleting()" message="Deleting the roster" />
+          <app-loading-bar [loading]="deleting()" message="Deleting the roster" />
         </section>
       </aside>
     }

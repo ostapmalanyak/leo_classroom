@@ -4,145 +4,185 @@
 }
 
 .dialog-shell {
+  // The loading bar sits in the middle of the header's top padding.
+  --loading-edge-offset: calc((1rem - var(--loading-bar-height)) / 2);
+
   background-color: var(--color-bg-surface);
   border-radius: var(--course-card-radius);
-  overflow: visible;
+  overflow: hidden;
   position: relative;
-
-  &::before {
-    background-color: rgb(148 163 184 / 35%);
-    content: "";
-    left: calc(45% + 0.225rem);
-    position: absolute;
-    top: 2rem;
-    bottom: 2rem;
-    width: 0.0625rem;
-  }
 }
 
 .dialog-header {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
+  gap: 1rem;
   justify-content: space-between;
-  padding: 1rem 1.5rem;
+  padding: 1.5rem 1.5rem 1rem;
 
   h2 {
     color: var(--color-text-strong);
     font-size: 1.5rem;
+    line-height: 1.2;
     margin: 0;
   }
 
-  button {
-    display: grid;
-    height: 2.5rem;
-    line-height: 1;
-    min-height: 0;
-    min-width: 0;
-    padding: 0;
-    place-items: center;
-    width: 2.5rem;
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-inline-size: 0;
+  }
+
+  &__lead {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+}
+
+.dialog-close {
+  background-color: var(--color-bg-input);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  flex: none;
+  height: 2.5rem;
+  width: 2.5rem;
+
+  &:hover {
+    color: var(--color-text-strong);
   }
 
   mat-icon {
-    display: block;
-    font-size: 1.5rem;
-    height: 1.5rem;
-    width: 1.5rem;
+    font-size: 1.25rem;
+    height: 1.25rem;
+    width: 1.25rem;
   }
 }
 
 mat-dialog-content {
   margin: 0;
-  max-height: 42rem;
+  max-height: 38rem;
+  overflow-y: auto;
   padding: 0 1.5rem 1rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-.dialog-columns {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-}
-
-.preview {
-  align-items: center;
-  border-right: var(--border-width) solid transparent;
+.dialog-body {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 1.5rem;
+  gap: 1rem;
+}
+
+// The preview sits in its own panel the way a card would look on the courses page: icon,
+// what the course is called, and who is already on it.
+.live {
+  align-items: center;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  display: flex;
+  gap: 1.125rem;
+  padding: 1.125rem;
+  position: relative;
 
   &__image {
-    border-radius: var(--course-avatar-radius);
-    height: 12rem;
-    overflow: hidden;
+    border-radius: var(--radius);
+    flex: none;
+    height: 5rem;
     position: relative;
-    width: 12rem;
-
-    .preview__placeholder {
-      background-color: var(--color-bg-hover);
-      inset: 0;
-      position: absolute;
-    }
-
-    .preview__shuffle {
-      background-color: color-mix(in srgb, var(--color-bg-body) 75%, transparent);
-      bottom: 0.5rem;
-      color: var(--color-text);
-      height: 2rem;
-      position: absolute;
-      right: 0.5rem;
-      width: 2rem;
-      z-index: 1;
-
-      &:hover {
-        background-color: color-mix(in srgb, var(--color-bg-body) 90%, transparent);
-      }
-
-      mat-icon {
-        font-size: 1.25rem;
-        height: 1.25rem;
-        width: 1.25rem;
-      }
-    }
+    width: 5rem;
 
     img {
+      border-radius: var(--radius);
       height: 100%;
       object-fit: cover;
-      position: absolute;
       width: 100%;
     }
   }
 
+  &__placeholder {
+    background-color: var(--color-bg-hover);
+    border-radius: var(--radius);
+    inset: 0;
+    position: absolute;
+  }
 
+  // A round button sitting on the corner of the icon, the way the mock has it. The global
+  // icon-button frame is beaten by the `.live` prefix: without it the button renders as a pill.
+  .live__shuffle {
+    aspect-ratio: 1;
+    background-color: var(--color-accent);
+    border: 0;
+    border-radius: var(--radius-pill);
+    bottom: -0.5rem;
+    color: var(--color-on-accent);
+    display: grid;
+    height: 1.875rem;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    place-items: center;
+    position: absolute;
+    right: -0.625rem;
+    width: 1.875rem;
+    z-index: 1;
 
-  h3 {
+    &:hover {
+      background-color: var(--color-accent-hover);
+      color: var(--color-on-accent);
+    }
+
+    mat-icon {
+      font-size: 1.125rem;
+      height: 1.125rem;
+      width: 1.125rem;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-inline-size: 0;
+  }
+
+  &__label {
+    color: var(--color-text-muted);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__name {
     color: var(--color-text-strong);
-    font-size: 1.5rem;
-    margin: 1rem 0 0;
-    max-width: 100%;
+    font-size: 1.4rem;
+    line-height: 1.25;
+    margin: 0;
     overflow: hidden;
-    text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
 
-.form-area {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.25rem 0;
+  &__meta {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    margin: 0;
+  }
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.5rem;
 
-  span {
-    color: var(--color-text-muted);
+  &__label {
+    color: var(--color-text);
     font-size: 0.875rem;
+    font-weight: 500;
   }
 
   > input {
@@ -154,6 +194,10 @@ mat-dialog-content {
     min-width: 0;
     padding: 0.75rem;
 
+    &::placeholder {
+      color: var(--color-text-subtle);
+    }
+
     &:focus-visible {
       border-color: var(--color-accent);
       outline: 0.125rem solid var(--color-accent);
@@ -162,150 +206,64 @@ mat-dialog-content {
   }
 }
 
+// A panel of its own, so turning the option on grows inside the card instead of stretching the dialog.
 .co-teacher {
-  border-top: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding-block-start: 1rem;
+  gap: 0.75rem;
+  padding: 1rem;
   position: relative;
 }
 
-// The toggle and the teacher search share one row, so turning the option on does
-// not add another line of height to the dialog. Results are overlaid below.
-.co-teacher__row {
-  align-items: center;
+.co-teacher__head {
+  align-items: flex-start;
   display: flex;
-  gap: 0.75rem;
+  gap: 1rem;
   justify-content: space-between;
-  min-height: 2.5rem;
 }
 
-.co-teacher__search {
-  align-items: center;
-  background-color: var(--color-bg-input);
-  border: var(--border-width) solid var(--color-input-border);
-  border-radius: var(--radius);
+.co-teacher__text {
   display: flex;
-  gap: 0.5rem;
-  min-width: 0;
-  padding-inline: 0.625rem;
-  width: 100%;
-
-  &:focus-within {
-    border-color: var(--color-accent);
-    outline: 0.125rem solid var(--color-accent);
-    outline-offset: 0.0625rem;
-  }
-
-  mat-icon {
-    color: var(--color-text-muted);
-    flex: none;
-    font-size: 1.125rem;
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
-  mat-progress-spinner {
-    flex: none;
-  }
-
-  input {
-    background: transparent;
-    border: 0;
-    color: var(--color-text);
-    flex: 1 1 auto;
-    font: inherit;
-    min-height: 2.5rem;
-    min-width: 0;
-    outline: 0;
-    padding: 0;
-  }
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
 }
 
-.selected-teachers {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  gap: 0.5rem;
-  justify-content: flex-end;
-  max-width: 60%;
-  overflow-x: auto;
+.co-teacher__title {
+  color: var(--color-text-strong);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
 }
 
-.selected-teacher {
-  align-items: center;
-  background-color: var(--color-bg-hover);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  flex: none;
-  gap: 0.25rem;
-  padding-inline-start: 0.75rem;
-
-  > span {
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.selected-teacher__remove {
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-pill);
+.co-teacher__hint {
   color: var(--color-text-muted);
-  cursor: pointer;
-  display: grid;
-  height: 1.75rem;
-  justify-content: center;
-  min-height: 1.75rem;
-  min-width: 1.75rem;
-  padding: 0;
-  place-items: center;
-  width: 1.75rem;
-
-  &:hover {
-    color: var(--color-text);
-  }
-
-  mat-icon {
-    font-size: 1rem;
-    height: 1rem;
-    width: 1rem;
-  }
-}
-
-// The results float upward instead of taking layout space, so choosing a co-teacher
-// never grows the dialog.
-.teacher-results {
-  background-color: var(--color-bg-input);
-  border: var(--border-width) solid var(--color-input-border);
-  border-radius: var(--radius);
-  bottom: calc(100% + 0.25rem);
-  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 35%);
-  left: 0;
-  max-height: 12rem;
-  overflow-y: auto;
-  position: absolute;
-  right: 0;
-  z-index: 10;
+  font-size: 0.8125rem;
+  margin: 0;
 }
 
 .roster-search {
   background-color: var(--color-bg-input);
   border: var(--border-width) solid var(--color-input-border);
   border-radius: var(--radius);
-  overflow: hidden;
   box-sizing: border-box;
+  overflow: hidden;
 
   &:focus-within {
     border-color: var(--color-accent);
     outline: 0.125rem solid var(--color-accent);
     outline-offset: 0.0625rem;
+  }
+
+  &__icon {
+    color: var(--color-text-subtle);
+    flex: none;
+    font-size: 1.125rem;
+    height: 1.125rem;
+    margin-inline-start: 0.75rem;
+    width: 1.125rem;
   }
 
   &__input {
@@ -331,9 +289,10 @@ mat-dialog-content {
     }
 
     button {
+      aspect-ratio: 1;
       background: transparent;
       border: 0;
-      border-radius: var(--radius-button);
+      border-radius: var(--radius);
       color: var(--color-text-muted);
       cursor: pointer;
       display: grid;
@@ -342,7 +301,6 @@ mat-dialog-content {
       padding: 0;
       place-items: center;
       width: 1.5rem;
-      aspect-ratio: 1;
     }
 
     mat-icon {
@@ -356,11 +314,15 @@ mat-dialog-content {
     background: transparent;
     border: 0;
     color: var(--color-text);
-    font: inherit;
     flex: 1;
+    font: inherit;
     min-width: 6rem;
     outline: 0;
     padding: 0.75rem;
+
+    &::placeholder {
+      color: var(--color-text-subtle);
+    }
 
     &:focus-visible {
       outline: 0;
@@ -376,9 +338,14 @@ mat-dialog-content {
 
 .results {
   border-top: 0.0625rem solid var(--color-border);
-  border-radius: 0 0 var(--course-card-radius) var(--course-card-radius);
+  border-radius: 0 0 var(--radius) var(--radius);
   max-height: 14rem;
   overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   mark {
     background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
@@ -428,20 +395,53 @@ mat-dialog-content {
   }
 }
 
+// The footer keeps its place under the scrolling content, so opening the teacher search can
+// never push the buttons out of the dialog.
+.dialog-footer {
+  align-items: center;
+  background-color: var(--color-bg-surface);
+  border-block-start: var(--border-width) solid var(--color-border);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.875rem 1.5rem;
+
+  &__hint {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    margin: 0;
+  }
+}
+
 .actions {
   display: flex;
-  justify-content: flex-end;
-  margin-top: auto;
-  padding-top: 0.5rem;
+  flex: none;
+  gap: 0.5rem;
+  position: relative;
+
+  .cancel-button {
+    background-color: transparent;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+    padding: 0.75rem 1.25rem;
+
+    &:hover {
+      border-color: var(--color-text-muted);
+    }
+  }
 
   .create-button {
-    border: 0;
     background-color: var(--color-accent);
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--color-on-accent);
     cursor: pointer;
     font: inherit;
     font-weight: 600;
-    border-radius: var(--radius-button);
-    color: var(--color-on-accent);
     padding: 0.75rem 1.25rem;
 
     &:hover:not(:disabled) {
@@ -462,26 +462,13 @@ mat-dialog-content {
 }
 
 @media (width <= 48rem) {
-  .dialog-columns {
-    grid-template-columns: minmax(0, 1fr);
+  .dialog-footer {
+    align-items: stretch;
+    flex-direction: column-reverse;
+    gap: 0.75rem;
   }
 
-  .preview {
-    border-bottom: var(--border-width) solid var(--color-border);
-    border-right: 0;
-    padding: 0.75rem;
-  }
-
-  .dialog-shell::before {
-    display: none;
-  }
-
-  .preview__image {
-    height: 8rem;
-    width: 8rem;
-  }
-
-  mat-dialog-content {
-    max-height: 46rem;
+  .actions {
+    justify-content: flex-end;
   }
 }

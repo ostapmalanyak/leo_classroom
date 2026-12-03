@@ -1,66 +1,60 @@
-// Only the flow variants take room. Every other variant overlays the layout, and its element exists
-// whether or not it is loading, so showing and hiding the bar never moves anything.
+// No variant takes room in the layout, so showing and hiding a bar never moves anything.
 
-:host {
-  display: block;
-}
-
-/* page: always zero high, the bar hangs over whatever follows it. */
+/* page: drawn by the shell at the top of the page (see `top`), so the element itself is empty. */
 :host(.loading-bar-host--page) {
-  position: relative;
-  block-size: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* edge: pinned to the bottom of the nearest positioned ancestor (the `.loading-edge` container). */
-:host(.loading-bar-host--edge) {
-  position: absolute;
-  inset-inline: var(--loading-edge-inset, 0);
-  inset-block-end: var(--loading-edge-offset, 0);
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* A flow bar that is not loading takes no room, so it adds no gap in a flex or grid parent either. */
-:host(.loading-bar-host--flow:empty) {
   display: none;
 }
 
+/*
+ * top: the shell's bar for every page wait. The element is zero high and sits where the page starts; the bar
+ * hangs in the middle of the space above it (the top padding of the page), with the same room to the
+ * navigation as to the page on every page. Sticky, so it stays there while the page scrolls.
+ */
+:host(.loading-bar-host--top) {
+  position: sticky;
+
+  // 0: a sticky box is placed inside the scroll container's padding, which is the room the bar hangs in.
+  inset-block-start: 0;
+  z-index: 5;
+  display: block;
+  block-size: 0;
+  pointer-events: none;
+}
+
+/*
+ * slot: a row of its own in the section it belongs to, as wide as the section, with clear room to what is
+ * above it. It has its size while idle too, so the bar appearing moves nothing.
+ */
+:host(.loading-bar-host--slot) {
+  display: block;
+  block-size: var(--loading-bar-height);
+  margin-block-start: var(--space-2);
+}
+
+/*
+ * edge: along the top of the dialog that holds it (its `.loading-edge` root), clear of the corners, in the
+ * middle of the dialog's top padding like the page bar in the page's. A dialog whose top padding is not
+ * --space-5 sets --loading-edge-offset (and --loading-edge-inset for its side padding) to match.
+ */
+:host(.loading-bar-host--edge) {
+  position: absolute;
+  inset-block-start: var(--loading-edge-offset, calc((var(--space-5) - var(--loading-bar-height)) / 2));
+  inset-inline: var(--loading-edge-inset, var(--space-5));
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
 .loading-bar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
   inline-size: 100%;
 
   .mat-mdc-progress-bar {
-    --mdc-linear-progress-track-height: 0.25rem;
-    --mdc-linear-progress-active-indicator-height: 0.25rem;
+    --mdc-linear-progress-track-height: var(--loading-bar-height);
+    --mdc-linear-progress-active-indicator-height: var(--loading-bar-height);
 
     border-radius: var(--radius-pill);
     overflow: hidden;
   }
-}
-
-.loading-bar__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.loading-bar__message,
-.loading-bar__hint {
-  margin: 0;
-}
-
-.loading-bar__message {
-  color: var(--color-text-strong);
-  font-weight: var(--font-weight-medium);
-}
-
-.loading-bar__hint {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
 }
 
 .loading-bar__sr {
@@ -72,40 +66,21 @@
   white-space: nowrap;
 }
 
-.loading-bar--page {
+.loading-bar--top {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: calc((var(--loading-bar-height) + var(--page-padding-top)) / -2);
   inset-inline: 0;
-}
 
-.loading-bar--edge .mat-mdc-progress-bar {
-  --mdc-linear-progress-track-height: 0.1875rem;
-  --mdc-linear-progress-active-indicator-height: 0.1875rem;
-}
-
-/* inline: a waiting state for an action, with its message under the bar. */
-.loading-bar--inline {
-  padding-block: var(--space-2);
-
-  .mat-mdc-progress-bar {
-    --mdc-linear-progress-track-height: 0.375rem;
-    --mdc-linear-progress-active-indicator-height: 0.375rem;
-  }
-}
-
-/* compact: a thinner inline. */
-.loading-bar--compact {
-  gap: var(--space-1);
-
-  .mat-mdc-progress-bar {
-    --mdc-linear-progress-track-height: 0.1875rem;
-    --mdc-linear-progress-active-indicator-height: 0.1875rem;
-  }
-
-  .loading-bar__message {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-normal);
-    color: var(--color-text-muted);
+  // A strip of page background behind the bar, as high as the space it hangs in: on a scrolled page the
+  // content passes under it, and the bar keeps the same clear room above and below as at the top.
+  &::before {
+    position: absolute;
+    inset-block-start: calc((var(--page-padding-top) - var(--loading-bar-height)) / -2);
+    inset-inline: 0;
+    z-index: -1;
+    block-size: var(--page-padding-top);
+    background-color: var(--color-bg-body);
+    content: '';
   }
 }
 

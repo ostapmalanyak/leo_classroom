@@ -28,6 +28,12 @@ export class GitCredentialsNotice {
   /** True once the student asked for the banner to go away. */
   protected readonly hidden = signal(this.readHidden());
 
+  /**
+   * The banner stays out of the way once hidden, except for accounts in the backend's `Ui:AlwaysShow`, who
+   * are looking at it on purpose.
+   */
+  protected readonly folded = computed(() => this.hidden() && !this.me.fullView());
+
   /** Hides the banner, but keeps a small chip so it can come back. */
   protected hide(): void {
     this.hidden.set(true);

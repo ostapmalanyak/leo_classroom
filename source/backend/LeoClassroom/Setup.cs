@@ -47,6 +47,7 @@ public static class Setup
             app.MapNotificationEndpoints();
             app.MapMeEndpoints();
             app.MapGitSetupEndpoints();
+            app.MapPrankEndpoints();
             app.MapAuditEndpoints();
             app.MapLdapSyncEndpoints();
             app.MapForgejoHealthEndpoints();
