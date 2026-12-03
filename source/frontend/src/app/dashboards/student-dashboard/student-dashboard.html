@@ -85,7 +85,9 @@
         <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
           Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
         </a>
-        <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
+        @if (me.value()?.gitCredentialManaged === true) {
+          <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
+        }
       </div>
     </mat-card-content>
   </mat-card>
