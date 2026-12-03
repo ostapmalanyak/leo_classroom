@@ -1,4 +1,7 @@
-<div class="dialog-shell">
+<div class="dialog-shell loading-edge">
+  <!-- A dialog covers the page and its bar, so its own waits run along its top edge. -->
+  <app-loading-bar variant="edge" [loading]="avatarLoading() || submitting()"
+                   [message]="submitting() ? 'Creating the course' : 'Loading the course image'" />
   <header class="dialog-header">
     <div class="dialog-header__text">
       <h2 [id]="data.titleId">Create course</h2>

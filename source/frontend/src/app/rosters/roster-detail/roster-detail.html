@@ -71,7 +71,7 @@
 
     @if (isEditable()) {
       <aside class="roster-grid__side">
-        <section class="card-surface roster-card loading-edge">
+        <section class="card-surface roster-card">
           <h2 class="roster-card__title">Roster name</h2>
 
           <mat-form-field class="roster-name-field">
@@ -82,10 +82,10 @@
           <button class="btn btn--primary roster-save" type="button" [disabled]="saving()" (click)="handleRenameClicked()">
             {{ saving() ? 'Saving…' : 'Save' }}
           </button>
-          <app-loading-bar variant="edge" [loading]="saving()" message="Renaming the roster" />
+          <app-loading-bar [loading]="saving()" message="Renaming the roster" />
         </section>
 
-        <section class="card-surface roster-card roster-card--danger loading-edge">
+        <section class="card-surface roster-card roster-card--danger">
           <h2 class="roster-card__title">Danger zone</h2>
           <p class="roster-danger__text">Deleting a roster can't be undone.</p>
 
@@ -93,7 +93,7 @@
             <mat-icon aria-hidden="true">delete</mat-icon>
             <span>{{ deleting() ? 'Deleting…' : 'Delete roster' }}</span>
           </button>
-          <app-loading-bar variant="edge" [loading]="deleting()" message="Deleting the roster" />
+          <app-loading-bar [loading]="deleting()" message="Deleting the roster" />
         </section>
       </aside>
     }

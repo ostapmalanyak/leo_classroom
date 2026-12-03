@@ -99,7 +99,7 @@
         </p>
       } @else {
         <div class="rows">
-          <div class="row row--action loading-edge loading-edge--below">
+          <div class="row row--action">
             <div class="row__text">
               <span class="row__label">Replace the password</span>
               <span class="row__hint">
@@ -109,7 +109,7 @@
             <button mat-flat-button color="primary" [disabled]="loading() || resetting()" (click)="reset()">
               {{ resetting() ? 'Generating…' : 'Generate a new password' }}
             </button>
-            <app-loading-bar variant="edge" [loading]="resetting()" message="Generating a new git password" />
+            <app-loading-bar [loading]="resetting()" message="Generating a new git password" />
           </div>
         </div>
       }

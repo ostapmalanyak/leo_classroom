@@ -84,13 +84,17 @@
     <div class="assignment-list">
       @for (assignment of course.assignments; track assignment.id) {
         <div class="assignment">
-          <mat-card class="assignment-card loading-edge">
+          <mat-card class="assignment-card">
             <mat-card-content>
               <div class="assignment-heading">
                 <strong>{{ assignment.title }}</strong>
                 @if (assignment.pushed) {
                   <span class="assignment-pushed">{{ assignment.pushed }}</span>
                 }
+                <!-- The wait shows under the title, clear of the button and of the next card. The bar is zero high,
+                     so the card keeps its height when it comes and goes. -->
+                <app-loading-bar [loading]="accepting() === assignment.id || assignment.settingUp"
+                                 [message]="accepting() === assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
               </div>
               <!-- The remaining time has its own column, so it lines up with the action
                    instead of hanging below the title. -->
@@ -109,8 +113,6 @@
                 }
               </div>
             </mat-card-content>
-            <app-loading-bar variant="edge" [loading]="accepting() === assignment.id || assignment.settingUp"
-                             [message]="accepting() === assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
           </mat-card>
         </div>
       }

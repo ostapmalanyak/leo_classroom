@@ -181,6 +181,37 @@
   color: var(--color-on-accent);
 }
 
+// The red button of a destructive action. Its label never wraps: a two-line "Delete" reads as broken.
+.btn--danger {
+  flex: none;
+  border-color: var(--color-danger-solid);
+  background-color: var(--color-danger-solid);
+  color: var(--color-on-danger-solid);
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--color-danger-solid-hover);
+    background-color: var(--color-danger-solid-hover);
+    color: var(--color-on-danger-solid);
+  }
+
+  mat-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+  }
+
+  // Only a label longer than the screen is wide gets cut, and then with an ellipsis, never a second line.
+  max-inline-size: 100%;
+
+  > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 .btn--icon {
   width: var(--control-height);
   padding-inline: 0;
@@ -354,31 +385,10 @@
   justify-content: flex-end;
 }
 
-// A card, row or dialog that shows an `edge` loading bar along its bottom while an action runs.
-// The bar is positioned against it and stays clear of rounded corners.
+// A dialog that shows an `edge` loading bar along its top edge while it waits. Pages never do: their waits
+// all show in the one bar at the top of the page (see LoadingBar).
 .loading-edge {
   position: relative;
-}
-
-.assignment-card.loading-edge,
-.next-row.loading-edge,
-.card-surface.loading-edge,
-.dropbar.loading-edge,
-.starter-download.loading-edge {
-  --loading-edge-inset: var(--space-4);
-}
-
-// A lone button that shows its bar right under itself: the wrapper is exactly as wide as the button.
-.loading-edge-wrap {
-  --loading-edge-offset: calc(-1 * var(--space-2));
-
-  position: relative;
-  display: inline-block;
-}
-
-// For a row that ends at its last control: the bar hangs just below it instead of over it.
-.loading-edge--below {
-  --loading-edge-offset: calc(-1 * var(--space-2));
 }
 
 // Every label the student action takes (Accept, Accepting…, Setting up…, Open assignment) fits the same

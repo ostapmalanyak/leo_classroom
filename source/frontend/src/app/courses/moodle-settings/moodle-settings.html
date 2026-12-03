@@ -30,9 +30,9 @@
   </mat-form-field>
 </div>
 
-<span class="loading-edge-wrap">
+<span>
   <button mat-flat-button color="primary" [disabled]="loading() || saving()" (click)="save()">
     {{ saving() ? 'Saving…' : 'Save' }}
   </button>
-  <app-loading-bar variant="edge" [loading]="saving()" message="Saving the Moodle settings" />
+  <app-loading-bar [loading]="saving()" message="Saving the Moodle settings" />
 </span>

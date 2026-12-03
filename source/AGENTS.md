@@ -95,9 +95,15 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   untrusted HTML directly.
 - Every wait on the backend shows `<app-loading-bar>` (`app/shared/loading-bar`), never a raw
   `mat-progress-bar` or a spinner in a button; spinners are only for type-ahead searches. Showing it must
-  never move the layout: use `page` or `edge` (on a `.loading-edge` container) and put the status on the
-  button, not a message that pushes content down. A background poll
+  never move the layout. On a page every wait - loading, saving, accepting, searching, a card's action - is
+  the default `page` bar: put it anywhere in the template, the shell draws it at the top of the page. The one
+  exception is a wait that is the point of its section (setting up the repository under Accept): `slot` keeps
+  a row of its own there, as wide as the section. A dialog uses `edge`, first in its `.loading-edge` root. Put the status on the button
+  ("Accepting…"), not a message that pushes content down. A background poll
   passes `silentRequest()` (`core/services/loading-service.ts`) so it does not keep the global bar lit.
+- Every delete or remove confirmation is `ConfirmDeleteService.confirm()` (`app/shared/confirm-delete-dialog`):
+  heading, message, labels, icon and an optional `action` that runs while the dialog stays open. Do not add
+  another delete dialog. A red button elsewhere is `.btn .btn--danger`; its label never wraps.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname

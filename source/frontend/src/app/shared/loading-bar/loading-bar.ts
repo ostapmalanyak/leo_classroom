@@ -5,30 +5,31 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { LoadingService } from '../../../core/services/loading-service';
 
 /**
- * Only `inline` and `compact` take room in the layout; every other variant overlays it, so a bar that
- * comes and goes never moves the content around it.
+ * Where a wait shows. A bar that comes and goes never moves the content around it: only `slot` takes room,
+ * and it takes it whether or not it is loading.
  *
- * - `page` (default): a bare bar while a page or section loads. The element is always zero high: the
- *   bar hangs over the space below it.
- * - `edge`: a bare bar along the bottom edge of the nearest positioned ancestor, for an action on a card,
- *   row or dialog. Give that container the `loading-edge` class (see `_patterns.scss`) and say what is
+ * - `page` (default): every wait of a page - loading it, saving it, accepting, searching. The element itself
+ *   draws nothing: the shell draws one bar at the top of the page (`top`), so every page shows its waits in
+ *   the same place, with the same space around it, and it stays in view while the page scrolls. Say what is
  *   happening on the button itself ("Accepting…").
- * - `inline`: the bar with a message and hint, in the flow. Only where it replaces content of its own
- *   size, or where it is the whole content of a section that is loading.
- * - `compact`: a thinner `inline`.
- * - `global`: the hairline fixed to the top of the window; the app shell owns the only one.
+ * - `slot`: a wait that belongs to one section of the page and is better shown there, such as setting up the
+ *   student's repository under Accept: the bar is as wide as the section the repository details will fill.
+ *   The element keeps a row of its own (the bar and the space above it) even while idle, so nothing moves.
+ *   Use it only where the section is the point of the page; everything else is `page`.
+ * - `edge`: a wait inside a dialog, which covers the page and its bar. The bar runs along the top edge of the
+ *   dialog: put it first in the dialog's root and give that root the `loading-edge` class (`_patterns.scss`).
+ * - `top`: the bar the shell draws for the `page` waits. Only the app shell uses it.
+ * - `global`: the hairline fixed to the top of the window for waits nothing else shows; the shell owns it.
  */
-export type LoadingBarVariant = 'page' | 'edge' | 'inline' | 'compact' | 'global';
+export type LoadingBarVariant = 'page' | 'slot' | 'edge' | 'top' | 'global';
 
 /**
  * The one loading bar of the app. Every place that waits on the backend shows this, so the waits
  * look and read the same everywhere.
  *
  * ```html
- * <mat-card class="loading-edge">
- *   …<button [disabled]="publishing()">{{ publishing() ? 'Publishing…' : 'Publish' }}</button>
- *   <app-loading-bar variant="edge" [loading]="publishing()" label="Publishing the assignment" />
- * </mat-card>
+ * <button [disabled]="publishing()">{{ publishing() ? 'Publishing…' : 'Publish' }}</button>
+ * <app-loading-bar [loading]="publishing()" label="Publishing the assignment" />
  * ```
  */
 @Component({
@@ -37,29 +38,16 @@ export type LoadingBarVariant = 'page' | 'edge' | 'inline' | 'compact' | 'global
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.loading-bar-host--page]': "variant() === 'page'",
+    '[class.loading-bar-host--slot]': "variant() === 'slot'",
     '[class.loading-bar-host--edge]': "variant() === 'edge'",
-    '[class.loading-bar-host--flow]': "variant() === 'inline' || variant() === 'compact'",
+    '[class.loading-bar-host--top]': "variant() === 'top'",
     '[class.loading-bar-host--global]': "variant() === 'global'"
   },
   template: `
-    @if (visible()) {
-      <div [class]="'loading-bar loading-bar--' + variant()"
-           role="status" aria-live="polite">
-        <mat-progress-bar [mode]="mode()" [value]="clampedValue()"
-                          [attr.aria-label]="ariaLabel()" />
-        @if (showsText() && (message() || hint())) {
-          <div class="loading-bar__text">
-            @if (message(); as text) {
-              <p class="loading-bar__message">{{ text }}</p>
-            }
-            @if (hint(); as text) {
-              <p class="loading-bar__hint">{{ text }}</p>
-            }
-          </div>
-        } @else if (message(); as text) {
-          <!-- The overlaying variants have no room for text; screen readers still hear it. -->
-          <span class="loading-bar__sr">{{ text }}</span>
-        }
+    @if (visible() && variant() !== 'page') {
+      <div [class]="'loading-bar loading-bar--' + variant()" role="status" aria-live="polite">
+        <mat-progress-bar [mode]="mode()" [value]="clampedValue()" [attr.aria-label]="ariaLabel()" />
+        <span class="loading-bar__sr">{{ ariaLabel() }}</span>
       </div>
     }
   `,
@@ -71,11 +59,8 @@ export class LoadingBar {
   /** Whether the wait is on. Defaults to true, so a bar wrapped in its own `@if` needs no binding. */
   public readonly loading: InputSignal<boolean> = input(true);
 
-  /** What is happening, shown under the bar ("Setting up your repository…"). */
+  /** What is happening ("Setting up your repository"), read out to screen readers. */
   public readonly message: InputSignal<string | null | undefined> = input<string | null | undefined>(null);
-
-  /** A second, quieter line, typically how long the wait takes. */
-  public readonly hint: InputSignal<string | null | undefined> = input<string | null | undefined>(null);
 
   public readonly variant: InputSignal<LoadingBarVariant> = input<LoadingBarVariant>('page');
 
@@ -95,15 +80,20 @@ export class LoadingBar {
   protected readonly mode = computed(() => (this.value() ?? null) === null ? 'indeterminate' : 'determinate');
   protected readonly clampedValue = computed(() => Math.min(100, Math.max(0, this.value() ?? 0)));
   protected readonly ariaLabel = computed(() => this.label() || this.message() || 'Loading');
-  protected readonly showsText = computed(() => this.variant() === 'inline' || this.variant() === 'compact');
 
   public constructor() {
     const loadingService = inject(LoadingService);
     // While this bar is on, the global one stays away (see LoadingService). It claims from the moment it
     // is loading, not from when it appears: during its delay neither bar shows, which is what the delay is for.
     effect(onCleanup => {
-      if (this.variant() !== 'global' && this.loading()) {
+      if (this.variant() !== 'global' && this.variant() !== 'top' && this.loading()) {
         onCleanup(loadingService.claimLocal());
+      }
+    });
+    // A page bar is drawn by the shell, at the top of the page.
+    effect(onCleanup => {
+      if (this.variant() === 'page' && this.visible()) {
+        onCleanup(loadingService.claimPage(this.ariaLabel()));
       }
     });
     effect(() => {

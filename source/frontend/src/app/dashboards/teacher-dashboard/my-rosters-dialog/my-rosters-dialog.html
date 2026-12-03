@@ -1,4 +1,7 @@
-<div class="rosters-dialog">
+<div class="rosters-dialog loading-edge">
+  <!-- A dialog covers the page and its bar, so its own waits run along its top edge. -->
+  <app-loading-bar variant="edge" [loading]="loading() || creating()"
+                   [message]="creating() ? 'Creating the roster' : 'Loading your rosters'" />
   <header class="rosters-dialog__head">
     <span class="rosters-dialog__icon" aria-hidden="true">
       <mat-icon>groups</mat-icon>
@@ -12,9 +15,7 @@
     </button>
   </header>
 
-  @if (loading()) {
-    <app-loading-bar label="Loading your rosters" />
-  } @else {
+  @if (!loading()) {
     <ul class="rosters-dialog__list">
       @for (roster of rosters(); track roster.id) {
         <li>
@@ -29,13 +30,12 @@
       }
     </ul>
 
-    <div class="rosters-dialog__create loading-edge loading-edge--below">
+    <div class="rosters-dialog__create">
       <input class="input" type="text" placeholder="Name of the new roster" aria-label="Name of the new roster"
              [value]="name()" (input)="name.set($any($event.target).value)">
       <button class="btn btn--primary" type="button" [disabled]="creating()" (click)="create()">
         {{ creating() ? 'Creating…' : 'Create roster' }}
       </button>
-      <app-loading-bar variant="edge" [loading]="creating()" message="Creating the roster" />
     </div>
   }
 </div>

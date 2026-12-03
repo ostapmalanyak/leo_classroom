@@ -4,6 +4,38 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-03 — One delete dialog; one loading bar at the top of the page
+
+**Status:** accepted.
+
+Five delete/remove dialogs had grown apart (a red-filled button here, an outlined one there, the labels free to
+wrap), and the course settings tab deleted a course on the first click with no question at all. There is now one
+`ConfirmDeleteDialog`, opened through `ConfirmDeleteService`: Cancel on the left, the red button on the right,
+Cancel focused first so Enter does nothing. The labels never wrap; when the dialog is too narrow for both buttons
+they stack at full width, and only a label longer than the screen is cut, with an ellipsis. Checked with
+Playwright from 320 to 1280 px with long names, long labels, a running and a failing `action`.
+
+Waits used to show wherever their bar sat in the template: a page load at the top, a save or Accept along the
+bottom edge of its card or button row, squeezed against the next element, so the bar jumped between the top and
+the bottom of the page. Now every `page` bar only reports its wait to `LoadingService`, and the shell draws
+one bar at the top of the page: in the middle of the page's top padding (10 px to the navigation, 10 px to the
+page), sticky so it stays there while the page scrolls, over a strip of page background so scrolled content does
+not show around it. A dialog covers that bar, so its wait runs along the dialog's top, in the middle of the
+dialog's top padding in the same way. The `edge`-on-a-card, `inline` and `compact` placements are gone. The cost
+is that a card's wait no longer shows on the card itself; its button still says what is happening.
+
+One exception: accepting on the assignment page. The wait there is the page's whole next step, so its bar
+(`slot`) runs under the Accept button, as wide as the clone instructions that replace it, 20 px below the
+button. Its row is kept while idle, so nothing moves when it starts. The submissions page dropped its 300 ms bar
+delay (a quick load showed no bar at all) and stays hidden until its first load is done, so it no longer flashes
+"0 of 0 accepted".
+
+My Assignments asked for the course icons after its list had loaded, so its page bar was followed by the global
+bar. Both now load under the page bar. Lazy pages are preloaded (`PreloadAllModules`), so a first visit no longer
+shows the global bar for the download before the page shows its own.
+
+---
+
 ## 2026-12-02 — One account can always see the steps the app hides once they are done
 
 **Status:** accepted.
