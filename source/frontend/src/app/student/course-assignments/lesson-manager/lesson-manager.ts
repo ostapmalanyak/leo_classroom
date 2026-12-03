@@ -10,8 +10,16 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { CourseLesson, LessonManagerService, LessonParticipant } from '../../../../core/services/lesson-manager-service';
 import { SnackbarService } from '../../../../core/services/snackbar-service';
 
-const localInputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+// The date field is typed and read as "dd/mm/yyyy HH:mm", the order the school uses. The seconds are
+// optional because the picker behind the field can hand over either form.
+const whenFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm[:ss]");
 const localTimeZone = ZoneId.systemDefault();
+
+/** Turns the picker's "2026-12-10T09:30" into the text the field shows. */
+function toWhenText(pickerValue: string): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(pickerValue);
+  return parts === null ? '' : `${parts[3]}/${parts[2]}/${parts[1]} ${parts[4]}:${parts[5]}`;
+}
 
 /** How the student cards are laid out: two columns, three columns, or one row each. */
 type StudentView = 'big' | 'mid' | 'list';
@@ -86,8 +94,13 @@ export class LessonManager implements OnInit {
   protected async createLesson(): Promise<void> {
     const title = this.newTitle().trim();
     const heldAt = this.toInstant(this.newHeldAt());
-    if (title === '' || heldAt === null) {
-      this.snackbar.show('Enter a lesson title and date');
+    if (title === '') {
+      this.snackbar.show('Enter a lesson title');
+
+      return;
+    }
+    if (heldAt === null) {
+      this.snackbar.show('Pick the date and time of the lesson');
 
       return;
     }
@@ -133,8 +146,16 @@ export class LessonManager implements OnInit {
     const lessonId = this.selectedLessonId();
     const title = this.title().trim();
     const heldAt = this.toInstant(this.heldAt());
-    if (lessonId === null || title === '' || heldAt === null) {
-      this.snackbar.show('Enter a lesson title and date');
+    if (lessonId === null) {
+      return;
+    }
+    if (title === '') {
+      this.snackbar.show('Enter a lesson title');
+
+      return;
+    }
+    if (heldAt === null) {
+      this.snackbar.show('Pick the date and time of the lesson');
 
       return;
     }
@@ -276,11 +297,13 @@ export class LessonManager implements OnInit {
   }
 
   private toInstant(value: string): string | null {
-    if (value === '') {
+    // Dots and dashes are what people reach for when typing a date; they mean the same as a slash.
+    const text = value.trim().replace(/[.-]/g, '/').replace(/\s+/g, ' ');
+    if (text === '') {
       return null;
     }
     try {
-      return LocalDateTime.parse(value, localInputFormatter)
+      return LocalDateTime.parse(text, whenFormatter)
         .atZone(localTimeZone)
         .toInstant()
         .toString();
@@ -290,7 +313,35 @@ export class LessonManager implements OnInit {
   }
 
   private toLocalInput(instant: Instant): string {
-    return instant.atZone(localTimeZone).toLocalDateTime().format(localInputFormatter);
+    return instant.atZone(localTimeZone).toLocalDateTime().format(whenFormatter);
+  }
+
+  /** The date and the time are two boxes in one field, so each reads on its own. */
+  protected whenPart(value: string, part: 0 | 1): string {
+    const [date = '', time = ''] = value.split(/\s+/);
+    return part === 0 ? date : time;
+  }
+
+  protected setWhenPart(target: WritableSignal<string>, part: 0 | 1, value: string): void {
+    const [date = '', time = ''] = target().split(/\s+/);
+    target.set(part === 0 ? `${value.trim()} ${time}` : `${date} ${value.trim()}`);
+  }
+
+  /** The calendar beside the field opens the browser's own date picker, then writes its answer as text. */
+  protected openWhenPicker(picker: HTMLInputElement): void {
+    try {
+      picker.showPicker();
+    } catch {
+      // A browser without showPicker (or one that refuses it) still lets the field be typed into.
+      picker.focus();
+    }
+  }
+
+  protected pickWhen(target: WritableSignal<string>, picker: HTMLInputElement): void {
+    const text = toWhenText(picker.value);
+    if (text !== '') {
+      target.set(text);
+    }
   }
 
   private showWriteError(kind: 'forbidden' | 'not-found' | 'error', fallback: string): void {
