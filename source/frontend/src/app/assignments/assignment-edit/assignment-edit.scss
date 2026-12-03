@@ -558,19 +558,28 @@
   }
 }
 
+/* The label carries the outcome too, so nobody has to guess what an option leaves behind. */
 .zip-preview {
   display: grid;
   gap: 1rem;
 }
 
+/* The uploaded file is a card of its own: the archive icon, its name, and what is inside it. */
 .zip-preview__head {
   align-items: center;
+  background-color: var(--color-bg-input);
+  border-radius: var(--radius-card);
   display: flex;
   gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
 .zip-preview__icon {
-  color: var(--color-text-muted);
+  color: var(--color-accent);
+  flex: none;
+  font-size: 1.75rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
 }
 
 .zip-preview__text {
@@ -580,13 +589,15 @@
 
 .zip-preview__name {
   color: var(--color-text-strong);
+  font-size: 1rem;
+  font-weight: 600;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .zip-preview__meta {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: 0.875rem;
   margin: 0;
 }
 
@@ -939,6 +950,8 @@
   border-radius: var(--radius-card);
   background-color: var(--color-bg-input);
   transition: border-color var(--transition), background-color var(--transition);
+  /* The whole bar opens the chooser, not only the Browse button inside it. */
+  cursor: pointer;
 
   &:focus-within {
     border-color: var(--color-input-border);
@@ -972,6 +985,11 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
   color: var(--color-text-subtle);
+}
+
+/* Nothing can be typed in a download-only bar, so it should not look like a field either. */
+.dropbar__input[readonly] {
+  cursor: pointer;
 }
 
 .dropbar__input {
