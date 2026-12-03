@@ -7,17 +7,14 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTabsModule } from '@angular/material/tabs';
-import { firstValueFrom } from 'rxjs';
 import { Instant } from '@js-joda/core';
 import { CourseDetail } from '../../course-detail/course-detail';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { pollWhilePending } from '../../../core/util/provisioning-poll';
-import { DeleteAssignmentDialog } from '../../assignments/delete-assignment-dialog/delete-assignment-dialog';
-import { RemoveParticipantDialog } from './remove-participant-dialog/remove-participant-dialog';
+import { ConfirmDeleteService } from '../../shared/confirm-delete-dialog/confirm-delete-dialog';
 import { AssignmentService, DeadlineKind, SubmissionStatus } from '../../../core/services/assignment-service';
 import {
   CourseParticipant, CourseService, CourseTeacherParticipant
@@ -122,7 +119,7 @@ export class CourseAssignments implements OnInit {
   protected readonly session = inject(SessionService);
   private readonly snackbar = inject(SnackbarService);
   private readonly clock = inject(NowService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDelete = inject(ConfirmDeleteService);
 
   /** Bound from the route parameter (withComponentInputBinding). */
   public readonly courseId = input.required<string>();
@@ -494,15 +491,12 @@ export class CourseAssignments implements OnInit {
   }
 
   protected async deleteAssignment(assignment: CourseAssignment): Promise<void> {
-    const confirmation = this.dialog.open(DeleteAssignmentDialog, {
-      width: '26rem',
-      maxWidth: '92%',
-      ariaLabelledBy: 'delete-assignment-title',
-      ariaModal: true,
-      data: { title: assignment.title }
+    const confirmed = await this.confirmDelete.confirm({
+      name: assignment.title,
+      message: 'The assignment and its student submissions, associated repositories, and starter archive '
+        + 'will be permanently deleted. This cannot be undone.'
     });
-    const confirmed = await firstValueFrom(confirmation.afterClosed());
-    if (confirmed !== 'delete') {
+    if (!confirmed) {
       return;
     }
 
@@ -535,15 +529,17 @@ export class CourseAssignments implements OnInit {
   }
 
   protected async removeParticipant(participant: CourseParticipant): Promise<void> {
-    const confirmation = this.dialog.open(RemoveParticipantDialog, {
-      width: '26rem',
-      maxWidth: '92%',
-      ariaLabelledBy: 'remove-participant-title',
-      ariaModal: true,
-      data: { name: `${participant.firstName} ${participant.lastName}`, course: this.title() }
+    const name = `${participant.firstName} ${participant.lastName}`;
+    // The list closes up after each removal, so without the question clicking on the same spot took out one
+    // student after another.
+    const confirmed = await this.confirmDelete.confirm({
+      heading: `Remove ${name}?`,
+      message: `${name} will no longer see “${this.title()}” or its assignments. Their repositories are kept, `
+        + 'and you can add them back from the student search.',
+      confirmLabel: 'Remove from course',
+      icon: 'person_remove'
     });
-    const confirmed = await firstValueFrom(confirmation.afterClosed());
-    if (confirmed !== 'remove') {
+    if (!confirmed) {
       return;
     }
 

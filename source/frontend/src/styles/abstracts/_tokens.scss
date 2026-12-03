@@ -122,6 +122,11 @@ $viewport-height: 100dvh;
   --color-danger-border: #{$color-danger-border};
   --color-danger-text: #{$color-danger-text};
   --color-danger-strong: #{$color-danger-strong};
+
+  // The filled red of a destructive button (.btn--danger), its hover, and the label on it.
+  --color-danger-solid: #{$color-danger-bg};
+  --color-danger-solid-hover: #{$color-danger-border};
+  --color-on-danger-solid: #{$color-danger-text};
   --color-success-border: #{$color-success-border};
   --color-success-bg: #{$color-success-bg};
   --color-success-text: #{$color-success-text};
@@ -157,6 +162,7 @@ $viewport-height: 100dvh;
   --font-weight-medium: #{$font-weight-medium};
   --font-weight-semibold: #{$font-weight-semibold};
   --line-height-base: #{$line-height-base};
+  --loading-bar-height: 0.25rem;
   --space-1: #{$space-1};
   --space-2: #{$space-2};
   --space-3: #{$space-3};
@@ -378,6 +384,11 @@ $viewport-height: 100dvh;
   --color-danger-border: #cf222e;
   --color-danger-text: #82071e;
   --color-danger-strong: #b42318;
+
+  // The pale danger background would make a pink button; a destructive button stays red on the light page.
+  --color-danger-solid: #cf222e;
+  --color-danger-solid-hover: #a40e26;
+  --color-on-danger-solid: #fff;
   --color-success-bg: #dafbe1;
   --color-success-border: #4ac26b;
   --color-success-text: #116329;

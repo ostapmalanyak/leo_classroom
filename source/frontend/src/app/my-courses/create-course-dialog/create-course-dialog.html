@@ -1,4 +1,7 @@
-<div class="dialog-shell">
+<div class="dialog-shell loading-edge">
+  <!-- A dialog covers the page and its bar, so its own waits run along its top edge. -->
+  <app-loading-bar variant="edge" [loading]="avatarLoading() || submitting()"
+                   [message]="submitting() ? 'Creating the course' : 'Loading the course image'" />
   <header class="dialog-header">
     <h2 mat-dialog-title [id]="data.titleId">Create Course</h2>
     <button mat-icon-button type="button" aria-label="Close dialog" mat-dialog-close>
@@ -16,7 +19,6 @@
           @if (avatarUrl(); as url) {
             <img [src]="url" [alt]="previewName() + ' course image'">
           }
-          <app-loading-bar variant="edge" [loading]="avatarLoading()" label="Loading the course image" />
           <button class="preview__shuffle" mat-icon-button type="button" aria-label="New icon"
                   matTooltip="New icon" (click)="refreshAvatar()">
             <mat-icon>refresh</mat-icon>
@@ -138,11 +140,10 @@
           }
         </div>
 
-        <div class="actions loading-edge loading-edge--below">
+        <div class="actions">
           <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
             {{ submitting() ? 'Creating…' : 'Create' }}
           </button>
-          <app-loading-bar variant="edge" [loading]="submitting()" message="Creating the course" />
         </div>
       </section>
     </div>

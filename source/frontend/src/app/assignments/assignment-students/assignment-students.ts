@@ -72,8 +72,8 @@ export class AssignmentStudents implements OnInit {
 
   protected readonly DeadlineKind = DeadlineKind;
 
-  /** Only a load that actually takes a moment earns a bar; anything faster would just flash. */
-  protected readonly barDelayMs = 300;
+  /** The first load is done; until then the page is hidden, so no count shows before the students are known. */
+  protected readonly loaded: WritableSignal<boolean> = signal(false);
 
   protected readonly studentUrl = computed(() => `${window.location.origin}/my-assignments/${this.id()}`);
   protected readonly title = computed(() => this.assignment()?.title ?? '');
@@ -129,8 +129,13 @@ export class AssignmentStudents implements OnInit {
 
   public async ngOnInit(): Promise<void> {
     this.loading.set(true);
-    await this.loadAssignment();
-    await this.reload();
+    try {
+      await this.loadAssignment();
+      await this.reload();
+    } finally {
+      this.loading.set(false);
+      this.loaded.set(true);
+    }
   }
 
   protected async copyLink(): Promise<void> {

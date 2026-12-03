@@ -1,8 +1,10 @@
-<app-loading-bar [loading]="loading()" [delay]="barDelayMs" label="Loading the submissions" />
+<app-loading-bar [loading]="loading()" label="Loading the submissions" />
 
-<div class="page">
+<!-- Hidden, not removed, until the first load is done: the counts read "0 of 0 accepted" until the students
+     are known, and everything appears at once instead. -->
+<div class="page" [style.visibility]="loaded() ? null : 'hidden'">
 
-  <header class="head loading-edge loading-edge--below">
+  <header class="head">
     <div class="head__text">
       <h1>{{ title() }}</h1>
       @if (courseTitle(); as course) {
@@ -28,7 +30,7 @@
         </button>
       </mat-menu>
     </div>
-    <app-loading-bar variant="edge" [loading]="sharing()" message="Sharing the assignment to other courses" />
+    <app-loading-bar [loading]="sharing()" message="Sharing the assignment to other courses" />
   </header>
 
   @if (deadline(); as due) {
@@ -64,7 +66,7 @@
 
         <ul class="rows">
           @for (row of acceptedRows(); track row.studentId) {
-            <li class="row loading-edge">
+            <li class="row">
               <span class="row__avatar" aria-hidden="true">{{ row.initials }}</span>
 
               <span class="row__text">
@@ -101,7 +103,7 @@
                   {{ row.acceptanceId !== null && openingPr() === row.acceptanceId ? 'Opening…' : action.label }}
                 </button>
               }
-              <app-loading-bar variant="edge" [loading]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
+              <app-loading-bar [loading]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
                                message="Opening the review pull request" />
 
               <button type="button" class="btn btn--icon" [matMenuTriggerFor]="rowMenu"

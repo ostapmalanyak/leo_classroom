@@ -4,6 +4,9 @@
 }
 
 .dialog-shell {
+  // The loading bar sits in the middle of the header's top padding.
+  --loading-edge-offset: calc((1rem - var(--loading-bar-height)) / 2);
+
   background-color: var(--color-bg-surface);
   border-radius: var(--course-card-radius);
   overflow: visible;

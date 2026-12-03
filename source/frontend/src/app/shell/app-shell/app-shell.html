@@ -96,6 +96,8 @@
   </mat-menu>
 
   <main class="shell-content container">
+    <!-- Every wait of the page (its `page` loading bars) shows here, at the top, the same on every page. -->
+    <app-loading-bar variant="top" [loading]="loading.showsPage()" [label]="loading.pageLabel()" />
     <router-outlet></router-outlet>
   </main>
 
