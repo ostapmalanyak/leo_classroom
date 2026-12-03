@@ -176,16 +176,7 @@ h1 {
   color: var(--color-warning-text);
 }
 
-/* 2 — running: the same thin flat track the rest of the app uses for progress. */
-
-.export__bar {
-  --mdc-linear-progress-track-height: 0.375rem;
-  --mdc-linear-progress-active-indicator-height: 0.375rem;
-
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  transition: opacity var(--transition);
-}
+/* 2 — running: the bar is the shared app-loading-bar. */
 
 .export__status {
   display: flex;
@@ -255,8 +246,7 @@ h1 {
 /* A reader who asked for less motion gets the state, not the sweep. */
 @media (prefers-reduced-motion: reduce) {
   .snapshot__option,
-  .snapshot__check,
-  .export__bar {
+  .snapshot__check {
     transition: none;
   }
 }

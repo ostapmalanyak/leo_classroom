@@ -1,6 +1,4 @@
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 @if (course(); as c) {
   <div class="settings">
@@ -44,11 +42,12 @@
       </dl>
     </section>
 
-    <div class="settings-actions">
+    <div class="settings-actions loading-edge loading-edge--below">
       <button mat-stroked-button color="warn" (click)="handleDeleteClicked()">Delete course</button>
       <button mat-flat-button color="primary" [disabled]="saving()" (click)="handleSaveClicked()">
-        Save changes
+        {{ saving() ? 'Saving…' : 'Save changes' }}
       </button>
+      <app-loading-bar variant="edge" [loading]="saving()" message="Saving the course" />
     </div>
   </div>
 }

@@ -116,7 +116,8 @@ internal sealed class DeletionCascade(
         {
             if (resource.StarterTemplateRepoUrl is not null)
             {
-                if (!TryReadLocalRepo(resource.StarterTemplateRepoUrl, out string owner, out string repo))
+                if (ForgejoRepoUrl.TryParseLocal(resource.StarterTemplateRepoUrl, forgejoSettings.Value) is not
+                    { } template)
                 {
                     templateFailures++;
                     logger.LogWarning("Cannot safely identify archive starter repository at {Url}",
@@ -124,14 +125,14 @@ internal sealed class DeletionCascade(
                 }
                 else
                 {
-                    OneOf<Success, ForgejoError> deleted = await forgejo.DeleteRepoAsync(owner, repo);
+                    OneOf<Success, ForgejoError> deleted = await forgejo.DeleteRepoAsync(template.Owner, template.Name);
                     deleted.Switch(
                         success => deletedTemplates++,
                         error =>
                         {
                             templateFailures++;
                             logger.LogWarning("Deleting starter repo {Owner}/{Repo} failed: {Reason}",
-                                              owner, repo, error.Reason);
+                                              template.Owner, template.Name, error.Reason);
                         });
                 }
             }
@@ -186,32 +187,5 @@ internal sealed class DeletionCascade(
         int deletedRows = await uow.CourseRepository.DeleteByIdsAsync(courseIds);
 
         return result.Plus(new CascadeResult(deletedRows, 0, 0, 0, orgs.Count - orgFailures, orgFailures));
-    }
-
-    private bool TryReadLocalRepo(string url, out string owner, out string repo)
-    {
-        owner = string.Empty;
-        repo = string.Empty;
-        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? candidate)
-            || !Uri.TryCreate(forgejoSettings.Value.BaseUrl, UriKind.Absolute, out Uri? forgejoUri)
-            || !string.Equals(candidate.Authority, forgejoUri.Authority, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        string[] segments = candidate.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length != 2)
-        {
-            return false;
-        }
-
-        owner = Uri.UnescapeDataString(segments[0]);
-        repo = Uri.UnescapeDataString(segments[1]);
-        if (repo.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
-        {
-            repo = repo[..^4];
-        }
-
-        return owner.Length > 0 && repo.Length > 0;
     }
 }

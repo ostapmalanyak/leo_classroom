@@ -196,6 +196,16 @@
   margin: 0;
 }
 
+// The other courses a new assignment is created in.
+.course-picks {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
 // Segmented controls (deadline kind, snapshot mode).
 .segmented {
   display: flex;
@@ -346,24 +356,15 @@
   color: var(--color-text-muted);
 }
 
-// The lifecycle switch.
-.switch-row {
-  align-items: center;
-  cursor: pointer;
-  display: flex;
-  gap: var(--space-4);
-  justify-content: space-between;
-
-  strong {
-    display: block;
-    font-weight: var(--font-weight-medium);
-  }
-}
-
 .edit-nav {
   display: flex;
   gap: var(--space-2);
   justify-content: space-between;
+
+  // Save, Saving…, Creating… and Publishing… take the same room.
+  .btn--primary {
+    min-inline-size: 7.5rem;
+  }
 }
 
 // The summary panel.

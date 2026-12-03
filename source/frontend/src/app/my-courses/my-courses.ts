@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -33,7 +33,7 @@ interface CourseTile {
 
 @Component({
   selector: 'app-my-courses',
-  imports: [RouterLink, MatProgressBar, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [RouterLink, LoadingBar, MatButtonModule, MatIconModule, MatMenuModule],
   templateUrl: './my-courses.html',
   styleUrl: './my-courses.scss'
 })

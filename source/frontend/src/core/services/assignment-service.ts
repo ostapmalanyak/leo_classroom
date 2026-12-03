@@ -4,6 +4,7 @@ import { firstValueFrom, map, Observable } from 'rxjs';
 import { z } from 'zod';
 import { BackendServiceBase } from './backend-service-base';
 import { InstantSchema } from '../util/zod-schemas';
+import { silentRequest } from './loading-service';
 
 export type WriteResult<T> = T | 'forbidden' | 'not-found' | 'conflict' | null;
 export type ActionResult = 'ok' | 'forbidden' | 'not-found' | 'conflict' | null;
@@ -116,6 +117,11 @@ export class AssignmentService extends BackendServiceBase {
     return this.action(this.http.post(this.buildUrl(`${id}/publish`), {}));
   }
 
+  /** Puts an independent copy into each of the courses; either every course gets one or none does. */
+  public async share(id: number, courseIds: number[]): Promise<ActionResult> {
+    return this.action(this.http.post(this.buildUrl(`${id}/share`), { courseIds }));
+  }
+
   public async remove(id: number): Promise<ActionResult> {
     return this.action(this.http.delete(this.buildUrl(`${id}`)));
   }
@@ -141,9 +147,11 @@ export class AssignmentService extends BackendServiceBase {
     }
   }
 
-  public async listMine(): Promise<StudentAssignmentList | null> {
+  /** `silent` keeps a background poll off the global loading bar. */
+  public async listMine(silent = false): Promise<StudentAssignmentList | null> {
     try {
-      const response = await firstValueFrom(this.http.get<unknown>(this.buildUrl('mine')));
+      const response = await firstValueFrom(
+        this.http.get<unknown>(this.buildUrl('mine'), silent ? silentRequest() : {}));
 
       return studentListZod.parse(response);
     } catch (error) {
@@ -164,9 +172,11 @@ export class AssignmentService extends BackendServiceBase {
     }
   }
 
-  public async getSubmission(id: number): Promise<Submission | 'forbidden' | null> {
+  /** `silent` keeps a background poll off the global loading bar. */
+  public async getSubmission(id: number, silent = false): Promise<Submission | 'forbidden' | null> {
     try {
-      const response = await firstValueFrom(this.http.get<unknown>(this.buildUrl(`${id}/submission`)));
+      const response = await firstValueFrom(
+        this.http.get<unknown>(this.buildUrl(`${id}/submission`), silent ? silentRequest() : {}));
 
       return submissionZod.parse(response);
     } catch (error) {
@@ -376,7 +386,12 @@ const commitAnalyticsZod = z.object({
   commits: z.object({
     sha: z.string(),
     at: InstantSchema,
-    late: z.boolean()
+    late: z.boolean(),
+    message: z.string(),
+    files: z.object({
+      path: z.string(),
+      status: z.string().nullable()
+    }).array()
   }).array()
 });
 export type CommitAnalytics = z.infer<typeof commitAnalyticsZod>;
