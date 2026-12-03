@@ -106,8 +106,9 @@ the teacher could already perform in the web app, authorized by the backend the 
 - Device-code login against Keycloak; the token cache is written with owner-only permissions.
 - `CliConfig.ExpectedApiVersion` is checked against `/api/version` at startup, and the CLI refuses to
   run against an incompatible backend. Bump both when the contract changes.
-- git talks to Forgejo over HTTPS with the password issued by the web app. No token is ever embedded in a
-  remote URL or written to a log.
+- git talks to Forgejo over HTTPS with the school's LDAP password when an external Forgejo login source is
+  configured; otherwise the web app issues a separate password. No credential is embedded in a remote URL
+  or written to a log.
 
 ## Deployment
 

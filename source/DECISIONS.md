@@ -4,6 +4,30 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-02 — Git HTTPS authenticates against the school LDAP directory
+
+**Status:** accepted.
+
+Forgejo's browser reverse-proxy authentication is not Git authentication. Git over HTTPS uses Forgejo's LDAP
+authentication source, configured from the same directory connection used by the backend's LDAP sync. One
+source searches from `LDAP_BASE_DN` with the IF-number username filter so both students and teachers use the
+same Forgejo source id. The LDAP bind password is entered through Forgejo's HTTPS administration UI, never
+passed as a command-line argument or through Leo Classroom.
+
+`FORGEJO_AUTH_SOURCE_ID` switches the backend away from app-generated passwords. During each LDAP sync,
+existing Forgejo users are explicitly patched to that source id as well as having their directory-derived
+name updated; new accounts are created against it. Setting the id back to zero and syncing rebinds them to
+local Forgejo accounts.
+
+The initial source setup and id selection are a deployment operation (DEPLOY.md §7), because the source id
+is assigned by Forgejo and the bind password must not be exposed in a command line. The application never
+receives a student's school password.
+
+**What would change it:** the school no longer exposing the shared LDAP directory to this deployment, or a
+Forgejo version that supports direct integration with the existing Keycloak client without a second client.
+
+---
+
 ## 2026-12-02 — Forgejo supports both HTTPS and SSH for user Git operations
 
 **Status:** accepted.
@@ -554,7 +578,7 @@ and the file sink can go, along with the bind mount.
 
 ## 2026-08-31 — Forgejo accounts get an app-managed password instead of SSO
 
-**Status:** accepted for the proof of concept, deliberately temporary.
+**Status:** superseded by "Git HTTPS authenticates against the school LDAP directory" above.
 
 ### What we do
 
