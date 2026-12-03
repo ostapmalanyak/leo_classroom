@@ -6,14 +6,14 @@ import { MatInput } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
 import { MatButton } from '@angular/material/button';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { AuditAction, AuditEvent, AuditService } from '../../../core/services/audit-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 
 @Component({
   selector: 'app-audit-log',
   imports: [
-    FormsModule, MatTableModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatButton, MatProgressBar
+    FormsModule, MatTableModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatButton, LoadingBar
   ],
   templateUrl: './audit-log.html',
   styleUrl: './audit-log.scss'

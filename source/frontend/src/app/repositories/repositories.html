@@ -2,9 +2,7 @@
   <h1>Repositories</h1>
 </div>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" label="Loading your repositories" />
 
 @if (failed()) {
   <div class="empty card-surface" role="alert">
@@ -23,7 +21,7 @@
     } @else {
       <ul class="next-list">
         @for (repo of starters(); track repo.fullName) {
-          <li class="next-row repo-row repo-row--starter">
+          <li class="next-row repo-row repo-row--starter loading-edge">
             @if (course(repo); as course) {
               <a class="repo-row__lead" [routerLink]="['/my-assignments/course', course.courseId]"
                  [matTooltip]="course.courseTitle" [attr.aria-label]="'Open course ' + course.courseTitle">
@@ -55,6 +53,7 @@
                     [attr.aria-label]="'Delete ' + repo.fullName" (click)="confirmDelete(repo)">
               <mat-icon aria-hidden="true">delete</mat-icon>
             </button>
+            <app-loading-bar variant="edge" [loading]="isExtending(repo)" message="Keeping the repository another year" />
           </li>
         }
       </ul>

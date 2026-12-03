@@ -60,9 +60,7 @@
         [selectedIndex]="selectedTab()"
         (selectedIndexChange)="selectedTab.set($event)">
         <mat-tab label="Course">
-          @if (loading()) {
-            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-          }
+          <app-loading-bar [loading]="loading()" label="Loading the course" />
 
           @if (session.isTeacher()) {
             <div class="course-grid create-assignment-grid">
@@ -81,7 +79,7 @@
           }
 
           <ng-template #assignmentCard let-assignment>
-            <mat-card class="assignment-card">
+            <mat-card class="assignment-card loading-edge">
               <mat-card-content>
                 <div class="assignment-heading">
                   <strong>{{ assignment.title }}</strong>
@@ -104,17 +102,25 @@
                       <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">Delete assignment</button>
                     </mat-menu>
                   } @else {
-                    <span>{{ assignment.accepted ? (assignment.status ?? 'Accepted') : 'Not accepted yet' }}</span>
+                    @if (assignment.accepted && assignment.status === SubmissionStatus.Provisioning) {
+                      <span>Setting up your repository…</span>
+                    } @else {
+                      <span>{{ assignment.accepted ? (assignment.status ?? 'Accepted') : 'Not accepted yet' }}</span>
+                    }
                     <a mat-button [routerLink]="['/my-assignments', assignment.id]">Open assignment</a>
                   }
                 </div>
               </mat-card-content>
+              <app-loading-bar variant="edge"
+                               [loading]="deleting() === assignment.id
+                                 || (!session.isTeacher() && assignment.accepted && assignment.status === SubmissionStatus.Provisioning)"
+                               [message]="deleting() === assignment.id ? 'Deleting the assignment' : 'Setting up your repository'" />
             </mat-card>
           </ng-template>
 
           <!-- A hidden assignment says when it is due; when students get to see it is in the heading above it. -->
           <ng-template #hiddenCard let-assignment>
-            <mat-card class="assignment-card">
+            <mat-card class="assignment-card loading-edge">
               <mat-card-content>
                 <div class="assignment-heading">
                   <strong>{{ assignment.title }}</strong>
@@ -128,7 +134,11 @@
                   </span>
                 </div>
                 <div class="assignment-details">
-                  <button type="button" class="btn btn--primary" (click)="publish(assignment.id)">Publish now</button>
+                  <button type="button" class="btn btn--primary publish-action"
+                          [disabled]="publishing() === assignment.id || deleting() === assignment.id"
+                          (click)="publish(assignment.id)">
+                    {{ publishing() === assignment.id ? 'Publishing…' : 'Publish now' }}
+                  </button>
                   <button type="button" class="btn btn--icon" [matMenuTriggerFor]="hiddenMenu"
                           [attr.aria-label]="'More actions for ' + assignment.title">
                     <mat-icon aria-hidden="true">more_horiz</mat-icon>
@@ -140,6 +150,8 @@
                   </mat-menu>
                 </div>
               </mat-card-content>
+              <app-loading-bar variant="edge" [loading]="publishing() === assignment.id || deleting() === assignment.id"
+                               [message]="publishing() === assignment.id ? 'Publishing the assignment' : 'Deleting the assignment'" />
             </mat-card>
           </ng-template>
 
@@ -223,9 +235,7 @@
         @if (!session.isTeacher()) {
           <!-- Overview holds the states a student cares about: to do, pushed and past due. -->
           <mat-tab label="Overview">
-            @if (loading()) {
-              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-            }
+            <app-loading-bar [loading]="loading()" label="Loading your assignments" />
 
             @if (assignments().length > 0) {
               <div class="tabs tabs--compact status-tabs" role="tablist" aria-label="Assignment status">
@@ -247,7 +257,7 @@
             <div class="assignments">
               @for (row of visibleStudentRows(); track row.id) {
                 <div class="assignment">
-                  <mat-card class="assignment-card">
+                  <mat-card class="assignment-card loading-edge">
                     <mat-card-content>
                       <div class="assignment-heading">
                         <strong>{{ row.title }}</strong>
@@ -261,15 +271,19 @@
                         {{ row.due }}
                       </span>
                       <div class="assignment-details">
-                        @if (row.accepted) {
-                          <a class="btn btn--secondary" [routerLink]="['/my-assignments', row.id]">Open assignment</a>
+                        @if (accepting() === row.id) {
+                          <button class="btn btn--secondary assignment-action" type="button" disabled>Accepting…</button>
+                        } @else if (row.settingUp) {
+                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">Setting up…</a>
+                        } @else if (row.accepted) {
+                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">Open assignment</a>
                         } @else {
-                          <button class="btn btn--secondary" type="button"
-                                  [disabled]="accepting() === row.id"
-                                  (click)="accept(row)">Accept</button>
+                          <button class="btn btn--secondary assignment-action" type="button" (click)="accept(row)">Accept</button>
                         }
                       </div>
                     </mat-card-content>
+                    <app-loading-bar variant="edge" [loading]="accepting() === row.id || row.settingUp"
+                                     [message]="accepting() === row.id ? 'Accepting the assignment' : 'Setting up your repository'" />
                   </mat-card>
                 </div>
               }
@@ -289,16 +303,19 @@
               }
             </div>
 
-            <div class="overview">
-              <a mat-button [routerLink]="['/my-assignments']" [queryParams]="{ course: courseId() }">
-                Open in My Assignments
-              </a>
-            </div>
+            <!-- Only once the list is there, or it would be pushed down when the cards arrive. -->
+            @if (!loading()) {
+              <div class="overview">
+                <a mat-button [routerLink]="['/my-assignments']" [queryParams]="{ course: courseId() }">
+                  Open in My Assignments
+                </a>
+              </div>
+            }
           </mat-tab>
         }
         <mat-tab label="Participants">
           @if (loading()) {
-            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            <app-loading-bar label="Loading participants" />
           } @else {
             <section class="participant-section">
               <h2 class="section-heading">Co-teacher</h2>
@@ -326,9 +343,7 @@
                     <input matInput placeholder="Name or username" [ngModel]="teacherSearchTerm()"
                            (ngModelChange)="handleTeacherSearchChange($event)">
                   </mat-form-field>
-                  @if (teacherSearching()) {
-                    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-                  }
+                  <app-loading-bar [loading]="teacherSearching()" label="Searching teachers" />
                   @if (teacherSearchResults().length > 0) {
                     <div class="search-results">
                       @for (teacher of teacherSearchResults(); track teacher.id) {
@@ -400,9 +415,7 @@
                     <input matInput placeholder="Name or username" [ngModel]="studentSearchTerm()"
                            (ngModelChange)="handleStudentSearchChange($event)">
                   </mat-form-field>
-                  @if (studentSearching()) {
-                    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-                  }
+                  <app-loading-bar [loading]="studentSearching()" label="Searching students" />
                   @if (studentSearchResults().length > 0) {
                     <div class="search-results">
                       @for (student of studentSearchResults(); track student.id) {

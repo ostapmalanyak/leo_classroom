@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RepositoryService } from '../../../core/services/repository-service';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 
 export interface DeleteRepositoryDialogData {
   readonly owner: string;
@@ -15,7 +15,7 @@ export interface DeleteRepositoryDialogData {
 /** Asks before a repository is deleted for good, and deletes it. Closes with true once it is gone. */
 @Component({
   selector: 'app-delete-repository-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatProgressSpinnerModule],
+  imports: [MatButtonModule, MatDialogModule, LoadingBar],
   templateUrl: './delete-repository-dialog.html',
   styleUrl: './delete-repository-dialog.scss'
 })

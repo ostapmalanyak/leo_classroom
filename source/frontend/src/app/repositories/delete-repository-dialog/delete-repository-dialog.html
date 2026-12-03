@@ -15,14 +15,11 @@
     }
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
+  <mat-dialog-actions class="loading-edge loading-edge--below" align="end">
     <button mat-button type="button" [disabled]="deleting()" (click)="close()">Cancel</button>
     <button mat-flat-button class="delete-dialog__confirm" type="button" [disabled]="deleting()" (click)="delete()">
-      @if (deleting()) {
-        <mat-progress-spinner mode="indeterminate" diameter="18" aria-label="Deleting"></mat-progress-spinner>
-      } @else {
-        Delete
-      }
+      {{ deleting() ? 'Deleting…' : 'Delete' }}
     </button>
+    <app-loading-bar variant="edge" [loading]="deleting()" message="Deleting the repository" />
   </mat-dialog-actions>
 </div>

@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';
 import { backendApiBaseUrl } from '../auth/auth-config';
+import { silentRequest } from './loading-service';
 
 /**
  * The caller's one-time git login setup.
@@ -38,10 +39,11 @@ export class GitSetupService {
   /** The app origin, not the API prefix: the done route is mounted outside /api. */
   private readonly origin = backendApiBaseUrl().replace(/\/api$/, '');
 
-  public async get(): Promise<GitSetup | null> {
+  /** `silent` keeps a background poll off the global loading bar. */
+  public async get(silent = false): Promise<GitSetup | null> {
     try {
       const response = await firstValueFrom(
-        this.http.get<unknown>(`${backendApiBaseUrl()}/me/git-setup`));
+        this.http.get<unknown>(`${backendApiBaseUrl()}/me/git-setup`, silent ? silentRequest() : {}));
 
       return gitSetupZod.parse(response);
     } catch (error) {

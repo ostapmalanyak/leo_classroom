@@ -5,9 +5,7 @@
   closer look where helpful — not a judgement about the student's work.
 </p>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" label="Loading commit activity" />
 
 @if (analytics(); as a) {
   <div class="cards">

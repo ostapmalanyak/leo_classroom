@@ -1,9 +1,8 @@
-<div class="page">
-  @if (showLoading()) {
-    <mat-progress-bar mode="indeterminate" />
-  }
+<app-loading-bar [loading]="loading()" [delay]="barDelayMs" label="Loading the submissions" />
 
-  <header class="head">
+<div class="page">
+
+  <header class="head loading-edge loading-edge--below">
     <div class="head__text">
       <h1>{{ title() }}</h1>
       @if (courseTitle(); as course) {
@@ -24,11 +23,12 @@
         <button type="button" mat-menu-item (click)="handleDownloadAllClicked()">Download all</button>
         <button type="button" mat-menu-item (click)="handleEditClicked()">Edit assignment</button>
         <!-- a copy would be born expired, so the server refuses it -->
-        <button type="button" mat-menu-item [disabled]="deadlinePassed()" (click)="handleShareClicked()">
-          {{ deadlinePassed() ? 'Share (deadline has passed)' : 'Share to other courses' }}
+        <button type="button" mat-menu-item [disabled]="deadlinePassed() || sharing()" (click)="handleShareClicked()">
+          {{ deadlinePassed() ? 'Share (deadline has passed)' : sharing() ? 'Sharing…' : 'Share to other courses' }}
         </button>
       </mat-menu>
     </div>
+    <app-loading-bar variant="edge" [loading]="sharing()" message="Sharing the assignment to other courses" />
   </header>
 
   @if (deadline(); as due) {
@@ -64,7 +64,7 @@
 
         <ul class="rows">
           @for (row of acceptedRows(); track row.studentId) {
-            <li class="row">
+            <li class="row loading-edge">
               <span class="row__avatar" aria-hidden="true">{{ row.initials }}</span>
 
               <span class="row__text">
@@ -95,10 +95,14 @@
               }
 
               @if (row.action; as action) {
-                <button type="button" class="btn btn--primary row__action" (click)="runAction(row)">
-                  {{ action.label }}
+                <button type="button" class="btn btn--primary row__action"
+                        [disabled]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
+                        (click)="runAction(row)">
+                  {{ row.acceptanceId !== null && openingPr() === row.acceptanceId ? 'Opening…' : action.label }}
                 </button>
               }
+              <app-loading-bar variant="edge" [loading]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
+                               message="Opening the review pull request" />
 
               <button type="button" class="btn btn--icon" [matMenuTriggerFor]="rowMenu"
                       [attr.aria-label]="'More actions for ' + row.name">
