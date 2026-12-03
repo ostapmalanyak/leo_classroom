@@ -50,8 +50,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "13kB",
-                  "maximumError": "16kB"
+                  "maximumWarning": "17kB",
+                  "maximumError": "18kB"
                 }
               ],
               "outputHashing": "all"

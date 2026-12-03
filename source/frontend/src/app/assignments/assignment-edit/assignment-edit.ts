@@ -1,4 +1,8 @@
-import { Component, computed, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
+import {
+  afterRenderEffect, Component, computed, ElementRef, inject, input, InputSignal, OnInit, signal, viewChild,
+  WritableSignal
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Duration, Instant, LocalDateTime, ZoneId } from '@js-joda/core';
@@ -10,10 +14,12 @@ import {
   StarterArchivePreview, StarterSourceKind,
 } from '../../../core/services/assignment-service';
 import { CourseOverview, CourseService } from '../../../core/services/course-service';
+import { IconStyleService } from '../../../core/services/icon-style-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { isHiddenNow } from '../../../core/util/assignment-state';
-import { CoursePicker } from '../../shared/course-picker/course-picker';
+import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
+import { FOLDER_ICONS } from './folder-icons';
 
 /** How many issues the form has: the summary and the save button use it. */
 type Issue = { message: string; field: 'title' | 'date' | 'time' | 'url' | 'publish' | 'archive' };
@@ -21,13 +27,13 @@ type Issue = { message: string; field: 'title' | 'date' | 'time' | 'url' | 'publ
 /** When students get to see the assignment. */
 type Visibility = 'now' | 'date' | 'manual';
 
-/** One line of the starter archive tree: a name with the depth it sits at. */
-interface ArchiveRow {
+/** One entry of the starter archive tree; folders carry their children. */
+interface ArchiveNode {
   path: string;
   name: string;
-  depth: number;
   folder: boolean;
-  icon: string;
+  kind: string;
+  children: ArchiveNode[];
 }
 
 const MAX_TITLE_LENGTH = 100;
@@ -40,7 +46,7 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CoursePicker],
+  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
@@ -48,6 +54,7 @@ export class AssignmentEdit implements OnInit {
   private readonly service = inject(AssignmentService);
   private readonly courses = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly iconStyle = inject(IconStyleService);
   private readonly router = inject(Router);
 
   public readonly id: InputSignal<string | undefined> = input<string>();
@@ -77,6 +84,8 @@ export class AssignmentEdit implements OnInit {
   protected readonly archiveUploadError: WritableSignal<string | null> = signal(null);
   protected readonly archiveConfirmed: WritableSignal<boolean> = signal(false);
   protected readonly archiveConfigured: WritableSignal<boolean> = signal(false);
+  /** Folders the reader closed; a path stays closed until it is opened again. */
+  protected readonly collapsed: WritableSignal<ReadonlySet<string>> = signal(new Set<string>());
   protected readonly archiveHasTemplate: WritableSignal<boolean> = signal(false);
   protected readonly readme: WritableSignal<string> = signal('');
   protected readonly autoDeleteEnabled: WritableSignal<boolean> = signal(false);
@@ -91,6 +100,62 @@ export class AssignmentEdit implements OnInit {
   /** The teacher's other courses: a new assignment can be created in them at the same time. */
   protected readonly otherCourses: WritableSignal<CourseOverview[]> = signal([]);
   protected readonly alsoIn: WritableSignal<number[]> = signal([]);
+
+  /** What the search box holds; the list narrows as it is typed. */
+  protected readonly shareQuery = signal('');
+
+  /**
+   * The rows the list can show: the search term against title and roster. The order is the one the
+   * courses arrived in, so ticking a row never reshuffles what is already on screen.
+   */
+  protected readonly shareMatches = computed(() => {
+    const term = this.shareQuery().trim().toLowerCase();
+
+    return this.otherCourses().filter(
+      course => term === '' || `${course.title} ${course.rosterName}`.toLowerCase().includes(term));
+  });
+
+  /** A list, not a page: thirty rows is enough to pick from, the search box does the rest. */
+  protected readonly shareRows = computed(() => this.shareMatches().slice(0, 30));
+
+  protected shareFootnote(): string {
+    const total = this.shareMatches().length;
+    const shown = this.shareRows().length;
+
+    if (total === 0) {
+      return '';
+    }
+
+    return total > shown
+      ? `Showing ${shown} of ${total}. Search to narrow it down.`
+      : `${total} ${total === 1 ? 'course' : 'courses'}`;
+  }
+
+  protected clearShareQuery(): void {
+    this.shareQuery.set('');
+  }
+
+  /** A row answers the same two keys a checkbox does, because that is what the row is. */
+  protected onShareKey(event: KeyboardEvent, courseId: number): void {
+    if (event.key !== ' ' && event.key !== 'Enter') {
+      return;
+    }
+
+    event.preventDefault();
+    this.toggleAlsoIn(courseId);
+  }
+
+  protected clearAlsoIn(): void {
+    this.alsoIn.set([]);
+  }
+
+  /** The copy list on the last step: a row turns itself on or off, nothing else changes. */
+  protected toggleAlsoIn(courseId: number): void {
+    const chosen = this.alsoIn();
+
+    this.alsoIn.set(
+      chosen.includes(courseId) ? chosen.filter(id => id !== courseId) : [...chosen, courseId]);
+  }
 
   /** Today, so the date input cannot offer a day that has already passed. */
   protected readonly minDate = computed(() => this.formatDate(new Date()));
@@ -387,20 +452,8 @@ export class AssignmentEdit implements OnInit {
     return `${repo.defaultBranch} · ${repo.private ? 'private' : 'public'} · ${AssignmentEdit.plural(repo.files, 'file')}`;
   });
 
-  protected readonly treeEntries = computed<ArchiveRow[]>(() =>
-    (this.archivePreview()?.entries ?? []).map(entry => {
-      const folder = entry.endsWith('/');
-      const path = folder ? entry.slice(0, -1) : entry;
-      const cut = path.lastIndexOf('/');
-
-      return {
-        path: entry,
-        name: cut === -1 ? path : path.slice(cut + 1),
-        depth: path.split('/').length - 1,
-        folder,
-        icon: AssignmentEdit.entryIcon(path, folder)
-      };
-    }));
+  protected readonly zipTree = computed<ArchiveNode[]>(() =>
+    AssignmentEdit.buildTree(this.archivePreview()?.entries ?? []));
 
   protected readonly fileCount = computed(() =>
     (this.archivePreview()?.entries ?? []).filter(entry => !entry.endsWith('/')).length);
@@ -408,31 +461,232 @@ export class AssignmentEdit implements OnInit {
   protected readonly folderCount = computed(() =>
     (this.archivePreview()?.entries ?? []).filter(entry => entry.endsWith('/')).length);
 
+  /** True when the box has to scroll, so the footer can say so instead of claiming everything is shown. */
+  protected readonly treeOverflows = signal(false);
+
+  private readonly treeRef = viewChild<ElementRef<HTMLElement>>('treeBox');
+
+  /** Files the reader can see right now, which is every file outside a closed folder. */
+  protected readonly visibleFiles = computed(() => {
+    const closed = this.collapsed();
+    const walk = (nodes: readonly ArchiveNode[]): number =>
+      nodes.reduce((sum, node) =>
+        node.folder
+          ? sum + (closed.has(node.path) ? 0 : walk(node.children))
+          : sum + 1, 0);
+
+    return walk(this.zipTree());
+  });
+
+  /** Collapsing every folder is the same act as expanding them again. */
+  protected readonly everythingCollapsed = computed(() => {
+    const closed = this.collapsed();
+    const walk = (nodes: readonly ArchiveNode[]): boolean =>
+      nodes.every(node => !node.folder || (closed.has(node.path) && walk(node.children)));
+
+    return this.folderCount() > 0 && walk(this.zipTree());
+  });
+
+  /** Only checks the preview really makes: the archive parsed, and a manifest is at the root. */
+  protected readonly archiveChecks = computed(() => {
+    const checks = ['Archive reads correctly'];
+    const entries = this.archivePreview()?.entries ?? [];
+    if (entries.some(entry => entry.toLowerCase() === 'manifest.json')) {
+      checks.push('manifest.json found at root');
+    }
+
+    return checks;
+  });
+
+  constructor() {
+    // The box clips, so only the DOM knows whether a row is out of sight.
+    afterRenderEffect(() => {
+      this.zipTree();
+      this.collapsed();
+      const el = this.treeRef()?.nativeElement;
+      this.treeOverflows.set(el !== undefined && el.scrollHeight > el.clientHeight + 1);
+    });
+  }
+
+  protected isCollapsed(path: string): boolean {
+    return this.collapsed().has(path);
+  }
+
+  protected toggleFolder(path: string): void {
+    const next = new Set(this.collapsed());
+    if (!next.delete(path)) {
+      next.add(path);
+    }
+    this.collapsed.set(next);
+  }
+
+  protected toggleAllFolders(): void {
+    if (this.everythingCollapsed()) {
+      this.collapsed.set(new Set<string>());
+      return;
+    }
+    const folders = (this.archivePreview()?.entries ?? [])
+      .filter(entry => entry.endsWith('/'))
+      .map(entry => entry.slice(0, -1));
+    this.collapsed.set(new Set(folders));
+  }
+
   private static plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
   }
 
-  /** A rough type per file, so the list can be scanned without reading every name. */
-  private static entryIcon(path: string, folder: boolean): string {
-    if (folder) {
-      return 'folder';
+  /** Turns the flat list of paths into folders and files, adding folders the list leaves implicit. */
+  private static buildTree(entries: readonly string[]): ArchiveNode[] {
+    const roots: ArchiveNode[] = [];
+    const folders = new Map<string, ArchiveNode>();
+
+    const folder = (path: string): ArchiveNode => {
+      const existing = folders.get(path);
+      if (existing !== undefined) {
+        return existing;
+      }
+
+      const cut = path.lastIndexOf('/');
+      const node: ArchiveNode = {
+        path,
+        name: cut === -1 ? path : path.slice(cut + 1),
+        folder: true,
+        kind: 'folder',
+        children: []
+      };
+      folders.set(path, node);
+      if (cut === -1) {
+        roots.push(node);
+      } else {
+        folder(path.slice(0, cut)).children.push(node);
+      }
+
+      return node;
+    };
+
+    for (const entry of entries) {
+      const isFolder = entry.endsWith('/');
+      const path = isFolder ? entry.slice(0, -1) : entry;
+      if (isFolder) {
+        folder(path);
+        continue;
+      }
+
+      const cut = path.lastIndexOf('/');
+      const parent = cut === -1 ? null : folder(path.slice(0, cut));
+      const node: ArchiveNode = {
+        path,
+        name: cut === -1 ? path : path.slice(cut + 1),
+        folder: false,
+        kind: AssignmentEdit.entryKind(path),
+        children: []
+      };
+      (parent?.children ?? roots).push(node);
     }
+
+    // At the root a file comes first: the manifest is what a reader looks for. Inside a folder the
+    // folders lead, like every file tree.
+    const sort = (nodes: ArchiveNode[], filesFirst: boolean): void => {
+      nodes.sort((a, b) =>
+        a.folder === b.folder ? a.name.localeCompare(b.name) : a.folder === filesFirst ? 1 : -1);
+      nodes.forEach(node => sort(node.children, false));
+    };
+    sort(roots, true);
+
+    return roots;
+  }
+
+  /** The colour family of a file, named after what the reader recognises rather than its extension. */
+  private static entryKind(path: string): string {
     const extension = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
 
+    if (['json', 'json5'].includes(extension)) {
+      return 'json';
+    }
+    if (['html', 'htm'].includes(extension)) {
+      return 'html';
+    }
+    if (['toml', 'cfg', 'txt'].includes(extension)) {
+      return 'config';
+    }
+    if (['jar', 'zip', 'rar', '7z', 'tar', 'gz'].includes(extension)) {
+      return 'archive';
+    }
     if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(extension)) {
       return 'image';
     }
     if (['py', 'ipynb', 'js', 'ts', 'cs', 'java', 'c', 'cpp', 'h', 'sh'].includes(extension)) {
       return 'code';
     }
-    if (['json', 'csv', 'xml', 'yml', 'yaml'].includes(extension)) {
-      return 'data_object';
-    }
-    if (['md', 'txt', 'pdf'].includes(extension)) {
-      return 'description';
+
+    return 'other';
+  }
+
+  /**
+   * Official logos, one file per language under `public/icons/files`. The brand colour lives in the
+   * file itself: a C# logo in the site accent would be a lie about which language it is.
+   */
+  /** File type to the logo drawn for it; anything else falls back to a plain document. */
+  private static readonly LOGOS: Readonly<Record<string, string>> = {
+    c: 'c', h: 'c', cc: 'cpp', cpp: 'cpp', cxx: 'cpp', hpp: 'cpp',
+    cs: 'csharp', java: 'java', py: 'python', ipynb: 'jupyter',
+    js: 'javascript', ts: 'typescript',
+    html: 'html', htm: 'html', css: 'css', scss: 'sass', sass: 'sass',
+    sh: 'shell', bash: 'shell', json: 'json', json5: 'json',
+    md: 'markdown', csv: 'csv', tsv: 'csv', zip: 'zip', jar: 'zip',
+    png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', svg: 'image', webp: 'image',
+    pdf: 'pdf'
+  };
+
+  /** True when the reader swapped the logo set for the app's own glyphs; the choice is remembered. */
+  protected readonly useDefaultIcons = this.iconStyle.useDefault;
+
+  protected setDefaultIcons(useDefault: boolean): void {
+    this.iconStyle.set(useDefault);
+  }
+
+  /** The picture on a row: a folder that opens, or the logo of the file's type. Nothing when plain icons are on. */
+  protected nodeImage(node: ArchiveNode): string | null {
+    if (this.useDefaultIcons()) {
+      return null;
     }
 
-    return 'draft';
+    if (node.folder) {
+      const slug = FOLDER_ICONS[node.name.toLowerCase()];
+      const icon = slug === undefined ? 'folder' : `folder-${slug}`;
+      return `/icons/files/${icon}${this.isCollapsed(node.path) ? '' : '-open'}.svg`;
+    }
+
+    const name = node.name.toLowerCase();
+    const slug = name.startsWith('dockerfile')
+      ? 'docker'
+      : AssignmentEdit.LOGOS[name.slice(name.lastIndexOf('.') + 1)] ?? 'document';
+
+    return `/icons/files/${slug}.svg`;
+  }
+
+  /** The glyph drawn instead of a logo when the reader asks for the plain set. */
+  protected nodeGlyph(node: ArchiveNode): string {
+    if (node.folder) {
+      return this.isCollapsed(node.path) ? 'folder' : 'folder_open';
+    }
+
+    switch (AssignmentEdit.entryKind(node.path)) {
+      case 'json':
+        return 'data_object';
+      case 'html':
+        return 'html';
+      case 'image':
+        return 'image';
+      case 'code':
+        return 'code';
+      case 'archive':
+        return 'folder_zip';
+      case 'config':
+        return 'description';
+      default:
+        return 'draft';
+    }
   }
 
   protected onDragEnter(event: DragEvent): void {

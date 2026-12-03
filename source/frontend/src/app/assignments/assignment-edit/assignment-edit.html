@@ -64,13 +64,6 @@
           <app-markdown-editor label="Description" [value]="description()" (valueChange)="description.set($event)" />
           <app-markdown-editor label="Hints" [value]="hints()" (valueChange)="hints.set($event)" />
 
-          @if (otherCourses().length > 0) {
-            <fieldset class="course-picks">
-              <legend class="field__label">Also create in</legend>
-              <app-course-picker [courses]="otherCourses()" [(selected)]="alsoIn" />
-              <p class="edit-hint">Each course gets its own copy. Editing one later does not change the others.</p>
-            </fieldset>
-          }
         </section>
       }
 
@@ -197,39 +190,89 @@
             }
 
             @if (archivePreview(); as preview) {
-              <section class="zip-card" aria-label="Archive contents">
-                <header class="zip-card__head">
-                  <span class="zip-card__tile" aria-hidden="true">
-                    <mat-icon>folder_zip</mat-icon>
-                  </span>
-                  <div class="zip-card__text">
-                    <p class="zip-card__name">{{ preview.fileName }}</p>
-                    <p class="zip-card__meta">{{ starterMeta() }}</p>
+              <section class="zip-preview" aria-label="Archive contents">
+                <header class="zip-preview__head">
+                  <mat-icon class="zip-preview__icon" aria-hidden="true">folder_zip</mat-icon>
+                  <div class="zip-preview__text">
+                    <p class="zip-preview__name">{{ preview.fileName }}</p>
+                    <p class="zip-preview__meta">{{ starterMeta() }}</p>
                     @if (!isArchive()) {
                       <p class="slot__role">Builds the starter repository students copy or fork.</p>
                     }
                   </div>
-                  <button type="button" class="btn btn--secondary zip-card__replace" (click)="fileInput.click()">
+                  <button type="button" class="btn btn--secondary zip-preview__replace" (click)="fileInput.click()">
                     Replace file
                   </button>
                 </header>
 
-                <p class="zip-card__status" role="status">
+                <div class="zip-preview__status" role="status">
                   <mat-icon aria-hidden="true">check_circle</mat-icon>
-                  <span>All {{ fileCount() }} {{ fileCount() === 1 ? 'file' : 'files' }} are in the archive</span>
-                </p>
+                  <span>{{ archiveChecks().join('. ') }}.</span>
+                  <mat-slide-toggle class="zip-preview__icons compact-switch" labelPosition="before"
+                                    [checked]="useDefaultIcons()"
+                                    (change)="setDefaultIcons($event.checked)">Use default icons</mat-slide-toggle>
+                </div>
 
-                <ul class="zip-card__tree">
-                  @for (row of treeEntries(); track row.path) {
-                    <li class="zip-row" [class.zip-row--folder]="row.folder" [style.--zip-depth]="row.depth">
-                      <mat-icon [class]="'zip-row__icon zip-row__icon--' + row.icon"
-                                aria-hidden="true">{{ row.icon }}</mat-icon>
-                      <span class="zip-row__name">{{ row.name }}</span>
-                    </li>
-                  }
-                </ul>
+                <div class="zip-box">
+                  <div class="zip-box__top">
+                    <span>Contents</span>
+                    <button type="button" class="zip-box__action" (click)="toggleAllFolders()">
+                      {{ everythingCollapsed() ? 'Expand all' : 'Collapse all' }}
+                    </button>
+                  </div>
 
-                <label class="zip-card__confirm">
+                  <div class="zip-tree" #treeBox>
+                    <ul class="zip-tree__list">
+                      <ng-template #node let-entry>
+                        <li class="zip-node">
+                          @if (entry.folder) {
+                            <button type="button" class="zip-node__row" (click)="toggleFolder(entry.path)"
+                                    [attr.aria-expanded]="!isCollapsed(entry.path)">
+                              @if (nodeImage(entry); as iconSrc) {
+                                <img class="zip-node__logo" [src]="iconSrc" alt="" aria-hidden="true">
+                              } @else {
+                                <mat-icon class="zip-node__icon" aria-hidden="true">{{ nodeGlyph(entry) }}</mat-icon>
+                              }
+                              <span class="zip-node__name zip-node__name--folder">{{ entry.name }}</span>
+                            </button>
+                            @if (!isCollapsed(entry.path) && entry.children.length > 0) {
+                              <ul class="zip-children">
+                                @for (child of entry.children; track child.path) {
+                                  <ng-container *ngTemplateOutlet="node; context: { $implicit: child }" />
+                                }
+                              </ul>
+                            }
+                          } @else {
+                            <span class="zip-node__row">
+                              @if (nodeImage(entry); as iconSrc) {
+                                <img class="zip-node__logo" [src]="iconSrc" alt="" aria-hidden="true">
+                              } @else {
+                                <mat-icon class="zip-node__icon" aria-hidden="true">{{ nodeGlyph(entry) }}</mat-icon>
+                              }
+                              <span class="zip-node__name">{{ entry.name }}</span>
+                            </span>
+                          }
+                        </li>
+                      </ng-template>
+
+                      @for (entry of zipTree(); track entry.path) {
+                        <ng-container *ngTemplateOutlet="node; context: { $implicit: entry }" />
+                      }
+                    </ul>
+                  </div>
+
+                  <div class="zip-box__foot">
+                    @if (visibleFiles() < fileCount()) {
+                      Showing {{ visibleFiles() }} of {{ fileCount() }} files.
+                    } @else if (treeOverflows()) {
+                      All {{ fileCount() }} files. Scroll for more.
+                    } @else {
+                      All {{ fileCount() }} {{ fileCount() === 1 ? 'file' : 'files' }} shown.
+                    }
+                  </div>
+                </div>
+
+                <label class="zip-preview__confirm">
                   <input type="checkbox" [checked]="archiveConfirmed()"
                          (change)="archiveConfirmed.set($any($event.target).checked)">
                   <span>I checked the contents and this is the correct starter</span>
@@ -403,6 +446,74 @@
               <p class="edit-hint">The deadline snapshot needs a deadline. Pick one in the Deadline step.</p>
             }
           </div>
+
+          @if (otherCourses().length > 0) {
+            <section class="share" aria-labelledby="share-title">
+              <header class="share__head">
+                <div class="share__intro">
+                  <h3 class="share__title" id="share-title">Also create in</h3>
+                  <p class="share__hint">Each course gets its own copy. Editing one later does not change the others.</p>
+                </div>
+                <span class="share__count">{{ alsoIn().length }} chosen</span>
+              </header>
+
+              <div class="share__search">
+                <mat-icon class="share__search-icon" aria-hidden="true">search</mat-icon>
+                <input class="share__query" type="text" autocomplete="off"
+                       placeholder="Search courses by name or code"
+                       aria-label="Search courses by name or code"
+                       [value]="shareQuery()"
+                       (input)="shareQuery.set($any($event.target).value)">
+                @if (shareQuery() !== '') {
+                  <button class="share__clear" type="button" (click)="clearShareQuery()"
+                          aria-label="Clear the search">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                }
+              </div>
+
+              @if (shareRows().length > 0) {
+                <ul class="share__list">
+                  @for (course of shareRows(); track course.id) {
+                    <li>
+                      <div class="share__row" role="checkbox" tabindex="0"
+                           [class.share__row--on]="alsoIn().includes(course.id)"
+                           [attr.aria-checked]="alsoIn().includes(course.id)"
+                           (click)="toggleAlsoIn(course.id)"
+                           (keydown)="onShareKey($event, course.id)">
+                        <span class="share__box" aria-hidden="true">
+                          @if (alsoIn().includes(course.id)) {
+                            <mat-icon>check</mat-icon>
+                          }
+                        </span>
+                        <app-course-icon [courseId]="course.id" [iconSeed]="course.iconSeed ?? null" />
+                        <span class="share__text">
+                          <span class="share__name">{{ course.title }}</span>
+                          <span class="share__roster">{{ course.rosterName }}</span>
+                        </span>
+                        @if (alsoIn().includes(course.id)) {
+                          <span class="share__role">
+                            <mat-icon aria-hidden="true">content_copy</mat-icon>
+                            Gets its own copy
+                          </span>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="share__empty">No course matches.</p>
+              }
+
+              <footer class="share__foot">
+                <span class="share__footnote">{{ shareFootnote() }}</span>
+                @if (alsoIn().length > 0) {
+                  <button class="link" type="button" (click)="clearAlsoIn()">Clear selection</button>
+                }
+              </footer>
+            </section>
+          }
+
         </section>
       }
 
