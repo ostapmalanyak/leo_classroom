@@ -4,6 +4,31 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-03 — The changelog is the version
+
+**Status:** accepted.
+
+The footer used to show a version number typed into the shell template, and it went untouched while the app
+changed a lot. Now `frontend/CHANGELOG.md` holds both the version and what changed. The SPA imports the file
+as text at build time (the `.md` loader in `angular.json`), takes its newest heading as the app version, and
+shows the whole file in the "What's new" dialog. Since there is only one place to write the version, it
+can't disagree with itself. Every user-visible change bumps it (rules in `AGENTS.md`), so the number in
+the footer tells a teacher reporting a problem exactly which release they are on. The dialog, Material's
+dialog service and the markdown renderer load on the first click, so the initial bundle only grows by the
+changelog text.
+
+Entries are grouped by audience (Everyone, Teachers, Students). Students only see Everyone and Students,
+because most changes are teacher tooling, and a student's "What's new" full of course-management news is
+noise that teaches them to ignore it. Releases with nothing for the user are hidden, and they don't light
+the footer dot. The grouping uses the SPA's derived roles, so it is a display choice only. The whole file
+is in the bundle.
+
+The file sits in `frontend/` rather than at the repository root because the frontend image is built with
+`./frontend` as its context. Moving it would mean widening that context. The version is separate from the
+API contract version the CLI checks.
+
+---
+
 ## 2026-12-03 — One delete dialog; one loading bar at the top of the page
 
 **Status:** accepted.

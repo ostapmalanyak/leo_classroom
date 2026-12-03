@@ -1,0 +1,172 @@
+:host {
+  display: block;
+  color: var(--color-text);
+}
+
+.changelog {
+  padding: var(--space-5);
+  border-radius: var(--course-card-radius);
+  background-color: var(--color-bg-surface);
+}
+
+.changelog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-block-end: var(--space-4);
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-strong);
+    font-size: var(--font-size-h2);
+    line-height: 1.3;
+  }
+
+  // Material gives the title a fixed line box for its own layout; the heading here sizes itself.
+  h2::before {
+    display: none;
+  }
+}
+
+.changelog__current {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.changelog__body.mat-mdc-dialog-content {
+  max-height: min(65vh, 36rem);
+  padding: 0;
+  color: var(--color-text);
+}
+
+// Each release is a block of its own, separated by a hairline; the newest is first.
+.release {
+  padding-block: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border-subtle);
+
+  &:first-child {
+    padding-block-start: 0;
+    border-top: 0;
+  }
+}
+
+.release__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.release__version {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.release__new {
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-info-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-info-bg);
+  color: var(--color-info-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.release__date {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.release__note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+// Each audience is a block of the release with a small heading; the kinds of change sit inside it.
+.audience + .audience {
+  margin-block-start: var(--space-4);
+}
+
+.audience__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+// The kind of change is a small coloured label above its list.
+.change-group + .change-group {
+  margin-block-start: var(--space-3);
+}
+
+.change-group__label {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-neutral-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.change-group__label--added {
+  border-color: var(--color-success-border);
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.change-group__label--changed {
+  border-color: var(--color-info-border);
+  background-color: var(--color-info-bg);
+  color: var(--color-info-text);
+}
+
+.change-group__label--fixed {
+  border-color: var(--color-warning-border);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.change-group__label--removed {
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.change-group__list {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-5);
+
+  li {
+    overflow-wrap: anywhere;
+  }
+
+  li + li {
+    margin-block-start: var(--space-1);
+  }
+}
+
+.changelog__actions.mat-mdc-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 0;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+}
+
+@media (width <= 24rem) {
+  .changelog {
+    padding: var(--space-4);
+  }
+}
