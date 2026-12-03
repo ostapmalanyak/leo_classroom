@@ -55,11 +55,11 @@
 .visually-hidden {
   border: 0;
   clip-path: inset(50%);
-  height: 1px;
+  height: 0.0625rem;
   overflow: hidden;
   position: absolute;
   white-space: nowrap;
-  width: 1px;
+  width: 0.0625rem;
 }
 
 // The search opens the palette of the shell: it is a field that says what it would
