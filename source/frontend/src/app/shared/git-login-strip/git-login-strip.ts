@@ -63,6 +63,9 @@ export class GitLoginStrip implements OnInit {
 
   protected readonly visible = signal(false);
 
+  /** True once it knows whether to show; a page can wait for it so the strip never pushes content down. */
+  public readonly settled = signal(false);
+
   public ngOnInit(): void {
     void this.load();
   }
@@ -70,5 +73,6 @@ export class GitLoginStrip implements OnInit {
   private async load(): Promise<void> {
     const setup = await this.service.get();
     this.visible.set(setup !== null && !setup.authorized);
+    this.settled.set(true);
   }
 }

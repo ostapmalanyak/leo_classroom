@@ -29,9 +29,7 @@
   <button mat-flat-button color="primary" [disabled]="loading()" (click)="reload()">Filter</button>
 </section>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" label="Loading the audit log" />
 
 <table mat-table [dataSource]="events()" class="audit-table">
   <ng-container matColumnDef="at">

@@ -1,56 +1,103 @@
-<div class="page">
-  @if (loading()) {
-    <mat-progress-bar mode="indeterminate" />
-  }
+<app-loading-bar [loading]="loading()" label="Loading the assignment" />
 
-  <header class="head">
-    @if (courseTitle(); as course) {
-      <p class="head__course">{{ course }}</p>
-    }
-    <h1>{{ title() }}</h1>
-    @if (description(); as text) {
-      <p class="head__description">{{ text }}</p>
-    }
-  </header>
-
-  @if (deadline(); as due) {
-    <app-deadline-timeline [deadline]="due" [kind]="deadlineKind()" />
-  }
-
-  @if (hasStarterArchive()) {
-    <section class="starter-download" aria-label="Starter archive">
-      <div>
-        <h2>Starter archive</h2>
-        <p>Download the ZIP archive your teacher provided for this assignment.</p>
-      </div>
-      <button type="button" mat-flat-button color="primary" [disabled]="working()"
-              (click)="handleStarterArchiveDownload()">
-        <mat-icon aria-hidden="true">download</mat-icon>
-        {{ working() ? 'Preparing…' : 'Download ZIP' }}
-      </button>
-      @if (archiveDownloadFailed()) {
-        <p class="next__error" role="alert">The starter archive could not be downloaded.</p>
+<div class="page" [style.visibility]="gitSettled() ? null : 'hidden'">
+  <!-- Everything appears at once, when the assignment and its submission are known: nothing
+       arrives late and pushes the rest down, and a repository that is still being created never
+       flashes an Accept button first. -->
+  @if (!loading()) {
+    <header class="head">
+      @if (courseTitle(); as course) {
+        <p class="head__course">{{ course }}</p>
       }
-    </section>
-  }
+      <h1>{{ title() }}</h1>
+      @if (description(); as text) {
+        <p class="head__description">{{ text }}</p>
+      }
+    </header>
 
-  @if (needsGitLogin()) {
-    <app-git-login-step audience="student" [allowSkip]="true" [hideWhenDone]="true" />
-  }
+    @if (deadline(); as due) {
+      <app-deadline-timeline [deadline]="due" [kind]="deadlineKind()" />
+    }
 
-  @switch (step()) {
-    @case ('archive') {
-      <section class="next">
-        <p class="next__label">Assignment accepted. Download the starter archive to get started.</p>
+    @if (hasStarterArchive()) {
+      <section class="starter-download loading-edge" aria-label="Starter archive">
+        <div>
+          <h2>Starter archive</h2>
+          <p>Download the ZIP archive your teacher provided for this assignment.</p>
+        </div>
+        <button type="button" mat-flat-button color="primary" [disabled]="downloading()"
+                (click)="handleStarterArchiveDownload()">
+          <mat-icon aria-hidden="true">download</mat-icon>
+          {{ downloading() ? 'Preparing…' : 'Download ZIP' }}
+        </button>
+        <app-loading-bar variant="edge" [loading]="downloading()" message="Preparing the ZIP archive" />
+        @if (archiveDownloadFailed()) {
+          <p class="next__error" role="alert">The starter archive could not be downloaded.</p>
+        }
       </section>
     }
-    @case ('accept') {
-      <section class="next">
-        @if (provisioning()) {
-          <p class="next__label">Setting up your repository</p>
-          <mat-progress-bar mode="indeterminate" aria-label="Setting up your repository" />
-          <p class="next__hint">This takes a few seconds.</p>
-        } @else {
+
+    @if (needsGitLogin()) {
+      <app-git-login-step audience="student" [allowSkip]="true" [hideWhenDone]="true" />
+    }
+
+    @switch (step()) {
+      @case ('archive') {
+        <section class="next">
+          <p class="next__label">Assignment accepted. Download the starter archive to get started.</p>
+        </section>
+      }
+      @case ('accept') {
+        <!-- Accepting and setting up keep the row exactly as it was: the button says what is going on
+             and the bar runs along the bottom, so nothing below moves. -->
+        <section class="next loading-edge loading-edge--below">
+          <div class="next__row">
+            @if (provisioning() || accepting()) {
+              <button type="button" mat-flat-button color="primary" disabled>
+                {{ accepting() || downloadOnly() ? 'Accepting…' : 'Setting up your repository…' }}
+              </button>
+              @if (!downloadOnly()) {
+                <span class="next__hint">Takes a few seconds. You can leave this page.</span>
+              }
+            } @else if (locked()) {
+              <span class="chip chip--danger">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                Closed
+              </span>
+            } @else {
+              <button type="button" mat-flat-button color="primary" (click)="handleAccept()">
+                Accept assignment
+              </button>
+            }
+          </div>
+          <app-loading-bar variant="edge" [loading]="provisioning() || accepting()"
+                           [message]="downloadOnly() ? 'Accepting the assignment' : 'Setting up your repository'" />
+          @if (failed()) {
+            <p class="next__error" role="alert">
+              {{ downloadOnly() ? 'Could not accept this assignment. Try again.' : 'Could not create your repository. Try again.' }}
+            </p>
+          }
+        </section>
+      }
+
+      @case ('clone') {
+        <section class="next" [class.next--locked]="!gitReady()" [attr.inert]="gitReady() ? null : ''">
+          <p class="next__label">
+            Next: clone your repository
+            @if (gitIcon(); as icon) {
+              <mat-icon class="next__git-lock" [class.next__git-lock--accent]="gitReady()"
+                        aria-hidden="true">{{ icon }}</mat-icon>
+            }
+          </p>
+
+          <div class="code" [class.code--dim]="locked()">
+            <code class="code__text">{{ cloneCommands() }}</code>
+            <button type="button" class="code__copy" (click)="copyBlock(cloneCommands())"
+                    [attr.aria-label]="copied() ? 'Copied' : 'Copy clone commands'">
+              <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+            </button>
+          </div>
+
           <div class="next__row">
             @if (locked()) {
               <span class="chip chip--danger">
@@ -58,11 +105,11 @@
                 Closed
               </span>
             } @else {
-              <button type="button" mat-flat-button color="primary" (click)="handleAccept()"
-                      [disabled]="working()">
-                {{ working() ? 'Accepting…' : 'Accept assignment' }}
+              <button type="button" mat-flat-button color="primary" (click)="openRepository()">
+                Open repository
               </button>
             }
+            <span class="next__hint">Then push to main when you're done</span>
           </div>
         }
         @if (failed()) {
@@ -112,21 +159,13 @@
           </button>
         </div>
 
-        <div class="next__row">
-          @if (locked()) {
-            <span class="chip chip--danger">
-              <mat-icon aria-hidden="true">lock</mat-icon>
-              Closed
-            </span>
-          } @else {
-            <button type="button" mat-flat-button color="primary" (click)="openRepository()">
-              Open repository
+          <div class="code" [class.code--dim]="locked()">
+            <code class="code__text">{{ pushCommands }}</code>
+            <button type="button" class="code__copy" (click)="copyBlock(pushCommands)"
+                    [attr.aria-label]="copied() ? 'Copied' : 'Copy push commands'">
+              <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
             </button>
-          }
-          <span class="next__hint">Then push to main when you're done</span>
-        </div>
-      </section>
-    }
+          </div>
 
     @case ('push') {
       <section class="next">
@@ -160,51 +199,27 @@
           </button>
         </div>
 
-        <div class="next__row">
-          @if (locked()) {
-            <span class="chip chip--danger">
-              <mat-icon aria-hidden="true">lock</mat-icon>
-              Closed
-            </span>
-          } @else {
-            <button type="button" mat-flat-button color="primary" (click)="openRepository()">
-              Open repository
+          <div class="next__row">
+            <button type="button" mat-flat-button color="primary" (click)="viewFeedback()">
+              View feedback
             </button>
-          }
-          <span class="next__hint">
-            @if (pushedLate()) {
-              <mat-icon class="next__late" aria-label="Pushed after the deadline">hourglass_bottom</mat-icon>
-            }
-            {{ pushLabel() }}
-          </span>
-        </div>
-      </section>
-    }
-
-    @case ('feedback') {
-      <section class="next">
-        <p class="next__label">Feedback is ready</p>
-
-        <div class="next__row">
-          <button type="button" mat-flat-button color="primary" (click)="viewFeedback()">
-            View feedback
-          </button>
-        </div>
-      </section>
-    }
-  }
-
-  @if (info()?.hintsInstructions; as instructions) {
-    <section class="instructions">
-      <button type="button" class="instructions__toggle" (click)="toggleInstructions()"
-              [attr.aria-expanded]="instructionsOpen()">
-        <mat-icon aria-hidden="true">{{ instructionsOpen() ? 'expand_more' : 'chevron_right' }}</mat-icon>
-        Hints
-      </button>
-
-      @if (instructionsOpen()) {
-        <app-markdown-view class="instructions__body" [source]="instructions" />
+          </div>
+        </section>
       }
-    </section>
+    }
+
+    @if (info()?.hintsInstructions; as instructions) {
+      <section class="instructions">
+        <button type="button" class="instructions__toggle" (click)="toggleInstructions()"
+                [attr.aria-expanded]="instructionsOpen()">
+          <mat-icon aria-hidden="true">{{ instructionsOpen() ? 'expand_more' : 'chevron_right' }}</mat-icon>
+          Hints
+        </button>
+
+        @if (instructionsOpen()) {
+          <app-markdown-view class="instructions__body" [source]="instructions" />
+        }
+      </section>
+    }
   }
 </div>

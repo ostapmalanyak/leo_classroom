@@ -37,6 +37,7 @@ public static class Setup
             app.MapCourseEndpoints();
             app.MapLessonManagerEndpoints();
             app.MapCourseTeacherEndpoints();
+            app.MapStarterRepoEndpoints();
             app.MapMoodleLinkEndpoints();
             app.MapRosterEndpoints();
             app.MapUserEndpoints();

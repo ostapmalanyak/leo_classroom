@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';
 import { BackendServiceBase } from './backend-service-base';
 import { DownloadSnapshotMode } from './assignment-service';
+import { silentRequest } from './loading-service';
 
 export type DownloadResult<T> = T | 'forbidden' | 'not-found' | null;
 
@@ -34,10 +35,11 @@ export class DownloadService extends BackendServiceBase {
     }
   }
 
+  /** Polled while an export runs; the page shows its own progress, so the global bar stays out of it. */
   public async getStatus(assignmentId: number, jobId: number): Promise<DownloadResult<DownloadJob>> {
     try {
       const response = await firstValueFrom(
-        this.http.get<unknown>(this.buildUrl(`${assignmentId}/download/${jobId}`)));
+        this.http.get<unknown>(this.buildUrl(`${assignmentId}/download/${jobId}`), silentRequest()));
 
       return downloadJobZod.parse(response);
     } catch (error) {

@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal, WritableSignal } from '@an
 import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatButton } from '@angular/material/button';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
 import { Roster, RosterKind, RosterOverview, RosterService } from '../../../core/services/roster-service';
 import { LdapSyncOutcome, LdapSyncService } from '../../../core/services/ldap-sync-service';
@@ -14,7 +14,7 @@ import { SessionService } from '../../../core/auth/session-service';
   imports: [
     MatTableModule,
     MatButton,
-    MatProgressBar,
+    LoadingBar,
     MatIcon
   ],
   templateUrl: './roster-list.html',

@@ -1,92 +1,98 @@
+<!-- First, so the strips that appear below it never move it. -->
+<app-loading-bar [loading]="loading()" label="Loading your dashboard" />
+
 <!-- Temporary notice about the git credentials. Delete this line and the component to remove it. -->
 <app-git-credentials-notice></app-git-credentials-notice>
 
 <app-git-login-strip [route]="gitLoginRoute()" />
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+@if (stripSettled()) {
+  <div class="home-grid">
+    <mat-card class="panel panel--main">
+      <mat-card-content>
+        <h1 class="home-head">Hi, {{ firstName() }}</h1>
 
-<div class="home-grid">
-  <mat-card class="panel panel--main">
-    <mat-card-content>
-      <h1 class="home-head">Hi, {{ firstName() }}</h1>
-
-      <!-- The numbers of the week, each one a way into the list it counts. -->
-      <div class="stats">
-        @for (stat of stats(); track stat.label) {
-          <a class="stat"
-             [class.stat--urgent]="stat.tone === 'urgent' && stat.count > 0"
-             [class.stat--danger]="stat.tone === 'danger' && stat.count > 0"
-             [routerLink]="'/my-assignments'" [queryParams]="stat.query">
-            <span class="stat__value">{{ stat.count }}</span>
-            <span class="stat__label">{{ stat.label }}</span>
-          </a>
-        }
-      </div>
-
-      <div class="panel__head">
-        <h2>Due soon</h2>
-        <a routerLink="/my-assignments">All assignments</a>
-      </div>
-
-      @if (nextUp().length === 0) {
-        <div class="panel__empty">
-          <mat-icon aria-hidden="true">task_alt</mat-icon>
-          <p>Nothing is due. Open assignments appear here as soon as they are added.</p>
-        </div>
-      } @else {
-        <ul class="next-list">
-          @for (item of nextUp(); track item.assignment.id) {
-            <li class="next-row">
-              <a class="next-row__main" [routerLink]="['/my-assignments', item.assignment.id]">
-                <app-course-icon size="sm" [courseId]="item.assignment.courseId"
-                                 [iconSeed]="iconSeed(item.assignment.courseId)"
-                                 [name]="item.assignment.courseTitle"></app-course-icon>
-                <span class="next-row__text">
-                  <strong>{{ item.assignment.title }}</strong>
-                  <span class="next-row__course">{{ item.assignment.courseTitle }}</span>
-                </span>
-              </a>
-
-              <!-- The deadline wears the urgency colour of the ramp: the closer it is, the
-                   warmer the badge gets. Red is reserved for a deadline that has passed. -->
-              <span class="pill" [class]="'pill pill--due due--' + item.urgency"
-                    [title]="item.dueLabel">{{ item.relative }}</span>
-
-              <!-- The action lives beside the link, never inside it: a button in an anchor is
-                   neither valid HTML nor operable by keyboard. -->
-              @if (item.assignment.accepted === false) {
-                <button class="btn btn--secondary" type="button"
-                        [disabled]="accepting() === item.assignment.id"
-                        (click)="accept(item.assignment.id)">
-                  {{ accepting() === item.assignment.id ? 'Accepting…' : 'Accept' }}
-                </button>
-              }
-            </li>
+        <!-- The numbers of the week, each one a way into the list it counts. -->
+        <div class="stats">
+          @for (stat of stats(); track stat.label) {
+            <a class="stat"
+               [class.stat--urgent]="stat.tone === 'urgent' && stat.count > 0"
+               [class.stat--danger]="stat.tone === 'danger' && stat.count > 0"
+               [routerLink]="'/my-assignments'" [queryParams]="stat.query">
+              <span class="stat__value">{{ stat.count }}</span>
+              <span class="stat__label">{{ stat.label }}</span>
+            </a>
           }
-        </ul>
-      }
-    </mat-card-content>
-  </mat-card>
+        </div>
 
-  <mat-card class="panel panel--forgejo">
-    <mat-card-content>
-      <div class="forgejo__head">
-        <span class="forgejo__icon" aria-hidden="true">
-          <mat-icon>account_tree</mat-icon>
-        </span>
-        <h2>Forgejo</h2>
-      </div>
+        <div class="panel__head">
+          <h2>Due soon</h2>
+          <a routerLink="/my-assignments">All assignments</a>
+        </div>
 
-      <p class="panel__text">Your repos live in Forgejo, signed in with your school account.</p>
+        @if (nextUp().length === 0) {
+          <div class="panel__empty">
+            <mat-icon aria-hidden="true">task_alt</mat-icon>
+            <p>Nothing is due. Open assignments appear here as soon as they are added.</p>
+          </div>
+        } @else {
+          <ul class="next-list">
+            @for (item of nextUp(); track item.assignment.id) {
+              <li class="next-row loading-edge">
+                <a class="next-row__main" [routerLink]="['/my-assignments', item.assignment.id]">
+                  <app-course-icon size="sm" [courseId]="item.assignment.courseId"
+                                   [iconSeed]="iconSeed(item.assignment.courseId)"
+                                   [name]="item.assignment.courseTitle"></app-course-icon>
+                  <span class="next-row__text">
+                    <strong>{{ item.assignment.title }}</strong>
+                    <span class="next-row__course">{{ item.assignment.courseTitle }}</span>
+                  </span>
+                </a>
 
-      <div class="forgejo__actions">
-        <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
-          Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
-        </a>
-        <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
-      </div>
-    </mat-card-content>
-  </mat-card>
-</div>
+                <!-- The deadline wears the urgency colour of the ramp: the closer it is, the
+                     warmer the badge gets. Red is reserved for a deadline that has passed. -->
+                <span class="pill" [class]="'pill pill--due due--' + item.urgency"
+                      [title]="item.dueLabel">{{ item.relative }}</span>
+
+                <!-- The action lives beside the link, never inside it: a button in an anchor is
+                     neither valid HTML nor operable by keyboard. -->
+                @if (accepting() === item.assignment.id) {
+                  <button class="btn btn--secondary assignment-action" type="button" disabled>Accepting…</button>
+                } @else if (settingUp(item.assignment)) {
+                  <a class="btn btn--secondary assignment-action"
+                     [routerLink]="['/my-assignments', item.assignment.id]">Setting up…</a>
+                } @else if (item.assignment.accepted === false) {
+                  <button class="btn btn--secondary assignment-action" type="button" (click)="accept(item.assignment.id)">
+                    Accept
+                  </button>
+                }
+                <app-loading-bar variant="edge" [loading]="accepting() === item.assignment.id || settingUp(item.assignment)"
+                                 [message]="accepting() === item.assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
+              </li>
+            }
+          </ul>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="panel panel--forgejo">
+      <mat-card-content>
+        <div class="forgejo__head">
+          <span class="forgejo__icon" aria-hidden="true">
+            <mat-icon>account_tree</mat-icon>
+          </span>
+          <h2>Forgejo</h2>
+        </div>
+
+        <p class="panel__text">Your repos live in Forgejo, signed in with your school account.</p>
+
+        <div class="forgejo__actions">
+          <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
+            Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
+          </a>
+          <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}
