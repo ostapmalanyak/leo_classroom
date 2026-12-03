@@ -15,10 +15,23 @@
           <mat-label>Lesson title</mat-label>
           <input matInput [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" maxlength="200">
         </mat-form-field>
-        <mat-form-field>
-          <mat-label>Date and time</mat-label>
-          <input matInput type="datetime-local" [ngModel]="newHeldAt()" (ngModelChange)="newHeldAt.set($event)">
-        </mat-form-field>
+        <div class="when-field">
+          <span class="when-field__label">Date and time</span>
+          <div class="when-field__box">
+            <input class="when-field__date" type="text" inputmode="numeric" placeholder="dd/mm/yyyy"
+                   aria-label="Day, month and year"
+                   [ngModel]="whenPart(newHeldAt(), 0)" (ngModelChange)="setWhenPart(newHeldAt, 0, $event)">
+            <input class="when-field__time" type="text" inputmode="numeric" placeholder="--:--"
+                   aria-label="Hours and minutes"
+                   [ngModel]="whenPart(newHeldAt(), 1)" (ngModelChange)="setWhenPart(newHeldAt, 1, $event)">
+            <button class="when-field__pick" type="button" aria-label="Pick the date and time"
+                    (click)="openWhenPicker(newPicker)">
+              <mat-icon aria-hidden="true">event</mat-icon>
+            </button>
+            <input #newPicker class="when-field__native" type="datetime-local" tabindex="-1" aria-hidden="true"
+                   (change)="pickWhen(newHeldAt, newPicker)">
+          </div>
+        </div>
         <mat-form-field class="notes-field">
           <mat-label>Lesson notes</mat-label>
           <textarea matInput rows="3" [ngModel]="newNotes()" (ngModelChange)="newNotes.set($event)"
@@ -64,10 +77,23 @@
           <mat-label>Lesson title</mat-label>
           <input matInput [ngModel]="title()" (ngModelChange)="title.set($event)" maxlength="200">
         </mat-form-field>
-        <mat-form-field>
-          <mat-label>Date and time</mat-label>
-          <input matInput type="datetime-local" [ngModel]="heldAt()" (ngModelChange)="heldAt.set($event)">
-        </mat-form-field>
+        <div class="when-field">
+          <span class="when-field__label">Date and time</span>
+          <div class="when-field__box">
+            <input class="when-field__date" type="text" inputmode="numeric" placeholder="dd/mm/yyyy"
+                   aria-label="Day, month and year"
+                   [ngModel]="whenPart(heldAt(), 0)" (ngModelChange)="setWhenPart(heldAt, 0, $event)">
+            <input class="when-field__time" type="text" inputmode="numeric" placeholder="--:--"
+                   aria-label="Hours and minutes"
+                   [ngModel]="whenPart(heldAt(), 1)" (ngModelChange)="setWhenPart(heldAt, 1, $event)">
+            <button class="when-field__pick" type="button" aria-label="Pick the date and time"
+                    (click)="openWhenPicker(editPicker)">
+              <mat-icon aria-hidden="true">event</mat-icon>
+            </button>
+            <input #editPicker class="when-field__native" type="datetime-local" tabindex="-1" aria-hidden="true"
+                   (change)="pickWhen(heldAt, editPicker)">
+          </div>
+        </div>
         <mat-form-field class="notes-field">
           <mat-label>Lesson notes</mat-label>
           <textarea matInput rows="3" [ngModel]="notes()" (ngModelChange)="notes.set($event)"

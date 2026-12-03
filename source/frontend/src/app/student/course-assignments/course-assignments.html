@@ -425,7 +425,7 @@
                 @if (showStudentSearch()) {
                   <mat-form-field class="search-field">
                     <mat-label>Find a student</mat-label>
-                    <input matInput placeholder="Name or username" [ngModel]="studentSearchTerm()"
+                    <input matInput placeholder="Name, username or email — any class" [ngModel]="studentSearchTerm()"
                            (ngModelChange)="handleStudentSearchChange($event)">
                   </mat-form-field>
                   <app-loading-bar [loading]="studentSearching()" label="Searching students" />
