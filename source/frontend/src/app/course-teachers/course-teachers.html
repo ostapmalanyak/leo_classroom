@@ -1,6 +1,4 @@
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 @if (teachers(); as teachers) {
   <h1>Teachers</h1>
@@ -20,9 +18,7 @@
           <mat-label>Find a teacher</mat-label>
           <input matInput [ngModel]="searchTerm()" (ngModelChange)="handleSearchChange($event)">
         </mat-form-field>
-        @if (searching()) {
-          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-        }
+        <app-loading-bar [loading]="searching()" label="Searching teachers" />
         @if (searchResults().length > 0) {
           <mat-list class="search-results">
             @for (user of searchResults(); track user.id) {
