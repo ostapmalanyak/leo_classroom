@@ -64,7 +64,7 @@ public sealed class CustomRosterServiceTests
     public async Task ListMembers_ExistingRoster_ReturnsMembers()
     {
         IReadOnlyCollection<UserSummary> members =
-            new List<UserSummary> { new(30L, "IF000030", "S", "T", "1A", Role.Student) }.AsReadOnly();
+            new List<UserSummary> { new(30L, "IF000030", "S", "T", "1A", Role.Student, "s.t@htl-leonding.ac.at") }.AsReadOnly();
         _rosterRepo.GetMembersAsync(RosterId).Returns(new ValueTask<IReadOnlyCollection<UserSummary>?>(members));
 
         var result = await _sut.ListMembersAsync(RosterId);
