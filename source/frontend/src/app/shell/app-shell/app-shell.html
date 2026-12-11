@@ -4,11 +4,11 @@
 
   <nav class="navbar" aria-label="Main">
     <div class="navbar__inner">
-      <a class="brand" routerLink="/" aria-label="LEO Classroom, home">
+      <a class="brand" routerLink="/" aria-label="Leo Classroom, home">
         <span class="brand__mark" aria-hidden="true">
           <img src="favicon.ico" alt="">
         </span>
-        <span class="brand__name">LEO Classroom</span>
+        <span class="brand__name">Leo Classroom</span>
       </a>
 
       <div class="navbar__links">
@@ -23,16 +23,20 @@
       </div>
 
       <div class="navbar__actions">
-        <button class="navbar-search" type="button" [matTooltip]="'Search (' + searchShortcut() + ')'"
+        <button class="icon-button" type="button" [matTooltip]="'Search (' + searchShortcut() + ')'"
                 [attr.aria-label]="'Search (' + searchShortcut() + ')'" (click)="openSearch()">
-          Search
+          <mat-icon aria-hidden="true">search</mat-icon>
         </button>
 
         <app-notification-bell />
 
         <button class="avatar" type="button" [matMenuTriggerFor]="userMenu"
                 [attr.aria-label]="'Account of ' + (session.identity()?.displayName ?? '')">
-          {{ initials() }}
+          @if (avatarUrl() && !avatarFailed()) {
+            <img class="avatar__img" [src]="avatarUrl()!" alt="" (error)="avatarFailed.set(true)">
+          } @else {
+            {{ initials() }}
+          }
         </button>
 
         <button class="icon-button navbar__burger" type="button" aria-label="Menu"
@@ -90,6 +94,9 @@
     <a mat-menu-item class="account-menu__item" routerLink="/account">
       <span>Profile</span>
     </a>
+    <button mat-menu-item class="account-menu__item" type="button" (click)="toggleTheme()">
+      <span>{{ lightMode() ? 'Dark mode' : 'Light mode' }}</span>
+    </button>
     <button mat-menu-item class="account-menu__item" type="button" (click)="logout()">
       <span>Log out</span>
     </button>
@@ -105,7 +112,7 @@
     <div class="footer__inner">
       <!-- The version comes from CHANGELOG.md; the accent dot marks a release this user has not opened yet. -->
       <span class="footer__version">
-        <span>LEO Classroom v{{ version }}</span>
+        <span>Leo Classroom v{{ version }}</span>
         <span class="footer__separator" aria-hidden="true"></span>
         <button class="footer__whats-new" type="button" (click)="changelog.open()"
                 [attr.aria-label]="changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new'">

@@ -7,6 +7,9 @@ bootstrap credentials that cannot exist before the services they belong to are r
 solved. `RESTORE.md` covers restoring from backup and PostgreSQL major upgrades; `SECRETS.md` covers the
 secret inventory and rotation; `DECISIONS.md` covers why things are the way they are.
 
+The examples use Podman. Every compose command works the same with `docker compose`; only the volume and
+sysctl prerequisites in steps 3b and 4 are Podman-specific.
+
 ## 0. Prerequisites
 
 The stack does **not** contain Keycloak, LDAP, SMTP or Moodle. Those are external and, except Keycloak, all
@@ -100,17 +103,24 @@ chmod +x init-secrets.sh
 ```
 
 These are plain files that compose mounts at `/run/secrets`; there is no `podman secret create` step. On the
-default setup you do not have to edit any of them — the optional ones (LDAP, mail, the Forgejo OIDC client)
-are created empty on purpose, because nothing reads them until you enable those features.
+default setup you do not have to edit any of them — the LDAP and mail secrets are created empty on purpose,
+because nothing reads them until you enable those features, and the Forgejo OIDC client gets a placeholder
+(see below).
 
-`Keycloak__ForgejoClientSecret` stays at its `REPLACE_ME` placeholder unless you take option B in step 7;
-it is mounted but unused otherwise.
+`Keycloak__ForgejoClientSecret` stays at its `REPLACE_ME` placeholder unless you have a secret for the
+confidential Keycloak client named by `KEYCLOAK_FORGEJO_CLIENT_ID`; Forgejo then uses its own login form.
+Once the file contains a real secret, `select-auth.sh` puts
+oauth2-proxy in front of the browser pages on the next `caddy` start. `FORGEJO_AUTH_MODE` in `.env`
+overrides that detection (`forgejo_native` or `forgejo_sso`).
 
-Two of the scaffolded values are **placeholders that must be replaced later, not kept**:
+Three scaffolded values need a decision:
 
-- `Forgejo__AdminToken` — a random string until Forgejo exists to issue a real token (step 6).
-- `Forgejo__WebhookSecret` — this one is genuinely just a shared random string; keep it, and give the same
-  value to Forgejo when you create the webhook.
+- `Forgejo__AdminToken` — `REPLACE_ME_AFTER_FORGEJO_STARTS` until Forgejo exists to issue a real token
+  (step 6).
+- `Keycloak__ForgejoClientSecret` — a placeholder until a Keycloak administrator provides the confidential
+  client's secret; leave it if you do not have one.
+- `Forgejo__WebhookSecret` — genuinely just a shared random string; keep it, and give the same value to
+  Forgejo when you create the webhook.
 
 `ConnectionStrings__Postgres` is scaffolded to point at `backend-db` with the generated database password —
 check it matches `BACKEND_DB_NAME` / `BACKEND_DB_USER` in `.env`.
@@ -192,7 +202,7 @@ Startup order is enforced by healthchecks: databases → `migrator` (applies the
 ```sh
 podman compose ps                    # everything healthy, migrator "exited (0)"
 podman compose logs -f backend       # "Database schema verified up to date", "Now listening"
-curl -fsS https://APP_DOMAIN/api/version
+curl -fsS http://APP_DOMAIN/api/version    # use https once PUBLIC_SCHEME=https
 ```
 
 If the backend exits immediately, read the first line of its log — the secret guard names exactly which
@@ -370,11 +380,12 @@ secret file changed without recreating the backend.
 
 ## 9. Verify
 
-- [ ] `https://APP_DOMAIN` loads the SPA and redirects to Keycloak.
+- [ ] `PUBLIC_SCHEME://APP_DOMAIN` loads the SPA and redirects to Keycloak.
 - [ ] A teacher logs in and reaches the dashboard. (`GET /api/courses` returning 401 means the token's
       issuer or audience does not match `KEYCLOAK_AUTHORITY` / `KEYCLOAK_AUDIENCE`; 403 means the `roles`
       claim is missing or empty.)
-- [ ] `https://FORGEJO_DOMAIN` loads and "Sign in with keycloak" works.
+- [ ] `https://FORGEJO_DOMAIN` loads. With a real `Keycloak__ForgejoClientSecret`, "Sign in with keycloak"
+      works; without it, Forgejo's own login form works.
 - [ ] Forgejo shows SSH clone URLs using `FORGEJO_SSH_PORT`; a user can add a public key under
       **Settings → SSH / GPG Keys** and clone with that URL.
 - [ ] With the LDAP source enabled and `FORGEJO_AUTH_SOURCE_ID` set, a test user can clone over HTTPS using

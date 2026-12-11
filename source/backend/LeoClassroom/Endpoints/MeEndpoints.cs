@@ -54,7 +54,7 @@ public static class MeEndpoints
         User? user = await uow.UserRepository.GetTrackedByStudentIdAsync(currentUser.StudentId);
 
         return result.ToOk(status => MeDto.From(
-            currentUser, status, user?.UglyUi ?? false, PrankAccess.Allowed(currentUser),
+            currentUser, status, user?.Class, user?.UglyUi ?? false, PrankAccess.Allowed(currentUser),
             ui.Value.AlwaysShow.Contains(currentUser.StudentId, StringComparer.OrdinalIgnoreCase)));
     }
 
@@ -97,9 +97,10 @@ public sealed record MeDto(
     bool FullView)
 {
     public static MeDto From(
-        ICurrentUser currentUser, GitCredentialStatus status, bool uglyUi, bool canPrank, bool fullView) =>
-        new(status.Username, currentUser.Class, [.. currentUser.Roles], status.IssuedAt, status.Managed, uglyUi,
-            canPrank, fullView);
+        ICurrentUser currentUser, GitCredentialStatus status, string? storedClass, bool uglyUi, bool canPrank,
+        bool fullView) =>
+        new(status.Username, currentUser.Class ?? storedClass, [.. currentUser.Roles], status.IssuedAt, status.Managed,
+            uglyUi, canPrank, fullView);
 }
 
 /// <param name="Password">

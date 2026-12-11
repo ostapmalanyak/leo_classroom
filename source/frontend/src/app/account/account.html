@@ -1,7 +1,13 @@
 <div class="settings">
   <aside class="settings__rail">
     <div class="settings__person">
-      <span class="settings__avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="settings__avatar" aria-hidden="true">
+        @if (avatarUrl() && !avatarFailed()) {
+          <img [src]="avatarUrl()!" alt="" (error)="avatarFailed.set(true)">
+        } @else {
+          {{ initials() }}
+        }
+      </span>
       <span class="settings__name">{{ identity()?.displayName ?? me()?.studentId ?? '—' }}</span>
       <span class="settings__handle">{{ me()?.studentId ?? identity()?.studentId ?? '' }}</span>
     </div>
@@ -46,7 +52,7 @@
         </div>
         <div class="row">
           <dt>Class</dt>
-          <dd>{{ me()?.schoolClass ?? '—' }}</dd>
+          <dd>{{ me()?.schoolClass ?? identity()?.schoolClass ?? '—' }}</dd>
         </div>
         <div class="row">
           <dt>Roles</dt>
@@ -59,6 +65,24 @@
               }
             }
           </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="appearance" class="settings__panel">
+      <header class="settings__panel-head">
+        <h2>Appearance</h2>
+        <p>Customize how Leo Classroom looks in this browser.</p>
+      </header>
+      <dl class="rows">
+        <div class="row row--action">
+          <div class="row__text">
+            <span class="row__label">Theme</span>
+            <span class="row__hint">Switch between dark mode and light mode.</span>
+          </div>
+          <mat-slide-toggle class="compact-switch" labelPosition="before" [checked]="lightMode()" (change)="setLightMode($event.checked)">
+            Light mode
+          </mat-slide-toggle>
         </div>
         <div class="row row--action">
           <div class="row__text">

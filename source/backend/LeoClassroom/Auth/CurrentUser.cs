@@ -19,7 +19,7 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor, IOpt
     public IReadOnlySet<Role> Roles =>
         Principal is null ? new HashSet<Role>() : AuthClaims.ReadRoles(Principal, AdminUsers, TeacherUsers);
 
-    public string? Class => Principal?.FindFirstValue(AuthClaims.ClassClaim);
+    public string? Class => Principal is null ? null : AuthClaims.ReadClass(Principal);
 
     private HashSet<string> AdminUsers => new(keycloak.Value.AdminUsers, StringComparer.Ordinal);
 

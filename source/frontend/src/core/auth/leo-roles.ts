@@ -25,7 +25,32 @@ export function rolesFromLdapEntryDn(distinguishedName: string | undefined): Rol
   return roles;
 }
 
+const classPattern = /^\d+[A-Z]{2,6}$/i;
+
+/**
+ * Extracts the student's school class (e.g. `4AHIF`) from their `ldap_entry_dn`
+ * when the realm does not send a dedicated `class` claim.
+ */
+export function schoolClassFromLdapEntryDn(distinguishedName: string | undefined): string | null {
+  if (distinguishedName === undefined) {
+    return null;
+  }
+
+  for (const unit of extractOrganisationalUnits(distinguishedName)) {
+    if (classPattern.test(unit)) {
+      return unit.toUpperCase();
+    }
+  }
+
+  return null;
+}
+
 function containsOrganisationalUnit(dn: string, unit: string): boolean {
+  return extractOrganisationalUnits(dn).some(ou => ou.toUpperCase() === unit);
+}
+
+function extractOrganisationalUnits(dn: string): string[] {
+  const units: string[] = [];
   let start = 0;
   let quoted = false;
   for (let i = 0; i <= dn.length; i++) {
@@ -46,12 +71,11 @@ function containsOrganisationalUnit(dn: string, unit: string): boolean {
     const component = dn.slice(start, i).trim();
     const equals = component.indexOf('=');
     if (!quoted && equals >= 0
-      && component.slice(0, equals).trim().toUpperCase() === 'OU'
-      && component.slice(equals + 1).trim().toUpperCase() === unit) {
-      return true;
+      && component.slice(0, equals).trim().toUpperCase() === 'OU') {
+      units.push(component.slice(equals + 1).trim());
     }
     start = i + 1;
   }
 
-  return false;
+  return units;
 }

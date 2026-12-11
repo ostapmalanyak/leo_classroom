@@ -10,7 +10,7 @@ import { SessionService } from '../../../core/auth/session-service';
     <div class="landing">
       <mat-card>
         <mat-card-content>
-          <h1>LEO Classroom</h1>
+          <h1>Leo Classroom</h1>
           <p>Sign in to manage and submit assignments.</p>
           <button mat-raised-button color="primary" (click)="login()">Login</button>
         </mat-card-content>

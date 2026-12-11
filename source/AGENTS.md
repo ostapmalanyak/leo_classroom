@@ -18,8 +18,8 @@ first:  consult it before re-litigating a design, and add to it when you make on
 | `frontend/` | Angular 21 SPA (Material, Keycloak, zod). `frontend/CHANGELOG.md` is the user-facing changelog and the app version. |
 | `cli/` | `leo-cli`, a single-file native teacher CLI that publishes the current folder as an assignment. |
 | `tests/OfflineChecks/` | Cross-cutting regression checks that compile production sources directly and need no packages or network. |
-| `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy publishes web traffic; Forgejo publishes its SSH Git port. |
-| `DEPLOY.md`, `RESTORE.md`, `SECRETS.md`, `DECISIONS.md` | Operating and decision documentation. |
+| `compose.yaml`, `Caddyfile`, `init-secrets.sh`, `select-auth.sh`, `bundle.sh` | The Podman/compose deployment. Caddy publishes web traffic; Forgejo publishes its SSH Git port. |
+| `DEPLOY.md`, `TROUBLESHOOTING.md`, `RESTORE.md`, `SECRETS.md`, `DECISIONS.md` | Operating and decision documentation. |
 
 Three systems sit behind the application and none of them may be assumed reachable in a test: **Forgejo**
 (git hosting, the source of truth for repositories), **Keycloak** (authentication; the school's LDAP is

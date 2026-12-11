@@ -5,6 +5,13 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
+## [1.2.1] - 2026-12-09
+
+### Everyone
+
+#### Fixed
+- Forgejo login works without additional Keycloak setup.
+
 ## [1.2.0] - 2026-12-03
 
 ### Everyone

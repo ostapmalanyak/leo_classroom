@@ -351,36 +351,8 @@ export function relativeDue(deadline: Instant | null, now: Instant = Instant.now
   return days < 0 ? `${label} ago` : `in ${label}`;
 }
 
-/**
- * How many exclamation marks a deadline carries. The closer it gets, the louder the row: a
- * deadline days away stays quiet, one inside three days says "!", one inside a day says "!!",
- * inside twelve hours "!!!", inside six hours "!!!!" and inside the last hour "!!!!!". A
- * deadline that has passed shouts loudest of all - that is the state a student has to act on,
- * and the marks make it impossible to scroll past. The missed state stops at ten marks, so a
- * deadline that is years old does not turn the row into a wall of punctuation.
- */
-/** The most exclamation marks a missed deadline may carry. */
-const OVERDUE_MARKS = 10;
-
-export function urgencyMarks(urgency: DueUrgency): string {
-  switch (urgency) {
-    case 'soon':
-      return '!';
-    case 'warm':
-      return '!!';
-    case 'imminent':
-      return '!!!';
-    case 'urgent':
-      return '!!!!';
-    case 'critical':
-      return '!!!!!';
-    // A deadline that has passed is the one state that has to shout the loudest - but the
-    // marks never grow past ten, however long ago it was.
-    case 'overdue':
-      return '!'.repeat(OVERDUE_MARKS);
-    default:
-      return '';
-  }
+export function urgencyMarks(_urgency: DueUrgency): string {
+  return '';
 }
 
 /** Whole calendar days, so month lengths and DST never leak into a "days left" label. */
