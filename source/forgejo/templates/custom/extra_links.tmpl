@@ -1,0 +1,85 @@
+<style>
+  #leo-classroom-bar {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+  }
+
+  #leo-classroom-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #ea6a0a;
+    color: #000;
+    border: 0;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    font-family: -apple-system, "Segoe UI", system-ui, "Noto Sans", roboto, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.2;
+    transition: background-color 0.15s ease;
+  }
+
+  #leo-classroom-back:hover {
+    background: #d45900;
+    color: #000;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  #leo-classroom-back[data-leo-theme="light"] {
+    background: #fb8524;
+    color: #fff;
+  }
+
+  #leo-classroom-back[data-leo-theme="light"]:hover {
+    background: #f97316;
+    color: #fff;
+  }
+</style>
+<div id="leo-classroom-bar">
+  <a id="leo-classroom-back" href="/" title="Back to Leo Classroom">
+    <span aria-hidden="true">&larr;</span>
+    <span>Leo Classroom</span>
+  </a>
+</div>
+<script>
+  (function () {
+    var bar = document.getElementById('leo-classroom-bar');
+    var link = document.getElementById('leo-classroom-back');
+    if (!bar || !link) return;
+
+    // Place the bar directly below Forgejo's navbar in normal document flow so it never overlaps page content.
+    var navbar = document.getElementById('navbar');
+    if (navbar && navbar.parentNode) {
+      navbar.parentNode.insertBefore(bar, navbar.nextSibling);
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+
+    // Sync with Leo Classroom's dark/light theme via shared cookie.
+    var match = document.cookie.match(/(?:^|;\s*)leo-theme=(light|dark)/);
+    if (match) {
+      link.setAttribute('data-leo-theme', match[1]);
+    }
+
+    var key = 'leo_classroom_origin';
+    try {
+      if (document.referrer) {
+        var ref = new URL(document.referrer);
+        if (ref.origin !== window.location.origin) {
+          sessionStorage.setItem(key, ref.origin);
+        }
+      }
+      var saved = sessionStorage.getItem(key);
+      link.href = saved || (window.location.protocol + '//' + window.location.hostname);
+    } catch (e) {
+      link.href = window.location.protocol + '//' + window.location.hostname;
+    }
+  })();
+</script>

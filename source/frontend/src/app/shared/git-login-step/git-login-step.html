@@ -12,9 +12,7 @@
 
   @default {
     @if (windowsDevice) {
-      <p class="git-step__note">
-        Windows needs none of this: Git Credential Manager asks for the password once and remembers it.
-      </p>
+      <!-- Not shown on Windows. -->
     } @else if ((hideWhenDone() && settled() && !fullView()) || dismissed()) {
       <!-- Closed, or done and this page does not repeat it: the step is gone, not folded into a line. -->
     } @else if (collapsible() && !expanded()) {

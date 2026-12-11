@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, signal, Signal, WritableSignal } 
 import Keycloak from 'keycloak-js';
 import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, typeEventArgs, ReadyArgs } from 'keycloak-angular';
 import { Role } from './roles';
-import { rolesFromLdapEntryDn } from './leo-roles';
+import { rolesFromLdapEntryDn, schoolClassFromLdapEntryDn } from './leo-roles';
 import { loginRedirectUri } from './login-redirect';
 import { MeService } from '../services/me-service';
 
@@ -56,7 +56,8 @@ export class SessionService {
       studentId: token['preferred_username'] as string,
       displayName: (token['name'] as string | undefined) ?? (token['preferred_username'] as string),
       email: (token['email'] as string | undefined) ?? null,
-      schoolClass: (token['class'] as string | undefined) ?? null
+      schoolClass: (token['class'] as string | undefined)
+        ?? schoolClassFromLdapEntryDn(token['ldap_entry_dn'] as string | undefined)
     };
   });
 

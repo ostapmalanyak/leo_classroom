@@ -56,8 +56,8 @@
 }
 
 .pill--danger {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
+  background-color: color-mix(in srgb, var(--color-danger-strong) 18%, transparent);
+  color: var(--color-danger-strong);
 }
 
 .pill--info {

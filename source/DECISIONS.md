@@ -4,6 +4,28 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-09 — Forgejo login falls back to its own form without an SSO client
+
+**Status:** accepted.
+
+The oauth2-proxy integration put Keycloak in front of every Forgejo browser page, but it needs a second,
+confidential Keycloak client that this deployment does not run. `DEPLOY.md` still says the scaffolded
+`Keycloak__ForgejoClientSecret` placeholder is fine and that an operator can stay at step 3, so a stack
+deployed exactly as documented ended at Keycloak with `Client not found` and no way into Forgejo's web UI.
+
+Caddy cannot conditionally include a site block, so `select-auth.sh` runs before it: if the mounted
+`Keycloak__ForgejoClientSecret` is empty or still contains `REPLACE_ME`, it exports
+`FORGEJO_AUTH_MODE=forgejo_native`; otherwise `forgejo_sso`. The Caddyfile defines both as snippets and
+imports the chosen one. `FORGEJO_AUTH_MODE` in `.env` overrides the detection, so an operator can force either
+mode without editing a secret. Git over HTTPS, the REST API and SSH take the same path in both modes; only
+browser pages differ.
+
+**What would change it:** a deployment where every Keycloak client is provisioned before the stack starts
+could drop the detection and always use SSO. Keeping the fallback costs one small shell script and one extra
+snippet, and it means a first deployment cannot lose its only route into Forgejo.
+
+---
+
 ## 2026-12-03 — The changelog is the version
 
 **Status:** accepted.

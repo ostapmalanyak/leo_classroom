@@ -12,6 +12,7 @@ import { forgejoOrigin } from '../../core/auth/auth-config';
 import { GitLoginStep } from '../shared/git-login-step/git-login-step';
 import { Person, PersonSearch } from '../shared/person-search/person-search';
 import { IconStyleService } from '../../core/services/icon-style-service';
+import { ThemeService } from '../../core/services/theme-service';
 import { PrankService, PrankTarget } from '../../core/services/prank-service';
 
 @Component({
@@ -26,6 +27,7 @@ export class Account implements OnInit {
   private readonly snackbar = inject(SnackbarService);
   private readonly prank = inject(PrankService);
   private readonly iconStyle = inject(IconStyleService);
+  private readonly theme = inject(ThemeService);
 
   protected readonly me: Signal<Me | null> = this.meService.value;
   protected readonly identity = this.session.identity;
@@ -38,9 +40,14 @@ export class Account implements OnInit {
   /** True only for teachers, the only ones who may use the prank panel. */
   /** The archive tree's icon set, kept in this browser and changed here or on the upload page. */
   protected readonly useDefaultIcons = this.iconStyle.useDefault;
+  protected readonly lightMode = this.theme.lightMode;
 
   protected setDefaultIcons(useDefault: boolean): void {
     this.iconStyle.set(useDefault);
+  }
+
+  protected setLightMode(light: boolean): void {
+    this.theme.setLightMode(light);
   }
 
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
@@ -49,6 +56,7 @@ export class Account implements OnInit {
   protected readonly sections = computed(() => {
     const base = [
       { id: 'profile', label: 'Profile', icon: 'person' },
+      { id: 'appearance', label: 'Appearance', icon: 'palette' },
       { id: 'git-password', label: 'Git password', icon: 'key' },
       { id: 'git-login', label: 'Git login', icon: 'terminal' }
     ];
@@ -87,6 +95,13 @@ export class Account implements OnInit {
 
   protected readonly neverIssued = computed(() => this.me()?.gitCredentialIssuedAt === null);
   protected readonly forgejoOrigin = signal(forgejoOrigin());
+
+  /** The user's Forgejo profile picture, falling back to initials if unavailable. */
+  protected readonly avatarFailed = signal(false);
+  protected readonly avatarUrl = computed(() => {
+    const id = this.me()?.studentId ?? this.identity()?.studentId;
+    return id ? `${this.forgejoOrigin()}/user/avatar/${encodeURIComponent(id)}/128` : null;
+  });
 
   protected readonly roles = computed(() => this.me()?.roles ?? []);
 

@@ -17,6 +17,7 @@ import { NotificationBell } from '../../shared/notification-bell/notification-be
 import { SearchPalette } from '../../shared/search-palette/search-palette';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { LoadingService } from '../../../core/services/loading-service';
+import { ThemeService } from '../../../core/services/theme-service';
 import { ChangelogService } from '../../shared/changelog-dialog/changelog-service';
 import { appVersion } from '../../../core/util/changelog';
 
@@ -34,6 +35,7 @@ export class AppShell {
   private readonly router = inject(Router);
   private readonly palette = inject(SearchPaletteService);
   protected readonly loading = inject(LoadingService);
+  private readonly theme = inject(ThemeService);
   protected readonly changelog = inject(ChangelogService);
   protected readonly version = appVersion;
   private endNavigation: (() => void) | null = null;
@@ -49,7 +51,17 @@ export class AppShell {
   /** The menu of the links under the bar on a phone. */
   protected readonly menuOpen = signal(false);
 
+  /** Whether the opt-in light theme (`data-theme="light"` on `<html>`) is active. */
+  protected readonly lightMode = this.theme.lightMode;
+
   protected readonly forgejoUrl = forgejoOrigin();
+
+  /** The signed-in user's Forgejo profile picture, falling back to initials if unavailable. */
+  protected readonly avatarFailed = signal(false);
+  protected readonly avatarUrl = computed(() => {
+    const id = this.session.identity()?.studentId;
+    return id ? `${this.forgejoUrl}/user/avatar/${encodeURIComponent(id)}/128` : null;
+  });
 
   /** The initials of the signed in user on the avatar. */
   protected readonly initials = computed(() => {
@@ -92,6 +104,11 @@ export class AppShell {
         this.endNavigation = null;
       }
     });
+  }
+
+  /** Toggles between the default dark theme and the opt-in light theme. */
+  protected toggleTheme(): void {
+    this.theme.toggle();
   }
 
   /** The avatar menu ends the session. */

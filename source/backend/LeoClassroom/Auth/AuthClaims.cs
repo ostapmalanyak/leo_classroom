@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using LeoClassroom.Shared;
 
 namespace LeoClassroom.Auth;
@@ -12,7 +13,7 @@ namespace LeoClassroom.Auth;
 ///     <c>LeoAuth</c> samples key on. Administrators and teacher overrides are configured by username when
 ///     the LDAP group cannot express them (<c>Keycloak:AdminUsers</c> and <c>Keycloak:TeacherUsers</c>).
 /// </remarks>
-public static class AuthClaims
+public static partial class AuthClaims
 {
     /// <summary>
     ///     The Keycloak claim carrying the IF number, which is this application's user identity
@@ -47,6 +48,35 @@ public static class AuthClaims
 
         return string.IsNullOrWhiteSpace(studentId) ? null : studentId;
     }
+
+    /// <summary>
+    ///     Reads the caller's school class from the dedicated <see cref="ClassClaim" /> claim,
+    ///     falling back to the matching organisational unit in <see cref="LdapEntryDnClaim" /> (e.g. <c>OU=4AHIF</c>)
+    /// </summary>
+    public static string? ReadClass(ClaimsPrincipal principal)
+    {
+        string? direct = principal.FindFirstValue(ClassClaim);
+        if (!string.IsNullOrWhiteSpace(direct))
+        {
+            return direct;
+        }
+
+        string? dn = principal.FindFirstValue(LdapEntryDnClaim);
+        if (string.IsNullOrWhiteSpace(dn))
+        {
+            return null;
+        }
+
+        return dn.Split(',')
+                 .Select(part => part.Trim())
+                 .Where(part => part.StartsWith("OU=", StringComparison.OrdinalIgnoreCase))
+                 .Select(part => part[3..].Trim())
+                 .FirstOrDefault(part => ClassPattern().IsMatch(part))
+                 ?.ToUpperInvariant();
+    }
+
+    [GeneratedRegex(@"^\d+[A-Z]{2,6}$", RegexOptions.IgnoreCase)]
+    private static partial Regex ClassPattern();
 
     /// <summary>
     ///     Reads the caller's roles

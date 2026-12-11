@@ -45,9 +45,15 @@
 }
 
 # --- Forgejo -------------------------------------------------------------------------
-{$FORGEJO_SITE} {
-	import tls_config
+# Browser login is either Forgejo's own form (`forgejo_native`) or Keycloak through oauth2-proxy
+# (`forgejo_sso`). select-auth.sh chooses at container start: SSO needs a real
+# Keycloak__ForgejoClientSecret, and a deployment that has only the scaffolded placeholder must still be
+# able to sign in. Both modes leave git over HTTPS, the REST API and SSH untouched.
+(forgejo_native) {
+	reverse_proxy forgejo:3000
+}
 
+(forgejo_sso) {
 	# Forgejo trusts X-WEBAUTH-USER as proof of login (reverse-proxy authentication), so a client must never
 	# be able to supply it. Drop every inbound copy before anything else runs; only the forward_auth step
 	# below may set it.
@@ -112,4 +118,9 @@
 
 		reverse_proxy forgejo:3000
 	}
+}
+
+{$FORGEJO_SITE} {
+	import tls_config
+	import {$FORGEJO_AUTH_MODE:forgejo_native}
 }
