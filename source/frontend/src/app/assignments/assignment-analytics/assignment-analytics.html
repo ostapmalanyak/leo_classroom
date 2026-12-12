@@ -1,8 +1,12 @@
-<h1>Commit activity</h1>
+<h1>{{ own() ? 'Your commits' : 'Commit activity' }}</h1>
 
 <p class="note">
-  A neutral overview of how this submission's commits are distributed over time. It is a prompt to take a
-  closer look where helpful — not a judgement about the student's work.
+  @if (own()) {
+    The commits you have pushed to this assignment. Your teacher sees the same overview.
+  } @else {
+    A neutral overview of how this submission's commits are distributed over time. It is a prompt to take a
+    closer look where helpful — not a judgement about the student's work.
+  }
 </p>
 
 <app-loading-bar [loading]="loading()" label="Loading commit activity" />
@@ -44,7 +48,7 @@
 
   <h2>Commits</h2>
   @if (a.commits.length === 0) {
-    <p class="note">No commits by this student were found.</p>
+    <p class="note">{{ own() ? "You haven't pushed any commits yet." : 'No commits by this student were found.' }}</p>
   } @else {
     <div class="commits">
       @for (commit of a.commits; track commit.sha) {

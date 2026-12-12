@@ -195,6 +195,17 @@ export class AssignmentService extends BackendServiceBase {
     }
   }
 
+  /** The signed-in student's own commits on an assignment, in the shape a teacher sees them. */
+  public async getOwnCommits(assignmentId: number): Promise<CommitAnalytics | 'forbidden' | null> {
+    try {
+      const response = await firstValueFrom(this.http.get<unknown>(this.buildUrl(`${assignmentId}/commits`)));
+
+      return commitAnalyticsZod.parse(response);
+    } catch (error) {
+      return this.mapReadError(error);
+    }
+  }
+
   /** Every submission's own commit counts for one assignment, fetched in one request for the overview. */
   public async getCommitSummary(assignmentId: number): Promise<CommitSummary[] | 'forbidden' | null> {
     try {

@@ -36,6 +36,7 @@ public static class StudentAssignmentEndpoints
             mine.MapGet("/mine", GetMyAssignmentsAsync);
             mine.MapGet("/{id:long:min(1)}/info", GetAssignmentInfoAsync);
             mine.MapGet("/{id:long:min(1)}/submission", GetSubmissionAsync);
+            mine.MapGet("/{id:long:min(1)}/commits", GetOwnCommitsAsync);
             mine.MapGet("/{id:long:min(1)}/starter-archive", GetStarterArchiveAsync);
             mine.MapPost("/{id:long:min(1)}/accept", AcceptAssignmentAsync);
             mine.MapPost("/{id:long:min(1)}/feedback/read", ConfirmFeedbackReadAsync);
@@ -61,6 +62,18 @@ public static class StudentAssignmentEndpoints
         var result = await service.GetForStudentAsync(id);
 
         return result.ToOk(SubmissionDto.FromView);
+    }
+
+    private static async ValueTask<Results<Ok<CommitAnalyticsView>, NotFound, ProblemHttpResult>> GetOwnCommitsAsync(
+        [FromRoute] long id, [FromServices] ISubmissionReviewService review)
+    {
+        var result = await review.GetOwnAnalyticsAsync(id);
+
+        return result.Match<Results<Ok<CommitAnalyticsView>, NotFound, ProblemHttpResult>>(
+            analytics => TypedResults.Ok(analytics),
+            _ => TypedResults.NotFound(),
+            _ => ApiResults.Forbidden(),
+            error => ApiResults.BadGateway(error.Reason));
     }
 
     private static async ValueTask<Results<PhysicalFileHttpResult, NotFound, ProblemHttpResult>>

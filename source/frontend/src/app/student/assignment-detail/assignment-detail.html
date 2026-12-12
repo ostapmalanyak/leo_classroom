@@ -190,6 +190,14 @@
       }
     }
 
+    @if (submission()?.status === SubmissionStatus.Ready) {
+      <section class="next">
+        <div class="next__row">
+          <a class="btn btn--secondary" [routerLink]="['/my-assignments', id(), 'commits']">Your commits</a>
+        </div>
+      </section>
+    }
+
     @if (info()?.hintsInstructions; as instructions) {
       <section class="instructions">
         <button type="button" class="instructions__toggle" (click)="toggleInstructions()"
