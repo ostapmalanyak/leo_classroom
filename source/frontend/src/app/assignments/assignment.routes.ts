@@ -60,5 +60,6 @@ export const assignmentRoutes: Routes = [
   },
   { path: 'my-assignments', component: StudentAssignments, canActivate: [authGuard] },
   { path: 'my-assignments/course/:courseId', component: CourseAssignments, canActivate: [authGuard] },
+  { path: 'my-assignments/:id/commits', component: AssignmentAnalytics, canActivate: [authGuard] },
   { path: 'my-assignments/:id', component: StudentAssignmentDetail, canActivate: [authGuard] }
 ];

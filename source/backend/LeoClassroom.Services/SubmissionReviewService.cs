@@ -20,6 +20,12 @@ public interface ISubmissionReviewService
         long acceptanceId);
 
     /// <summary>
+    ///     The view a teacher gets of a submission's commits, for the student who made them
+    /// </summary>
+    public ValueTask<OneOf<CommitAnalyticsView, NotFound, Forbidden, ForgejoError>> GetOwnAnalyticsAsync(
+        long assignmentId);
+
+    /// <summary>
     ///     Counts every submission's own commits, for the overview of a whole assignment
     /// </summary>
     public ValueTask<OneOf<IReadOnlyCollection<CommitSummaryView>, NotFound, Forbidden>> GetCommitSummaryAsync(
@@ -31,6 +37,7 @@ internal sealed class SubmissionReviewService(
     ICurrentUser currentUser,
     IForgejoClient forgejo,
     IOptions<ForgejoSettings> forgejoSettings,
+    IStudentAssignmentService studentAssignments,
     ILogger<SubmissionReviewService> logger) : ISubmissionReviewService
 {
     public async ValueTask<OneOf<Success<FeedbackPr>, NotFound, Forbidden, ForgejoError>> OpenFeedbackPrAsync(
@@ -137,6 +144,38 @@ internal sealed class SubmissionReviewService(
             return new NotFound();
         }
 
+        return await ReadAnalyticsAsync(acceptance);
+    }
+
+    public async ValueTask<OneOf<CommitAnalyticsView, NotFound, Forbidden, ForgejoError>> GetOwnAnalyticsAsync(
+        long assignmentId)
+    {
+        OneOf<StudentAssignmentView, NotFound, Forbidden> view =
+            await studentAssignments.GetForStudentAsync(assignmentId);
+
+        return await view.Match(
+            found => ReadOwnAnalyticsAsync(found.Acceptance),
+            notFound => ValueTask.FromResult<OneOf<CommitAnalyticsView, NotFound, Forbidden, ForgejoError>>(notFound),
+            forbidden => ValueTask.FromResult<OneOf<CommitAnalyticsView, NotFound, Forbidden, ForgejoError>>(forbidden));
+    }
+
+    private async ValueTask<OneOf<CommitAnalyticsView, NotFound, Forbidden, ForgejoError>> ReadOwnAnalyticsAsync(
+        Acceptance? own)
+    {
+        if (own is not { Status: SubmissionStatus.Ready })
+        {
+            return new NotFound();
+        }
+
+        // read again with the assignment's teachers, whose commits are left out
+        Acceptance? acceptance = await uow.AcceptanceRepository.GetTrackedWithAssignmentTeachersAsync(own.Id);
+
+        return acceptance is null ? new NotFound() : await ReadAnalyticsAsync(acceptance);
+    }
+
+    private async ValueTask<OneOf<CommitAnalyticsView, NotFound, Forbidden, ForgejoError>> ReadAnalyticsAsync(
+        Acceptance acceptance)
+    {
         OneOf<IReadOnlyList<CommitAnalyticsEntry>, NotFound, ForgejoError> commits =
             await GetStudentCommitsAsync(acceptance, acceptance.Assignment);
 

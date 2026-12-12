@@ -5,6 +5,13 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
+## [1.3.0] - 2026-12-12
+
+### Students
+
+#### Added
+- See your own commits on an assignment, with changed files and late commits marked.
+
 ## [1.2.0] - 2026-12-03
 
 ### Everyone
