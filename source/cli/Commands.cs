@@ -46,7 +46,7 @@ public static class Lookup
 
         return long.TryParse(wanted, out long id)
             ? await api.GetAsync($"/api/assignments/{id}/edit")
-            : throw new CliException("Name an assignment by its id. \"leo-cli assignment list\" shows the ids.");
+            : throw new CliException("Name an assignment by its id. \"leoclassroom assign ls\" shows the ids.");
     }
 
     // Looks for a person on the server. It matches a first name, a last name or a student number, but not two of

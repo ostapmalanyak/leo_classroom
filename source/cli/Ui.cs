@@ -1,10 +1,10 @@
 namespace LeoClassroom.Cli;
 
 // Everything written to or read from the terminal. The look follows the Forgejo the repositories live on: its
-// orange for what leo-cli says and asks, its red for marks, gray for what is secondary.
+// orange for what leoclassroom says and asks, its red for marks, gray for what is secondary.
 //
 // Text from other people goes through Clean before it is colored, never after: the colors are the only escape
-// codes leo-cli writes, and nobody else's text can add one.
+// codes leoclassroom writes, and nobody else's text can add one.
 public static class Ui
 {
     private const string Orange = "38;2;255;102;0";
@@ -48,24 +48,6 @@ public static class Ui
         string.Concat(text.Where(character => !char.IsControl(character) || character is '\n' or '\t'));
 
     public static string OneLine(string text) => Clean(text.ReplaceLineEndings(" ").Replace('\t', ' '));
-
-    // The box at the top of the help, like the header of a Forgejo page.
-    public static void Banner(string title, string subtitle)
-    {
-        string mark = Terminal.Unicode ? "◆" : "*";
-        int width = Math.Max(title.Length + 2, subtitle.Length) + 6;
-        (string topLeft, string topRight, string bottomLeft, string bottomRight, string side) = Terminal.Unicode
-            ? ("╭", "╮", "╰", "╯", "│")
-            : ("+", "+", "+", "+", "|");
-        string border = string.Concat(Enumerable.Repeat(Rule, width));
-
-        Console.WriteLine(Paint(Orange, $"{topLeft}{border}{topRight}"));
-        Console.WriteLine($"{Paint(Orange, side)}  {Paint(Red, mark)} {Paint($"{Bold};{Orange}", title)}"
-                          + $"{new string(' ', width - title.Length - 4)}{Paint(Orange, side)}");
-        Console.WriteLine($"{Paint(Orange, side)}    {Paint(Gray, subtitle)}"
-                          + $"{new string(' ', width - subtitle.Length - 4)}{Paint(Orange, side)}");
-        Console.WriteLine(Paint(Orange, $"{bottomLeft}{border}{bottomRight}"));
-    }
 
     // One line of a list like the help: the name in orange, what it does in gray.
     public static void Entry(string name, string description, int width) =>

@@ -1,5 +1,5 @@
 # Builds the Angular SPA and serves the static bundle behind Caddy on the internal network, together with the
-# leo-cli downloads. The build context is the parent folder, because the CLI lives next to the SPA.
+# leoclassroom downloads. The build context is the parent folder, because the CLI lives next to the SPA.
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS cli
 WORKDIR /src
 COPY cli/ .

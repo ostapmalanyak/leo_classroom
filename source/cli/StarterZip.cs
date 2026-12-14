@@ -48,7 +48,7 @@ public static class StarterZip
         }
     }
 
-    // Links could point outside the folder, and the server refuses them; leo-cli itself may lie next to the files.
+    // Links could point outside the folder, and the server refuses them; leoclassroom itself may lie next to the files.
     private static bool IsStarterFile(string path) =>
         File.Exists(path) && new FileInfo(path).LinkTarget is null && path != Environment.ProcessPath;
 

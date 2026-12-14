@@ -55,7 +55,7 @@ services:
 
   frontend:
     build:
-      # not ./frontend: the image also builds the leo-cli downloads from ./cli (see .dockerignore)
+      # not ./frontend: the image also builds the leoclassroom downloads from ./cli (see .dockerignore)
       context: .
       dockerfile: frontend/Dockerfile
     restart: unless-stopped

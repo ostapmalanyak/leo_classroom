@@ -12,23 +12,23 @@ public static class AssignmentCommands
 
     public static readonly Command[] All =
     [
-        new("assignment list", "<course>", "The assignments of a course", ListAsync),
-        new("assignment show", "<assignment>", "Everything set on an assignment", ShowAsync),
-        new("assignment create",
+        new("assign ls", "<course>", "The assignments of a course", ListAsync),
+        new("assign show", "<assignment>", "Everything set on an assignment", ShowAsync),
+        new("assign new",
             "[--course <course>] " + TextOptions + " [--folder <path>] [--zip <file>] [--repo <url>] "
             + "[--as <copy|fork|download>] [--readme <text>] [--yes]",
             "Create an assignment, with a folder, ZIP or repository as the starting point", CreateAsync),
-        new("assignment edit", "<assignment> " + TextOptions + " [--readme <text>]", "Change an assignment",
+        new("assign edit", "<assignment> " + TextOptions + " [--readme <text>]", "Change an assignment",
             EditAsync),
-        new("assignment publish", "<assignment> [--yes]", "Show a hidden assignment to the students", PublishAsync),
-        new("assignment share", "<assignment> <course>...", "Copy an assignment into other courses", ShareAsync),
-        new("assignment delete", "<assignment> [--yes]", "Delete an assignment and its repositories", DeleteAsync),
-        new("assignment link", "<assignment>", "The link students accept the assignment with", LinkAsync),
-        new("assignment submissions", "<assignment>", "Who accepted, and what they pushed", SubmissionsAsync),
-        new("assignment commits", "<assignment> <student>", "The commits of one student", CommitsAsync),
-        new("assignment feedback", "<assignment> <student>", "Open the feedback pull request of one student",
+        new("assign publish", "<assignment> [--yes]", "Show a hidden assignment to the students", PublishAsync),
+        new("assign share", "<assignment> <course>...", "Copy an assignment into other courses", ShareAsync),
+        new("assign rm", "<assignment> [--yes]", "Delete an assignment and its repositories", DeleteAsync),
+        new("assign link", "<assignment>", "The link students accept the assignment with", LinkAsync),
+        new("assign subs", "<assignment>", "Who accepted, and what they pushed", SubmissionsAsync),
+        new("assign commits", "<assignment> <student>", "The commits of one student", CommitsAsync),
+        new("assign feedback", "<assignment> <student>", "Open the feedback pull request of one student",
             FeedbackAsync),
-        new("assignment download", "<assignment> [--state <deadline|now>] [--output <file>]",
+        new("assign dl", "<assignment> [--state <deadline|now>] [--output <file>]",
             "Download all submissions as one ZIP", DownloadAsync)
     ];
 
@@ -126,7 +126,7 @@ public static class AssignmentCommands
         if (!args.HasOptions)
         {
             throw new CliException("Say what to change, for example: "
-                                   + $"leo-cli assignment edit {current.Id()} --deadline \"2026-12-24 23:59\"");
+                                   + $"leoclassroom assign edit {current.Id()} --deadline \"2026-12-24 23:59\"");
         }
 
         // The update replaces every field, so it starts from what is stored.

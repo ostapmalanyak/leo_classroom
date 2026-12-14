@@ -1,4 +1,4 @@
-# LEO Classroom Teacher CLI (`leo-cli`)
+# LEO Classroom Teacher CLI (`leoclassroom`)
 
 Does from a terminal what the web app does for teachers: courses, rosters, lessons, assignments, submissions,
 and repositories. It adds **no new privileged capability**. Every command calls the endpoint the
@@ -10,34 +10,34 @@ Download it from the **Teacher CLI** page in the web app. It is one file and nee
 x64 and Windows x64 are offered there; the project also builds for macOS, but nobody has tested that yet.
 
 ```sh
-install -D -m 755 ~/Downloads/leo-cli ~/.local/bin/leo-cli
-leo-cli login http://localhost        # the address of the web app
+install -D -m 755 ~/Downloads/leoclassroom ~/.local/bin/leoclassroom
+leoclassroom login http://localhost        # the address of the web app
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-$dir = "$env:LOCALAPPDATA\Programs\leo-cli"
+$dir = "$env:LOCALAPPDATA\Programs\leoclassroom"
 New-Item -ItemType Directory -Force $dir | Out-Null
-Move-Item -Force "$HOME\Downloads\leo-cli.exe" $dir
+Move-Item -Force "$HOME\Downloads\leoclassroom.exe" $dir
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
 # open a new terminal, then:
-leo-cli login http://localhost
+leoclassroom login http://localhost
 ```
 
 The login opens the browser, so it needs one on the same computer. The address and the token are stored in
 `~/.config/leo/token.json` (on Windows `%USERPROFILE%\.config\leo\token.json`), readable only by you. When the token expires, the next command opens the browser
-again. `leo-cli logout` deletes the file.
+again. `leoclassroom logout` deletes the file.
 
 ## Use
 
 ```sh
-leo-cli help                          # all commands
-leo-cli help assignment create        # what one command takes
-leo-cli course list
-leo-cli assignment create --course "Web 5AHIF" --title "Loops" --folder . --deadline "2027-01-10 23:59"
-leo-cli assignment submissions 12
-leo-cli assignment download 12
+leoclassroom help                          # all commands
+leoclassroom help assign new        # what one command takes
+leoclassroom course ls
+leoclassroom assign new --course "Web 5AHIF" --title "Loops" --folder . --deadline "2027-01-10 23:59"
+leoclassroom assign subs 12
+leoclassroom assign dl 12
 ```
 
 - Leave a value out and the command asks for it. In a script, where nobody can answer, it stops with an error.
@@ -47,7 +47,7 @@ leo-cli assignment download 12
 - Creating, publishing and deleting ask first. `--yes` skips the question.
 - `--folder` shows which files students get before it uploads them. In a git folder, everything in `.gitignore`
   stays out. Links are never followed. The limit is 50 MB as a ZIP.
-- Creating an assignment needs a Forgejo account. `leo-cli account git-password` creates one.
+- Creating an assignment needs a Forgejo account. `leoclassroom me git` creates one.
 
 It ends with 0 on success and 1 on an error.
 
@@ -60,7 +60,7 @@ helper** for a username and password. Nothing you configure here is read when yo
 Helpers are keyed by **protocol, host and port**, so one helper holds many credentials and git picks the
 matching one per remote. GitHub over HTTPS and Forgejo can sit side by side with no ambiguity.
 
-`leo-cli` itself never logs in to git. For work in the repositories, Forgejo also supports SSH: add a public key to the Forgejo account and choose the SSH clone URL. SSH uses the key,
+`leoclassroom` itself never logs in to git. For work in the repositories, Forgejo also supports SSH: add a public key to the Forgejo account and choose the SSH clone URL. SSH uses the key,
 not the generated HTTPS password.
 
 ### Sign in with the browser (no password to copy)
