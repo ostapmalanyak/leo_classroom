@@ -6,17 +6,17 @@ public static class CourseCommands
 {
     public static readonly Command[] All =
     [
-        new("course list", "", "Your courses", ListAsync),
+        new("course ls", "", "Your courses", ListAsync),
         new("course show", "<course>", "A course with its teachers and students", ShowAsync),
-        new("course create", "[--title <text>] [--roster <roster>]", "Create a course for a roster", CreateAsync),
+        new("course new", "[--title <text>] [--roster <roster>]", "Create a course for a roster", CreateAsync),
         new("course edit", "<course> [--title <text>] [--read-only <yes|no>] [--students-keep-access <yes|no>]",
             "Rename a course, or make it read-only", EditAsync),
-        new("course delete", "<course> [--yes]", "Delete a course with its assignments and repositories",
+        new("course rm", "<course> [--yes]", "Delete a course with its assignments and repositories",
             DeleteAsync),
-        new("course add-student", "<course> <student>", "Add a student by name or number", AddStudentAsync),
-        new("course remove-student", "<course> <student> [--yes]", "Remove a student", RemoveStudentAsync),
+        new("course add", "<course> <student>", "Add a student by name or number", AddStudentAsync),
+        new("course drop", "<course> <student> [--yes]", "Remove a student", RemoveStudentAsync),
         new("course add-teacher", "<course> <teacher>", "Let another teacher work in the course", AddTeacherAsync),
-        new("course remove-teacher", "<course> <teacher> [--yes]", "Remove another teacher", RemoveTeacherAsync)
+        new("course drop-teacher", "<course> <teacher> [--yes]", "Remove another teacher", RemoveTeacherAsync)
     ];
 
     private static async Task ListAsync(BackendClient api, Args args) =>

@@ -4,7 +4,7 @@ using System.Text;
 namespace LeoClassroom.Cli;
 
 // What the terminal can show. Colors and symbols only go to a terminal: a pipe or a file gets plain text, so a
-// script that reads leo-cli's output never sees an escape code. NO_COLOR (no-color.org) turns colors off too.
+// script that reads leoclassroom's output never sees an escape code. NO_COLOR (no-color.org) turns colors off too.
 public static class Terminal
 {
     private const int StdOutput = -11;
@@ -35,7 +35,7 @@ public static class Terminal
         }
     }
 
-    // A Windows console keeps its code page after leo-cli ends, so the one it had is put back.
+    // A Windows console keeps its code page after leoclassroom ends, so the one it had is put back.
     public static void Restore()
     {
         if (originalEncoding is not null)

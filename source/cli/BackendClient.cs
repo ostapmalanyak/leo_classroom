@@ -78,7 +78,7 @@ public sealed class BackendClient(HttpClient http, Session session)
 
         return status switch
         {
-            HttpStatusCode.Unauthorized => "The server no longer accepts this login. Run: leo-cli login",
+            HttpStatusCode.Unauthorized => "The server no longer accepts this login. Run: leoclassroom login",
             HttpStatusCode.Forbidden => "You are not allowed to do that.",
             HttpStatusCode.NotFound => "The server could not find that. It may have been deleted.",
             HttpStatusCode.Conflict when problem?["courseCount"] is { } count =>
@@ -119,7 +119,7 @@ public sealed class BackendClient(HttpClient http, Session session)
         }
         catch (JsonException)
         {
-            throw new CliException("The server sent an answer this version of leo-cli does not understand.");
+            throw new CliException("The server sent an answer this version of leoclassroom does not understand.");
         }
     }
 }

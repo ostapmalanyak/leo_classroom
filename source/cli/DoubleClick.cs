@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace LeoClassroom.Cli;
 
-// Started from Explorer, Windows gives leo-cli a console window of its own and closes it the moment leo-cli
+// Started from Explorer, Windows gives leoclassroom a console window of its own and closes it the moment leoclassroom
 // ends, so the help would flash by unread. A console that no other process (no shell) is attached to tells
 // that case apart from a terminal, which then is kept open until a key is pressed.
 public static class DoubleClick
@@ -27,7 +27,7 @@ public static class DoubleClick
     public static void WaitForKey()
     {
         Ui.Line();
-        Ui.Note("leo-cli is used from a terminal: open PowerShell and type leo-cli help.");
+        Ui.Note("leoclassroom is used from a terminal: open PowerShell and type leoclassroom help.");
         Ui.Note("Press any key to close this window.");
         Console.ReadKey(intercept: true);
     }

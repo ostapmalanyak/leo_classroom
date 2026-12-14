@@ -71,7 +71,7 @@ async Task RunAsync()
             return;
         case "logout":
             cache.Clear();
-            Ui.Done("You are logged out of leo-cli. Your browser stays logged in.");
+            Ui.Done("You are logged out of leoclassroom. Your browser stays logged in.");
 
             return;
     }
@@ -84,13 +84,13 @@ async Task RunAsync()
             ShowHelp(args[0]);
         }
 
-        throw new CliException($"There is no command \"{name}\". Run leo-cli help to see all of them.");
+        throw new CliException($"There is no command \"{name}\". Run leoclassroom help to see all of them.");
     }
 
     // parsed before the login, so a typing mistake does not open a browser first
     var commandArgs = new Args(command.Usage, args.Skip(2));
     Session session = cache.Read()
-                      ?? throw new CliException("Log in first: leo-cli login <address of LEO Classroom>");
+                      ?? throw new CliException("Log in first: leoclassroom login <address of LEO Classroom>");
     if (!session.IsValid(DateTimeOffset.UtcNow))
     {
         // the implicit flow has no refresh token; with the browser still logged in this takes no typing
@@ -129,13 +129,13 @@ static void ShowHelp(string topic)
     ];
     if (shown.Length == 0)
     {
-        throw new CliException($"There is no command \"{topic}\". Run leo-cli help to see all of them.");
+        throw new CliException($"There is no command \"{topic}\". Run leoclassroom help to see all of them.");
     }
     if (shown.Length == 1)
     {
         Ui.Heading(shown[0].Summary);
         Ui.Line();
-        Ui.Entry($"leo-cli {shown[0].Name}", shown[0].Usage.Length > 0 ? $" {shown[0].Usage}" : "", 0);
+        Ui.Entry($"leoclassroom {shown[0].Name}", shown[0].Usage.Length > 0 ? $" {shown[0].Usage}" : "", 0);
         Ui.Line();
         Ui.Note("Leave out a <value> to be asked for it. Dates look like \"2026-12-24 23:59\".");
         Ui.Note("A long text can come from a file: --description @task.md");
@@ -147,7 +147,7 @@ static void ShowHelp(string topic)
         [.. shown.Select(command => (GroupOf(command.Name), command.Name, command.Summary))];
     if (topic.Length == 0)
     {
-        Ui.Banner("leo-cli", "LEO Classroom for teachers, in your terminal");
+        Ui.Heading("leoclassroom: LEO Classroom for teachers");
         lines.InsertRange(0, [
             ("Getting started", "login <address>", "Log in with your browser"),
             ("Getting started", "logout", "Log out")
@@ -165,16 +165,16 @@ static void ShowHelp(string topic)
         }
     }
     Ui.Line();
-    Ui.Note("leo-cli help <command> shows what a command takes.");
+    Ui.Note("leoclassroom help <command> shows what a command takes.");
 }
 
 static string GroupOf(string command) => command.Split(' ')[0] switch
 {
     "course" => "Courses",
-    "assignment" => "Assignments",
+    "assign" => "Assignments",
     "roster" => "Rosters",
     "lesson" => "Lessons",
     "repo" => "Repositories",
-    "account" => "Your account",
+    "me" => "Your account",
     var other => other
 };

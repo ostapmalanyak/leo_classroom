@@ -19,7 +19,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
 
     private const string CallbackPage =
         """
-        <!doctype html><meta charset="utf-8"><title>leo-cli</title>
+        <!doctype html><meta charset="utf-8"><title>leoclassroom</title>
         <body style="font-family:sans-serif;margin:3rem"><p id="m">Finishing the login...</p>
         <script>
           const answer = location.hash.slice(1);
@@ -28,7 +28,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
           fetch('/', { method: 'POST', body: answer })
             .then(response => response.text())
             .then(show)
-            .catch(() => show('leo-cli is no longer waiting. Run "leo-cli login" again.'));
+            .catch(() => show('leoclassroom is no longer waiting. Run "leoclassroom login" again.'));
         </script>
         """;
 
@@ -55,7 +55,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
         if (!Uri.TryCreate(typed, UriKind.Absolute, out Uri? uri)
             || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            throw new CliException($"\"{address}\" is not a web address. Example: leo-cli login http://localhost");
+            throw new CliException($"\"{address}\" is not a web address. Example: leoclassroom login http://localhost");
         }
 
         using HttpResponseMessage response = await http.GetAsync(new Uri(uri, "/config.json"));
@@ -91,7 +91,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
         }
         if (version != BackendClient.ExpectedApiVersion)
         {
-            throw new CliException("This leo-cli does not match the server. "
+            throw new CliException("This leoclassroom does not match the server. "
                                    + "Download the current one from the Teacher CLI page.");
         }
     }
@@ -120,7 +120,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
             }
             catch (OperationCanceledException)
             {
-                throw new CliException("Nobody logged in within five minutes. Run leo-cli login again.");
+                throw new CliException("Nobody logged in within five minutes. Run leoclassroom login again.");
             }
 
             if (context.Request.Url?.AbsolutePath != "/")
@@ -138,7 +138,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
             if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(answer["state"] ?? string.Empty),
                                                          Encoding.UTF8.GetBytes(state)))
             {
-                Respond(context, 400, "text/plain", "This is not the login leo-cli is waiting for.");
+                Respond(context, 400, "text/plain", "This is not the login leoclassroom is waiting for.");
                 continue;
             }
             if (answer["access_token"] is not { Length: > 0 } token
@@ -169,7 +169,7 @@ public sealed class BrowserLogin(HttpClient http, Action<string> showLoginUrl)
         if (ParseObject(body)?["roles"] is not JsonArray roles
             || !roles.Any(role => role?.ToString() is "Teacher" or "Admin"))
         {
-            throw new CliException("leo-cli is for teachers, and the account in your browser is not one. "
+            throw new CliException("leoclassroom is for teachers, and the account in your browser is not one. "
                                    + "Log out there first to use another account.");
         }
     }

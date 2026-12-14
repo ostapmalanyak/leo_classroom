@@ -6,13 +6,13 @@ public static class RosterCommands
 {
     public static readonly Command[] All =
     [
-        new("roster list", "", "All rosters", ListAsync),
+        new("roster ls", "", "All rosters", ListAsync),
         new("roster show", "<roster>", "The students on a roster", ShowAsync),
-        new("roster create", "[--name <text>]", "Create a roster of your own", CreateAsync),
+        new("roster new", "[--name <text>]", "Create a roster of your own", CreateAsync),
         new("roster rename", "<roster> [--name <text>]", "Rename one of your rosters", RenameAsync),
-        new("roster delete", "<roster> [--yes]", "Delete one of your rosters", DeleteAsync),
-        new("roster add-student", "<roster> <student>", "Add a student by name or number", AddStudentAsync),
-        new("roster remove-student", "<roster> <student> [--yes]", "Remove a student", RemoveStudentAsync)
+        new("roster rm", "<roster> [--yes]", "Delete one of your rosters", DeleteAsync),
+        new("roster add", "<roster> <student>", "Add a student by name or number", AddStudentAsync),
+        new("roster drop", "<roster> <student> [--yes]", "Remove a student", RemoveStudentAsync)
     ];
 
     private static async Task ListAsync(BackendClient api, Args args) =>
@@ -75,9 +75,9 @@ public static class LessonCommands
 {
     public static readonly Command[] All =
     [
-        new("lesson list", "<course>", "The lessons of a course", ListAsync),
+        new("lesson ls", "<course>", "The lessons of a course", ListAsync),
         new("lesson show", "<course> <lesson>", "A lesson with everyone's participation", ShowAsync),
-        new("lesson create", "<course> [--title <text>] [--date <date>] [--notes <text>]", "Add a lesson",
+        new("lesson new", "<course> [--title <text>] [--date <date>] [--notes <text>]", "Add a lesson",
             CreateAsync),
         new("lesson edit", "<course> <lesson> [--title <text>] [--date <date>] [--notes <text>]", "Change a lesson",
             EditAsync),
@@ -184,9 +184,9 @@ public static class RepositoryCommands
 {
     public static readonly Command[] All =
     [
-        new("repo list", "", "Your repositories and the starting points of your assignments", ListAsync),
+        new("repo ls", "", "Your repositories and the starting points of your assignments", ListAsync),
         new("repo keep", "<repository>", "Keep a starting point for another year", KeepAsync),
-        new("repo delete", "<repository> [--yes]", "Delete a repository", DeleteAsync)
+        new("repo rm", "<repository> [--yes]", "Delete a repository", DeleteAsync)
     ];
 
     private static async Task ListAsync(BackendClient api, Args args) =>
@@ -226,8 +226,8 @@ public static class AccountCommands
 {
     public static readonly Command[] All =
     [
-        new("account show", "", "Who you are logged in as, and where", ShowAsync),
-        new("account git-password", "[--yes]", "Create a new git password. The old one stops working",
+        new("me show", "", "Who you are logged in as, and where", ShowAsync),
+        new("me git", "[--yes]", "Create a new git password. The old one stops working",
             GitPasswordAsync)
     ];
 
