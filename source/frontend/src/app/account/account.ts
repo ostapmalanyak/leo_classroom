@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
@@ -8,8 +8,10 @@ import { Instant } from '@js-joda/core';
 import { IssuedGitCredential, Me, MeService } from '../../core/services/me-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
+import { Role } from '../../core/auth/roles';
+import { LdapSyncService, LdapSyncStatus } from '../../core/services/ldap-sync-service';
 import { forgejoOrigin } from '../../core/auth/auth-config';
-import { GitLoginStep } from '../shared/git-login-step/git-login-step';
+import { detectWindows, GitLoginStep } from '../shared/git-login-step/git-login-step';
 import { Person, PersonSearch } from '../shared/person-search/person-search';
 import { IconStyleService } from '../../core/services/icon-style-service';
 import { ThemeService } from '../../core/services/theme-service';
@@ -28,6 +30,8 @@ export class Account implements OnInit {
   private readonly prank = inject(PrankService);
   private readonly iconStyle = inject(IconStyleService);
   private readonly theme = inject(ThemeService);
+  private readonly ldapSync = inject(LdapSyncService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly me: Signal<Me | null> = this.meService.value;
   protected readonly identity = this.session.identity;
@@ -50,20 +54,69 @@ export class Account implements OnInit {
     this.theme.setLightMode(light);
   }
 
+  protected readonly isWindows = detectWindows();
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
+  protected readonly canViewLdapStatus = computed(() =>
+    this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
+  protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
+
+  protected readonly ldapStatus = signal<LdapSyncStatus | null>(null);
+  protected readonly ldapStatusLoading = signal(false);
+  protected readonly ldapStatusFailed = signal(false);
+  protected readonly ldapSyncing = signal(false);
+  protected readonly ldapRefreshClicks = signal(0);
+  protected readonly nowMillis = signal(Date.now());
+  private ldapPollTimer: ReturnType<typeof setInterval> | null = null;
+  private countdownTimer: ReturnType<typeof setInterval> | null = null;
+
+  protected readonly ldapConfused = computed(() => this.ldapRefreshClicks() >= 12);
+
+  protected readonly nextLdapSyncHours = computed(() => {
+    const next = this.ldapStatus()?.nextScheduledAt;
+    if (!next) {
+      return null;
+    }
+    const diffMs = Math.max(0, next.toEpochMilli() - this.nowMillis());
+    const hours = Math.max(1, Math.round(diffMs / 3_600_000));
+    return hours === 1 ? '1 hour' : `${hours} hours`;
+  });
+
+  protected readonly nextLdapSyncCountdown = computed(() => {
+    const next = this.ldapStatus()?.nextScheduledAt;
+    if (!next) {
+      return null;
+    }
+    const diffMs = Math.max(0, next.toEpochMilli() - this.nowMillis());
+    const totalMinutes = Math.floor(diffMs / 60_000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours === 0) {
+      return `${minutes}m`;
+    }
+    return `${hours}h ${minutes}m`;
+  });
 
   /** The rail mirrors the page: one entry per panel, in the order the panels appear. */
   protected readonly sections = computed(() => {
     const base = [
       { id: 'profile', label: 'Profile', icon: 'person' },
       { id: 'appearance', label: 'Appearance', icon: 'palette' },
-      { id: 'git-password', label: 'Git password', icon: 'key' },
-      { id: 'git-login', label: 'Git login', icon: 'terminal' }
+      { id: 'git-password', label: 'Git Password', icon: 'key' }
     ];
 
-    return this.canPrank()
-      ? [...base, { id: 'punish', label: 'Punish', icon: 'sentiment_very_dissatisfied' }]
-      : base;
+    if (!this.isWindows) {
+      base.push({ id: 'git-login', label: 'Git Login', icon: 'terminal' });
+    }
+
+    if (this.canViewLdapStatus()) {
+      base.push({ id: 'ldap-sync', label: 'Fetch Students/Teachers', icon: 'sync' });
+    }
+
+    if (this.canPrank()) {
+      base.push({ id: 'punish', label: 'Punish', icon: 'sentiment_very_dissatisfied' });
+    }
+
+    return base;
   });
 
   /** The section the reader picked. The rail marks it until another is picked. */
@@ -136,8 +189,91 @@ export class Account implements OnInit {
       await this.reset();
     }
 
+    this.destroyRef.onDestroy(() => {
+      this.stopLdapPolling();
+      if (this.countdownTimer !== null) {
+        clearInterval(this.countdownTimer);
+        this.countdownTimer = null;
+      }
+    });
+
+    if (this.canViewLdapStatus()) {
+      this.countdownTimer = setInterval(() => this.nowMillis.set(Date.now()), 30_000);
+      await this.refreshLdapStatus();
+    }
+
     if (this.canPrank()) {
       await this.loadTargets();
+    }
+  }
+
+  protected async handleRefreshLdapClicked(): Promise<void> {
+    this.ldapRefreshClicks.update(count => count + 1);
+    await this.refreshLdapStatus();
+  }
+
+  protected async resetLdapRefreshClicks(): Promise<void> {
+    this.ldapRefreshClicks.set(0);
+    const status = await this.ldapSync.reset();
+    if (status !== null) {
+      this.ldapStatusFailed.set(false);
+      this.ldapStatus.set(status);
+    }
+  }
+
+  protected async refreshLdapStatus(): Promise<void> {
+    this.ldapStatusLoading.set(true);
+    try {
+      const status = await this.ldapSync.getStatus();
+      if (status !== null) {
+        this.ldapStatusFailed.set(false);
+        this.ldapStatus.set(status);
+        if (status.isRunning) {
+          this.startLdapPolling();
+        } else {
+          this.stopLdapPolling();
+        }
+      } else {
+        this.ldapStatusFailed.set(true);
+      }
+    } finally {
+      this.ldapStatusLoading.set(false);
+    }
+  }
+
+  protected async triggerLdapSync(): Promise<void> {
+    this.ldapSyncing.set(true);
+    this.startLdapPolling();
+    try {
+      const outcome = await this.ldapSync.run();
+      if (outcome === null) {
+        this.snackbar.show('Could not sync LDAP users and rosters');
+      } else if (outcome.ldapError) {
+        this.snackbar.show(`LDAP sync failed: ${outcome.ldapError}`);
+      } else {
+        this.snackbar.show(
+          `LDAP sync complete: ${outcome.created} created, ${outcome.updated} updated, `
+          + `${outcome.reactivated} reactivated, ${outcome.softDeleted} deactivated.`);
+      }
+    } finally {
+      this.ldapSyncing.set(false);
+      await this.refreshLdapStatus();
+    }
+  }
+
+  private startLdapPolling(): void {
+    if (this.ldapPollTimer !== null) {
+      return;
+    }
+    this.ldapPollTimer = setInterval(() => {
+      void this.refreshLdapStatus();
+    }, 3000);
+  }
+
+  private stopLdapPolling(): void {
+    if (this.ldapPollTimer !== null) {
+      clearInterval(this.ldapPollTimer);
+      this.ldapPollTimer = null;
     }
   }
 

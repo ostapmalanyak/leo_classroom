@@ -40,7 +40,7 @@ const DISTROS: Record<Distro, DistroSetup> = {
  * Whether this browser runs on Windows. `userAgentData.platform` is the Chromium answer and survives user-agent
  * reduction; `navigator.platform` covers the rest ("Win32" on Windows).
  */
-function detectWindows(): boolean {
+export function detectWindows(): boolean {
   if (typeof navigator === 'undefined') {
     return false;
   }

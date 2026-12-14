@@ -1,85 +1,301 @@
 <style>
-  #leo-classroom-bar {
-    display: flex;
+  /*
+   * "Leo Classroom / Forgejo" breadcrumb at the very start of Forgejo's navbar. The parent crumb leads back
+   * to Leo Classroom; the Forgejo logo after the slash stays Forgejo's own home link.
+   */
+  #leo-crumb {
+    display: none; /* shown by the script once it sits in the navbar, so it never flashes elsewhere */
     align-items: center;
-    padding: 10px 16px;
-  }
-
-  #leo-classroom-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border-radius: 10px;
-    background: #ea6a0a;
-    color: #000;
-    border: 0;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    filter: none !important;
-    font-family: -apple-system, "Segoe UI", system-ui, "Noto Sans", roboto, sans-serif;
-    font-size: 13px;
+    align-self: center;
+    gap: 0.5rem;
+    margin-inline-start: 0.25rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.3rem;
+    border-radius: 0.5rem;
+    color: var(--color-text);
+    font-size: 0.875rem;
     font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
     text-decoration: none;
-    line-height: 1.2;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  #leo-classroom-back:hover {
-    background: #d45900;
-    color: #000;
-    box-shadow: none !important;
-    filter: none !important;
+  #leo-crumb.leo-crumb--placed {
+    display: inline-flex;
   }
 
-  #leo-classroom-back[data-leo-theme="light"] {
-    background: #fb8524;
-    color: #fff;
+  #navbar #leo-crumb:hover,
+  #navbar #leo-crumb:focus-visible {
+    background: var(--color-hover);
+    color: var(--color-text-dark);
+    text-decoration: none;
   }
 
-  #leo-classroom-back[data-leo-theme="light"]:hover {
-    background: #f97316;
-    color: #fff;
+  #leo-crumb .leo-crumb__logo {
+    display: block;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 0.375rem;
+    object-fit: contain;
+  }
+
+  #navbar #leo-crumb .leo-crumb__label {
+    color: inherit;
+  }
+
+  #leo-crumb-sep {
+    display: none;
+    align-self: center;
+    padding-inline: 0.125rem;
+    color: var(--color-text-light-3);
+    font-size: 1.125rem;
+    font-weight: 300;
+    user-select: none;
+  }
+
+  #leo-crumb-sep.leo-crumb--placed {
+    display: inline;
+  }
+
+  /* On narrow screens the badge alone carries the link, so the navbar does not overflow. */
+  @media (max-width: 47.9375rem) {
+    #leo-crumb .leo-crumb__label {
+      display: none;
+    }
+
+    #leo-crumb {
+      padding: 0.25rem;
+    }
+  }
+
+  /* Match Leo Classroom's light palette across Forgejo (surfaces, borders, text, buttons, icons). */
+  html[data-leo-theme="light"] {
+    color-scheme: light;
+    --color-primary: #fb8524;
+    --color-primary-contrast: #fff;
+    --color-primary-dark-1: #f97316;
+    --color-primary-dark-2: #ea580c;
+    --color-primary-dark-3: #c2410c;
+    --color-primary-dark-4: #9a3412;
+    --color-primary-light-1: #fb8524;
+    --color-primary-light-2: #fb923c;
+    --color-primary-light-3: #fdba74;
+    --color-primary-light-4: #fed7aa;
+    --color-primary-light-5: #ffedd5;
+    --color-primary-light-6: #fff7ed;
+    --color-primary-light-7: #fff7ed;
+    --color-primary-alpha-10: #fb85241a;
+    --color-primary-alpha-20: #fb852433;
+    --color-primary-alpha-30: #fb85244d;
+    --color-primary-alpha-40: #fb852466;
+    --color-primary-alpha-50: #fb852480;
+    --color-primary-hover: #f97316;
+    --color-primary-active: #ea580c;
+    --color-accent: #fb8524;
+    --color-small-accent: #ffedd5;
+    --color-highlight-fg: #f97316;
+    --color-highlight-bg: #fff7ed;
+
+    --color-body: #f8fafc;
+    --color-nav-bg: #fff;
+    --color-nav-hover-bg: #f1f5f9;
+    --color-secondary-nav-bg: #f8fafc;
+    --color-header-wrapper: #fff;
+    --color-box-body: #fff;
+    --color-box-header: #f8fafc;
+    --color-box-body-highlight: #f1f5f9;
+    --color-card: #fff;
+    --fancy-card-bg: #fff;
+    --fancy-card-border: #cbd5e1;
+    --color-menu: #fff;
+    --color-footer: #fff;
+    --color-secondary-bg: #f1f5f9;
+    --color-hover: #f1f5f9;
+    --color-active: #e2e8f0;
+    --color-button: #fff;
+    --color-code-bg: #f8fafc;
+    --color-markup-code-block: #f8fafc;
+    --color-markup-code-inline: #f1f5f9;
+    --color-editor-line-highlight: #f1f5f9;
+
+    --color-secondary: #cbd5e1;
+    --color-secondary-dark-1: #cbd5e1;
+    --color-secondary-dark-2: #94a3b8;
+    --color-secondary-hover: #e2e8f0;
+    --color-secondary-active: #cbd5e1;
+    --color-light-border: #dbe3ec;
+    --color-timeline: #cbd5e1;
+    --color-input-background: #fff;
+    --color-input-toggle-background: #fff;
+    --color-input-border: #94a3b8;
+    --color-input-border-hover: #64748b;
+    --color-input-text: #1e293b;
+
+    --color-text-dark: #1e293b;
+    --color-text: #334155;
+    --color-text-light: #475569;
+    --color-text-light-1: #64748b;
+    --color-text-light-2: #64748b;
+    --color-text-light-3: #94a3b8;
+    --color-placeholder-text: #94a3b8;
+
+    --color-orange: #fb8524;
+    --color-orange-light: #f97316;
+    --color-red: #dc2626;
+    --color-red-light: #ef4444;
+    --color-error-bg: #fef2f2;
+    --color-error-border: #f87171;
+    --color-error-text: #dc2626;
+    --color-green: #16a34a;
+    --color-green-light: #4ade80;
+    --color-success-bg: #f0fdf4;
+    --color-success-border: #4ade80;
+    --color-success-text: #16a34a;
+    --color-yellow: #d97706;
+    --color-warning-bg: #fffbeb;
+    --color-warning-border: #fbbf24;
+    --color-warning-text: #d97706;
+  }
+
+  html[data-leo-theme="light"] #navbar {
+    background: #fff;
+    border-bottom: 0.0625rem solid #dbe3ec;
+    color: #334155;
+  }
+
+  html[data-leo-theme="light"] #navbar a,
+  html[data-leo-theme="light"] #navbar .item,
+  html[data-leo-theme="light"] #navbar svg {
+    color: #334155;
+  }
+
+  html[data-leo-theme="light"] #navbar .item:hover,
+  html[data-leo-theme="light"] #navbar .item.active {
+    background: #f1f5f9;
+    color: #1e293b;
+  }
+
+  html[data-leo-theme="light"] .page-footer {
+    background: #fff;
+    border-top: 0.0625rem solid #dbe3ec;
+    color: #64748b;
+  }
+
+  html[data-leo-theme="light"] .svg,
+  html[data-leo-theme="light"] .octicon {
+    color: inherit;
+  }
+
+  html[data-leo-theme="light"] a .svg,
+  html[data-leo-theme="light"] .ui.primary.button,
+  html[data-leo-theme="light"] .ui.primary.buttons .button {
+    border-radius: 0.5rem;
+  }
+
+  html[data-leo-theme="light"] .ui.primary.button,
+  html[data-leo-theme="light"] .ui.primary.buttons .button {
+    background-color: #fb8524 !important;
+    color: #fff !important;
+  }
+
+  html[data-leo-theme="light"] .ui.primary.button:hover,
+  html[data-leo-theme="light"] .ui.primary.buttons .button:hover {
+    background-color: #f97316 !important;
   }
 </style>
-<div id="leo-classroom-bar">
-  <a id="leo-classroom-back" href="/" title="Back to Leo Classroom">
-    <span aria-hidden="true">&larr;</span>
-    <span>Leo Classroom</span>
-  </a>
-</div>
+<a id="leo-crumb" href="/" title="Back to Leo Classroom">
+  <img id="leo-crumb-logo" class="leo-crumb__logo" alt="" aria-hidden="true">
+  <span class="leo-crumb__label">Leo Classroom</span>
+</a>
+<span id="leo-crumb-sep" aria-hidden="true">/</span>
 <script>
   (function () {
-    var bar = document.getElementById('leo-classroom-bar');
-    var link = document.getElementById('leo-classroom-back');
-    if (!bar || !link) return;
+    var link = document.getElementById('leo-crumb');
+    var logoImg = document.getElementById('leo-crumb-logo');
+    var sep = document.getElementById('leo-crumb-sep');
+    if (!link || !sep) return;
 
-    // Place the bar directly below Forgejo's navbar in normal document flow so it never overlaps page content.
-    var navbar = document.getElementById('navbar');
-    if (navbar && navbar.parentNode) {
-      navbar.parentNode.insertBefore(bar, navbar.nextSibling);
+    // Leo Classroom and Forgejo share a host and differ by port (:80 vs :3000), the same assumption the shared
+    // theme cookie relies on. The referrer is deliberately not used: after a Keycloak sign-in it is the
+    // identity provider, which is why an earlier version of this link led to the login page.
+    var leoOrigin = window.location.protocol + '//' + window.location.hostname;
+    if (logoImg) {
+      logoImg.src = leoOrigin + '/favicon.ico';
+    }
+
+    function updateReturnHref() {
+      var fallback = leoOrigin + '/';
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)leo-return-url=([^;]+)/);
+        if (m) {
+          var parsed = new URL(decodeURIComponent(m[1]));
+          if (parsed.origin === leoOrigin) {
+            link.href = parsed.href;
+            return;
+          }
+        }
+      } catch (e) {
+        // invalid cookie value: fall back to Leo Classroom root
+      }
+      link.href = fallback;
+    }
+
+    updateReturnHref();
+
+    // Move the crumb to the very start of the navbar, in front of Forgejo's logo.
+    var logo = document.getElementById('navbar-logo');
+    if (logo && logo.parentNode) {
+      logo.parentNode.insertBefore(link, logo);
+      logo.parentNode.insertBefore(sep, logo);
     } else {
-      document.body.insertBefore(bar, document.body.firstChild);
+      var navbar = document.getElementById('navbar');
+      (navbar || document.body).insertBefore(sep, (navbar || document.body).firstChild);
+      (navbar || document.body).insertBefore(link, sep);
     }
+    link.classList.add('leo-crumb--placed');
+    sep.classList.add('leo-crumb--placed');
 
-    // Sync with Leo Classroom's dark/light theme via shared cookie.
-    var match = document.cookie.match(/(?:^|;\s*)leo-theme=(light|dark)/);
-    if (match) {
-      link.setAttribute('data-leo-theme', match[1]);
-    }
+    // Sync both the back button and Forgejo's own theme with Leo Classroom's shared cookie.
+    function applyLeoTheme() {
+      var match = document.cookie.match(/(?:^|;\s*)leo-theme=(light|dark)/);
+      var mode = match ? match[1] : null;
+      if (!mode) return;
 
-    var key = 'leo_classroom_origin';
-    try {
-      if (document.referrer) {
-        var ref = new URL(document.referrer);
-        if (ref.origin !== window.location.origin) {
-          sessionStorage.setItem(key, ref.origin);
+      document.documentElement.setAttribute('data-leo-theme', mode);
+
+      var forgejoTheme = mode === 'light' ? 'forgejo-light' : 'forgejo-dark';
+      document.documentElement.setAttribute('data-theme', forgejoTheme);
+
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute('href') || '';
+        if (/\/assets\/css\/theme-[^/?#]+\.css/.test(href)) {
+          var nextHref = href.replace(/\/assets\/css\/theme-[^/?#]+\.css/, '/assets/css/theme-' + forgejoTheme + '.css');
+          if (nextHref !== href) {
+            links[i].setAttribute('href', nextHref);
+          }
+          break;
         }
       }
-      var saved = sessionStorage.getItem(key);
-      link.href = saved || (window.location.protocol + '//' + window.location.hostname);
+    }
+
+    applyLeoTheme();
+    window.addEventListener('focus', function () {
+      applyLeoTheme();
+      updateReturnHref();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        applyLeoTheme();
+        updateReturnHref();
+      }
+    });
+
+    try {
+      sessionStorage.removeItem('leo_classroom_origin'); // left behind by the old referrer-based link
     } catch (e) {
-      link.href = window.location.protocol + '//' + window.location.hostname;
+      // storage unavailable: nothing to clean up
     }
   })();
 </script>

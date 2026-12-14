@@ -85,7 +85,8 @@ public static partial class AuthClaims
     /// <param name="adminUsers">The usernames configured as administrators</param>
     /// <param name="teacherUsers">The usernames configured as teachers</param>
     public static IReadOnlySet<Role> ReadRoles(ClaimsPrincipal principal, IReadOnlySet<string> adminUsers,
-                                                IReadOnlySet<string> teacherUsers)
+                                                IReadOnlySet<string> teacherUsers,
+                                                IReadOnlySet<string>? studentUsers = null)
     {
         var roles = new HashSet<Role>();
 
@@ -112,6 +113,12 @@ public static partial class AuthClaims
         if (ReadStudentId(principal) is { } teacherId && teacherUsers.Contains(teacherId))
         {
             roles.Add(Role.Teacher);
+        }
+
+        if (studentUsers is not null && ReadStudentId(principal) is { } configuredStudentId
+            && studentUsers.Contains(configuredStudentId))
+        {
+            roles.Add(Role.Student);
         }
 
         return roles;

@@ -63,10 +63,10 @@
   </nav>
 
   <mat-menu #userMenu="matMenu" class="account-menu">
-    <div class="account-menu__head" (click)="$event.stopPropagation()">
+    <a mat-menu-item class="account-menu__head" routerLink="/account">
       <span class="account-menu__name">{{ session.identity()?.displayName }}</span>
       <span class="account-menu__role">{{ roleLabel() }}</span>
-    </div>
+    </a>
 
     <div class="account-menu__divider" aria-hidden="true"></div>
 
@@ -85,19 +85,23 @@
         <span>Forgejo connection</span>
       </a>
     }
-    <a mat-menu-item class="account-menu__item" routerLink="/account">
-      <span>Git access</span>
-    </a>
-
     <div class="account-menu__divider" aria-hidden="true"></div>
 
-    <a mat-menu-item class="account-menu__item" routerLink="/account">
-      <span>Profile</span>
-    </a>
     <button mat-menu-item class="account-menu__item" type="button" (click)="toggleTheme()">
       <span>{{ lightMode() ? 'Dark mode' : 'Light mode' }}</span>
+      @if (lightMode()) {
+        <svg class="account-menu__theme-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+        </svg>
+      } @else {
+        <svg class="account-menu__theme-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"
+             stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" stroke="none" />
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+        </svg>
+      }
     </button>
-    <button mat-menu-item class="account-menu__item" type="button" (click)="logout()">
+    <button mat-menu-item class="account-menu__item account-menu__item--danger" type="button" (click)="logout()">
       <span>Log out</span>
     </button>
   </mat-menu>

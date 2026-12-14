@@ -17,11 +17,13 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor, IOpt
         Principal is null ? string.Empty : AuthClaims.ReadStudentId(Principal) ?? string.Empty;
 
     public IReadOnlySet<Role> Roles =>
-        Principal is null ? new HashSet<Role>() : AuthClaims.ReadRoles(Principal, AdminUsers, TeacherUsers);
+        Principal is null ? new HashSet<Role>() : AuthClaims.ReadRoles(Principal, AdminUsers, TeacherUsers, StudentUsers);
 
     public string? Class => Principal is null ? null : AuthClaims.ReadClass(Principal);
 
     private HashSet<string> AdminUsers => new(keycloak.Value.AdminUsers, StringComparer.Ordinal);
 
     private HashSet<string> TeacherUsers => new(keycloak.Value.TeacherUsers, StringComparer.Ordinal);
+
+    private HashSet<string> StudentUsers => new(keycloak.Value.StudentUsers, StringComparer.OrdinalIgnoreCase);
 }
