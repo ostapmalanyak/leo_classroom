@@ -16,7 +16,7 @@ first:  consult it before re-litigating a design, and add to it when you make on
 |---|---|
 | `backend/` | ASP.NET Core 10 minimal API, four projects plus two test projects. Own rules in `backend/AGENTS.md`. |
 | `frontend/` | Angular 21 SPA (Material, Keycloak, zod). `frontend/CHANGELOG.md` is the user-facing changelog and the app version. |
-| `cli/` | `leo-cli`, a single-file native teacher CLI that publishes the current folder as an assignment. |
+| `cli/` | `leoclassroom`, a single-file teacher CLI that does what the web app does for teachers. |
 | `tests/OfflineChecks/` | Cross-cutting regression checks that compile production sources directly and need no packages or network. |
 | `compose.yaml`, `Caddyfile`, `init-secrets.sh` | The Podman/compose deployment. Caddy publishes web traffic; Forgejo publishes its SSH Git port. |
 | `DEPLOY.md`, `RESTORE.md`, `SECRETS.md`, `DECISIONS.md` | Operating and decision documentation. |
@@ -82,6 +82,9 @@ something in Forgejo that becomes unreachable once the row is gone.
 Build and test with `dotnet build backend/LeoClassroom.slnx`; unit tests are `LeoClassroom.Test`,
 HTTP/database integration tests are `LeoClassroom.TestInt` (Testcontainers, so they need Docker/Podman).
 
+`Microsoft.Bcl.Cryptography` and `System.Security.Cryptography.Pkcs` are pinned to fix vulnerabilities; don't
+change or remove them without asking. Without the pin, NuGet's audit fails the build (NU1902/NU1903).
+
 ## Frontend (`frontend/`)
 
 Angular 21, standalone components, Angular Material, `keycloak-angular` for the session. Feature folders
@@ -111,15 +114,21 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
 
 ## CLI (`cli/`)
 
-A published-as-native, single-file teacher tool. It adds **no privileged capability**: every action is one
+A self-contained, single-file teacher tool. It adds **no privileged capability**: every action is one
 the teacher could already perform in the web app, authorized by the backend the same way.
 
-- Device-code login against Keycloak; the token cache is written with owner-only permissions.
-- `CliConfig.ExpectedApiVersion` is checked against `/api/version` at startup, and the CLI refuses to
-  run against an incompatible backend. Bump both when the contract changes.
-- git talks to Forgejo over HTTPS with the school's LDAP password when an external Forgejo login source is
-  configured; otherwise the web app issues a separate password. No credential is embedded in a remote URL
-  or written to a log.
+- Browser login with the web app's own Keycloak client (implicit flow) and a loopback redirect. The address of
+  the web app is all it is told; the rest comes from `/config.json`. The token cache is written with owner-only
+  permissions.
+- `BackendClient.ExpectedApiVersion` is checked against `/api/version` at login, and the CLI refuses to
+  work with an incompatible backend. Bump both when the contract changes.
+- A command's usage line is also its parser definition (`Args`), so help and behaviour cannot drift apart.
+- Everything shown goes through `Ui`, which strips terminal escape sequences from other people's text.
+  `Ui` is also the only place that writes colors (Forgejo's orange `#FF6600` and red `#D40000`), and it
+  colors text only after cleaning it. Output that is not a terminal, or runs with `NO_COLOR`, stays plain,
+  so scripts never see an escape code. Use `Ui.Done` for a result, `Ui.Note` for secondary text and
+  `Ui.BusyAsync` around anything slow, not `Ui.Line` with symbols typed in.
+- The frontend image builds the downloads, which is why its build context is the parent folder.
 
 ## Deployment
 
@@ -131,9 +140,8 @@ against an unmigrated database, so a schema change needs its migration committed
 ## Version and changelog
 
 `frontend/CHANGELOG.md` is the only place the app's version is written. The footer shows the newest
-heading as "LEO Classroom vX.Y.Z", and "What's new" shows the whole file as a dialog. The file lives in
-`frontend/` because the frontend image is built from that folder alone. Never type the version anywhere
-else: `package.json` stays `0.0.0`. `CliConfig.ExpectedApiVersion` and `/api/version` are a separate
+heading as "LEO Classroom vX.Y.Z", and "What's new" shows the whole file as a dialog. Never type the version anywhere
+else: `package.json` stays `0.0.0`. `BackendClient.ExpectedApiVersion` and `/api/version` are a separate
 number that tracks the API contract.
 
 **Every change a user could notice bumps the version and adds an entry, in the same commit.** This includes
