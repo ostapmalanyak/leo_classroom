@@ -63,7 +63,9 @@ public static class AuthSetup
             // configured username lists, so the policies assert on the claims this application adds
             HashSet<string> adminUsers = new(keycloak.AdminUsers, StringComparer.Ordinal);
             HashSet<string> teacherUsers = new(keycloak.TeacherUsers, StringComparer.Ordinal);
-            services.AddSingleton<IClaimsTransformation>(new LeoRoleClaimsTransformation(adminUsers, teacherUsers));
+            HashSet<string> studentUsers = new(keycloak.StudentUsers, StringComparer.OrdinalIgnoreCase);
+            services.AddSingleton<IClaimsTransformation>(
+                new LeoRoleClaimsTransformation(adminUsers, teacherUsers, studentUsers));
 
             services.AddAuthorizationBuilder()
                     .AddPolicy(AuthPolicies.RequireAdmin, p => p.RequireRole(AuthPolicies.AdminRole))

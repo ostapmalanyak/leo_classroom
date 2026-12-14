@@ -83,6 +83,8 @@ export class AppShell {
   });
 
   constructor() {
+    this.rememberReturnUrl(this.router.url);
+
     // The subscription lives in the constructor: takeUntilDestroyed needs an injection
     // context, and there is none in a lifecycle hook.
     this.router.events.pipe(
@@ -91,6 +93,7 @@ export class AppShell {
     ).subscribe(event => {
       this.url.set(event.urlAfterRedirects);
       this.menuOpen.set(false);
+      this.rememberReturnUrl(event.urlAfterRedirects);
     });
 
     // Pages load lazily the first time they are opened, so the global bar covers that wait as well.
@@ -132,5 +135,15 @@ export class AppShell {
     }
 
     return this.url().startsWith(entry.route);
+  }
+
+  /** Stores the current Leo Classroom URL in a shared cookie so Forgejo's back link returns here. */
+  private rememberReturnUrl(path: string): void {
+    try {
+      const target = new URL(path, window.location.origin).href;
+      document.cookie = `leo-return-url=${encodeURIComponent(target)}; path=/; max-age=86400; SameSite=Lax`;
+    } catch {
+      // Ignore cookie errors in restricted browsing contexts.
+    }
   }
 }
