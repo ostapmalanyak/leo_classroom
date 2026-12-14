@@ -21,7 +21,6 @@ export class CliDownload {
   protected readonly apiVersion = '1';
   protected readonly binaries: readonly CliBinary[] = [
     { platform: 'Windows (x64)', rid: 'win-x64', file: '/downloads/cli/win-x64/leo-cli.exe' },
-    { platform: 'Linux (x64)', rid: 'linux-x64', file: '/downloads/cli/linux-x64/leo-cli' },
-    { platform: 'macOS (Apple Silicon)', rid: 'osx-arm64', file: '/downloads/cli/osx-arm64/leo-cli' }
+    { platform: 'Linux (x64)', rid: 'linux-x64', file: '/downloads/cli/linux-x64/leo-cli' }
   ];
 }
