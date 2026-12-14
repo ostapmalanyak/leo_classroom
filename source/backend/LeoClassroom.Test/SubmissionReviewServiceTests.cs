@@ -20,12 +20,14 @@ public sealed class SubmissionReviewServiceTests
     private const long AcceptanceId = 5L;
     private const string OwnerStudentId = "IF000020";
     private const string OtherStudentId = "IF000099";
+    private const string SubmitterStudentId = "IF000050";
 
     private readonly IUnitOfWork _uow = Substitute.For<IUnitOfWork>();
     private readonly IAcceptanceRepository _acceptanceRepo = Substitute.For<IAcceptanceRepository>();
     private readonly IAssignmentRepository _assignmentRepo = Substitute.For<IAssignmentRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IForgejoClient _forgejo = Substitute.For<IForgejoClient>();
+    private readonly IStudentAssignmentService _studentAssignments = Substitute.For<IStudentAssignmentService>();
     private readonly SubmissionReviewService _sut;
 
     public SubmissionReviewServiceTests()
@@ -39,6 +41,7 @@ public sealed class SubmissionReviewServiceTests
                                                BaseUrl = "http://forgejo.test", AdminToken = "t",
                                                WebhookSecret = "s", WebhookTargetUrl = "http://backend/hook"
                                            }),
+                                           _studentAssignments,
                                            Substitute.For<ILogger<SubmissionReviewService>>());
     }
 
@@ -212,6 +215,106 @@ public sealed class SubmissionReviewServiceTests
         CommitsReturn(Commit("broken", "not a date", "IF000050"));
 
         var result = await _sut.GetAnalyticsAsync(AcceptanceId);
+
+        result.ShouldBe<ForgejoError>().StatusCode.Should().Be(502);
+    }
+
+    private void StudentViewReturns(OneOf<StudentAssignmentView, NotFound, Forbidden> view) =>
+        _studentAssignments.GetForStudentAsync(1)
+                           .Returns(new ValueTask<OneOf<StudentAssignmentView, NotFound, Forbidden>>(view));
+
+    private Acceptance SetupOwn()
+    {
+        Acceptance acceptance = Setup();
+        acceptance.AcceptedAt = AcceptedAt;
+        acceptance.Status = SubmissionStatus.Ready;
+        _currentUser.StudentId.Returns(SubmitterStudentId);
+        _currentUser.Roles.Returns(new HashSet<Role> { Role.Student });
+        StudentViewReturns(new StudentAssignmentView(acceptance.Assignment, acceptance));
+
+        return acceptance;
+    }
+
+    private async Task ForgejoWasNotAskedAsync() =>
+        await _forgejo.DidNotReceive().GetAllCommitsAsync(Arg.Any<string>(), Arg.Any<string>());
+
+    [Fact]
+    public async Task GetOwnAnalytics_ReturnsWhatTheTeacherSees()
+    {
+        Acceptance acceptance = SetupOwn();
+        acceptance.Assignment.Deadline = Instant.FromUtc(2026, 6, 10, 21, 59);
+        acceptance.Analytics.PushCount = 1;
+        acceptance.Analytics.CommitCount = 2;
+        CommitsReturn(Commit("starter", "2026-05-20T09:00:00Z", OwnerStudentId),
+                      Commit("on-time", "2026-06-05T10:00:00Z", SubmitterStudentId),
+                      Commit("teacher-fix", "2026-06-06T10:00:00Z", OwnerStudentId),
+                      Commit("late", "2026-06-11T10:00:00Z", SubmitterStudentId));
+
+        var own = await _sut.GetOwnAnalyticsAsync(1);
+        _currentUser.StudentId.Returns(OwnerStudentId);
+        var teachers = await _sut.GetAnalyticsAsync(AcceptanceId);
+
+        CommitAnalyticsView view = own.ShouldBe<CommitAnalyticsView>();
+        view.Commits.Select(commit => (commit.Sha, commit.Late)).Should().Equal(("on-time", false), ("late", true));
+        view.Should().BeEquivalentTo(teachers.ShouldBe<CommitAnalyticsView>());
+    }
+
+    [Fact]
+    public async Task GetOwnAnalytics_AssignmentTheStudentCannotSee_ReturnsNotFound()
+    {
+        StudentViewReturns(new NotFound());
+
+        var result = await _sut.GetOwnAnalyticsAsync(1);
+
+        result.ShouldBe<NotFound>();
+        await ForgejoWasNotAskedAsync();
+    }
+
+    [Fact]
+    public async Task GetOwnAnalytics_StudentOutsideTheCourse_ReturnsForbidden()
+    {
+        StudentViewReturns(new Forbidden());
+
+        var result = await _sut.GetOwnAnalyticsAsync(1);
+
+        result.ShouldBe<Forbidden>();
+        await ForgejoWasNotAskedAsync();
+    }
+
+    [Fact]
+    public async Task GetOwnAnalytics_NotAccepted_ReturnsNotFound()
+    {
+        StudentViewReturns(new StudentAssignmentView(Setup().Assignment, null));
+
+        var result = await _sut.GetOwnAnalyticsAsync(1);
+
+        result.ShouldBe<NotFound>();
+        await ForgejoWasNotAskedAsync();
+    }
+
+    [Theory]
+    [InlineData(SubmissionStatus.Provisioning)]
+    [InlineData(SubmissionStatus.Failed)]
+    [InlineData(SubmissionStatus.DownloadOnly)]
+    public async Task GetOwnAnalytics_WithoutARepository_ReturnsNotFound(SubmissionStatus status)
+    {
+        SetupOwn().Status = status;
+
+        var result = await _sut.GetOwnAnalyticsAsync(1);
+
+        result.ShouldBe<NotFound>();
+        await ForgejoWasNotAskedAsync();
+    }
+
+    [Fact]
+    public async Task GetOwnAnalytics_ForgejoUnreachable_IsAnUpstreamError()
+    {
+        SetupOwn();
+        _forgejo.GetAllCommitsAsync("course-7", "course-a-IF1")
+                .Returns(new ValueTask<OneOf<IReadOnlyCollection<ForgejoCommit>, NotFound, ForgejoError>>(
+                    new ForgejoError(502, "Forgejo is unreachable")));
+
+        var result = await _sut.GetOwnAnalyticsAsync(1);
 
         result.ShouldBe<ForgejoError>().StatusCode.Should().Be(502);
     }

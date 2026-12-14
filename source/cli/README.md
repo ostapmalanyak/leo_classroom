@@ -1,25 +1,55 @@
-# LEO Classroom Teacher CLI (`leo-cli`)
+# LEO Classroom Teacher CLI (`leoclassroom`)
 
-Publish the current folder as an assignment in one guided flow: log in, pick a course, enter a
-title/deadline/instructions, push the folder as the starter repo, create the assignment, and get the accept
-link. It adds **no new privileged capability** — every action is one a teacher can already do in the web app,
-authorized by the backend the same way.
+Does from a terminal what the web app does for teachers: courses, rosters, lessons, assignments, submissions,
+and repositories. It adds **no new privileged capability**. Every command calls the endpoint the
+web app calls, and the backend authorizes it the same way.
 
-## Download
+## Install
 
-Get the binary for your platform from the **Teacher CLI** page in the web app (it is a single,
-self-contained native executable — no .NET runtime needed). Each binary targets a specific backend API
-version and refuses to run against an incompatible backend.
+Download it from the **Teacher CLI** page in the web app. It is one file and needs no .NET. So far only Linux
+x64 and Windows x64 are offered there; the project also builds for macOS, but nobody has tested that yet.
 
-| Platform | RID |
-|---|---|
-| Windows x64 | `win-x64` |
-| Linux x64 | `linux-x64` |
-| macOS (Apple Silicon) | `osx-arm64` |
+```sh
+install -D -m 755 ~/Downloads/leoclassroom ~/.local/bin/leoclassroom
+leoclassroom login http://localhost        # the address of the web app
+```
 
-`git` must be on your `PATH` with HTTPS access to Forgejo. Get your Forgejo username and password from
-**My account** in the web app — the app generates it and shows it once (once an LDAP source is configured, your ordinary school password replaces it). No token is ever embedded in a URL
-or written to logs. See **Git credentials** below for storing it so git stops asking.
+On Windows, in PowerShell:
+
+```powershell
+$dir = "$env:LOCALAPPDATA\Programs\leoclassroom"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Move-Item -Force "$HOME\Downloads\leoclassroom.exe" $dir
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+# open a new terminal, then:
+leoclassroom login http://localhost
+```
+
+The login opens the browser, so it needs one on the same computer. The address and the token are stored in
+`~/.config/leo/token.json` (on Windows `%USERPROFILE%\.config\leo\token.json`), readable only by you. When the token expires, the next command opens the browser
+again. `leoclassroom logout` deletes the file.
+
+## Use
+
+```sh
+leoclassroom help                          # all commands
+leoclassroom help assign new        # what one command takes
+leoclassroom course ls
+leoclassroom assign new --course "Web 5AHIF" --title "Loops" --folder . --deadline "2027-01-10 23:59"
+leoclassroom assign subs 12
+leoclassroom assign dl 12
+```
+
+- Leave a value out and the command asks for it. In a script, where nobody can answer, it stops with an error.
+- Courses, rosters and people can be named by id or by a part of their name. If several match, it asks.
+- Dates are in the school's time zone, like `"2027-01-10 23:59"`.
+- A long text can come from a file: `--description @task.md`.
+- Creating, publishing and deleting ask first. `--yes` skips the question.
+- `--folder` shows which files students get before it uploads them. In a git folder, everything in `.gitignore`
+  stays out. Links are never followed. The limit is 50 MB as a ZIP.
+- Creating an assignment needs a Forgejo account. `leoclassroom me git` creates one.
+
+It ends with 0 on success and 1 on an error.
 
 ## Git credentials
 
@@ -30,8 +60,7 @@ helper** for a username and password. Nothing you configure here is read when yo
 Helpers are keyed by **protocol, host and port**, so one helper holds many credentials and git picks the
 matching one per remote. GitHub over HTTPS and Forgejo can sit side by side with no ambiguity.
 
-The teacher CLI continues to use HTTPS for its publish workflow. For interactive repository work, Forgejo
-also supports SSH: add a public key to the Forgejo account and choose the SSH clone URL. SSH uses the key,
+`leoclassroom` itself never logs in to git. For work in the repositories, Forgejo also supports SSH: add a public key to the Forgejo account and choose the SSH clone URL. SSH uses the key,
 not the generated HTTPS password.
 
 ### Sign in with the browser (no password to copy)
@@ -109,47 +138,12 @@ repository.
 LAN and is why `DECISIONS.md` treats the missing hostname as the thing to fix before real use. Some helpers
 warn when asked to store a credential for an `http://` remote; that warning is correct.
 
-## Usage
-
-```sh
-cd path/to/assignment-material
-leo-cli
-```
-
-1. **Login** — the tool prints a Keycloak verification URL and a code; approve it in your browser. The
-   token is cached (owner-only) and refreshed silently next time. The backend's `/api/me` checks that the
-   account is active and has teacher or administrator access; no roles claim is required in the token.
-2. **Pick a course** from your courses.
-3. **Enter** a title, an optional deadline (none/soft/hard; a hard deadline also asks whether it revokes
-   read access; parsed in the school timezone), and optional markdown instructions.
-4. **Confirm** — nothing remote happens until you confirm.
-5. **Publish** — prepares git in the folder (if a `.git` already exists it asks whether to push as-is or
-   start fresh; it never wipes history without your choice), pushes the Forgejo source repo over HTTPS,
-   creates the assignment, and prints the **accept link** + repo URL.
-
-The CLI appends its exclusions to `.gitignore`, preserving the project's existing rules for secrets and
-build output.
-
-If a step fails it reports which steps completed and is safe to re-run with the same inputs.
-
-## Configuration (non-secret)
-
-Endpoints default to localhost dev values; override via environment variables:
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `LEO_BACKEND_URL` | `http://localhost:5080` | Classroom backend base URL |
-| `LEO_FORGEJO_URL` | `http://localhost:3000` | Forgejo base URL (for the source repo push) |
-| `LEO_KEYCLOAK_URL` | `http://localhost:8080` | Keycloak base URL |
-| `LEO_REALM` | `leo` | Keycloak realm |
-| `LEO_CLIENT_ID` | `leo-classroom-cli` | Public device-grant client id |
-
 ## Build
 
 ```sh
-dotnet build application/cli                 # IL build + AOT analyzers
-dotnet publish application/cli -r linux-x64  # self-contained, trimmed, AOT single file (per RID)
+dotnet build cli
+dotnet publish cli -c Release -r linux-x64   # one self-contained file, for any of the RIDs in the csproj
 ```
 
-`PublishAot`/`PublishTrimmed`/`SelfContained`/`InvariantGlobalization` are set in the csproj; the published
-binary runs with no .NET runtime installed. (A per-RID AOT publish needs that platform's native toolchain.)
+The frontend image builds the files it offers for download (`frontend/Dockerfile`). To offer another platform,
+add its RID there and a card in `frontend/src/app/cli-download/cli-download.ts`.

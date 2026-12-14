@@ -36,7 +36,7 @@ public sealed class EventConsumerEndpointTests(WebApiTestFixture fixture) : WebA
         var course = new Course
         {
             Title = "Algorithms", RosterId = roster.Id, OwnerId = owner.Id, StudentsRetainAccess = true,
-            CreatedAt = TestClock.GetCurrentInstant(), ForgejoOrg = Org
+            CreatedAt = TestClock.GetCurrentInstant(), ForgejoOrg = Org, Members = [student]
         };
         context.Courses.Add(course);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -194,6 +194,41 @@ public sealed class EventConsumerEndpointTests(WebApiTestFixture fixture) : WebA
             $"api/assignments/acceptances/{_acceptanceId}/analytics", TestCancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task OwnCommits_AsTheSubmittingStudent_ReturnsTheirCommits()
+    {
+        AuthenticateAsStudent(StudentIf);
+
+        var response = await ApiClient.GetAsync($"api/assignments/{_assignmentId}/commits", TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        CommitAnalyticsView view =
+            (await response.Content.ReadFromJsonAsync<CommitAnalyticsView>(JsonOptions, TestCancellationToken))!;
+        // the test Forgejo has no commits in any repository
+        view.CommitCount.Should().Be(0);
+        view.Commits.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task OwnCommits_AsTeacher_IsForbidden()
+    {
+        AuthenticateAsTeacher(OwnerIf);
+
+        var response = await ApiClient.GetAsync($"api/assignments/{_assignmentId}/commits", TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task OwnCommits_UnknownAssignment_Returns404()
+    {
+        AuthenticateAsStudent(StudentIf);
+
+        var response = await ApiClient.GetAsync("api/assignments/9999/commits", TestCancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]

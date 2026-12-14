@@ -1,14 +1,20 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LeoClassroom.Cli;
 
-// Caches the access/refresh tokens in the per-user config dir with owner-only permissions. Never logged.
-public sealed class TokenCache
+// The server the teacher logged in to and the access token it accepts. The token is only ever sent to ApiUrl.
+public sealed record Session(string Server, string ApiUrl, string AccessToken, long ExpiresAtUnix)
 {
-    private readonly string _path;
+    public bool IsValid(DateTimeOffset now) => ExpiresAtUnix - 30 > now.ToUnixTimeSeconds();
+}
 
-    public TokenCache(string path) => _path = path;
+[JsonSerializable(typeof(Session))]
+public sealed partial class SessionJsonContext : JsonSerializerContext;
 
+// Keeps the session in the per-user config directory with owner-only permissions. Never logged.
+public sealed class TokenCache(string path)
+{
     public static string DefaultPath()
     {
         string baseDir = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME")
@@ -17,18 +23,19 @@ public sealed class TokenCache
         return Path.Combine(baseDir, "leo", "token.json");
     }
 
-    public CachedTokens? Read()
+    public Session? Read()
     {
-        if (!File.Exists(_path))
+        if (!File.Exists(path))
         {
             return null;
         }
 
         try
         {
-            string json = File.ReadAllText(_path);
+            Session? session = JsonSerializer.Deserialize(File.ReadAllText(path), SessionJsonContext.Default.Session);
 
-            return JsonSerializer.Deserialize(json, CliJsonContext.Default.CachedTokens);
+            // a file written by an older version parses, but has no server in it
+            return string.IsNullOrEmpty(session?.Server) || string.IsNullOrEmpty(session.ApiUrl) ? null : session;
         }
         catch (Exception ex) when (ex is IOException or JsonException)
         {
@@ -36,19 +43,19 @@ public sealed class TokenCache
         }
     }
 
-    public void Write(CachedTokens tokens)
+    public void Write(Session session)
     {
-        string path = Path.GetFullPath(_path);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)
+        string fullPath = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)
                                   ?? throw new InvalidOperationException("The token cache needs a parent directory."));
-        string json = JsonSerializer.Serialize(tokens, CliJsonContext.Default.CachedTokens);
+        string json = JsonSerializer.Serialize(session, SessionJsonContext.Default.Session);
         var options = new FileStreamOptions { Mode = FileMode.OpenOrCreate, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows())
         {
             // Apply permissions at creation, before any token bytes are written.
             options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         }
-        using var stream = new FileStream(path, options);
+        using var stream = new FileStream(fullPath, options);
         if (!OperatingSystem.IsWindows())
         {
             // Also repair permissions on an existing cache before replacing its contents.
@@ -61,13 +68,9 @@ public sealed class TokenCache
 
     public void Clear()
     {
-        if (File.Exists(_path))
+        if (File.Exists(path))
         {
-            File.Delete(_path);
+            File.Delete(path);
         }
     }
-
-    // Access token is considered usable while at least this many seconds remain before expiry.
-    public static bool IsAccessValid(CachedTokens tokens, long nowUnix, int skewSeconds = 30) =>
-        tokens.AccessExpiresAtUnix - skewSeconds > nowUnix;
 }
