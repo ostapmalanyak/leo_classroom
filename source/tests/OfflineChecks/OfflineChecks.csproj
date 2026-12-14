@@ -9,11 +9,13 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Compile Include="../../cli/BackendClient.cs" Link="Source/BackendClient.cs" />
-    <Compile Include="../../cli/CliConfig.cs" Link="Source/CliConfig.cs" />
-    <Compile Include="../../cli/DeviceAuth.cs" Link="Source/DeviceAuth.cs" />
-    <Compile Include="../../cli/Dtos.cs" Link="Source/Dtos.cs" />
-    <Compile Include="../../cli/GitPreparer.cs" Link="Source/GitPreparer.cs" />
+    <Compile Include="../../cli/Args.cs" Link="Source/Args.cs" />
+    <Compile Include="../../cli/BrowserLogin.cs" Link="Source/BrowserLogin.cs" />
+    <Compile Include="../../cli/CliException.cs" Link="Source/CliException.cs" />
+    <Compile Include="../../cli/StarterZip.cs" Link="Source/StarterZip.cs" />
     <Compile Include="../../cli/TokenCache.cs" Link="Source/TokenCache.cs" />
+    <Compile Include="../../cli/Terminal.cs" Link="Source/Terminal.cs" />
+    <Compile Include="../../cli/Ui.cs" Link="Source/Ui.cs" />
     <Compile Include="../../backend/LeoClassroom.Shared/Enums.cs" Link="Source/Enums.cs" />
     <Compile Include="../../backend/LeoClassroom.Shared/LdapDistinguishedName.cs" Link="Source/LdapDistinguishedName.cs" />
     <Compile Include="../../backend/LeoClassroom/Auth/AuthClaims.cs" Link="Source/AuthClaims.cs" />
