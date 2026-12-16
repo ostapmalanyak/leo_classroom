@@ -20,7 +20,7 @@
                [class.stat--danger]="stat.tone === 'danger' && stat.count > 0"
                [routerLink]="'/my-assignments'" [queryParams]="stat.query">
               <span class="stat__value">{{ stat.count }}</span>
-              <span class="stat__label">{{ stat.label }}</span>
+              <span class="stat__label">{{ stat.label | t }}</span>
             </a>
           }
         </div>
@@ -65,6 +65,9 @@
                   <button class="btn btn--secondary assignment-action" type="button" (click)="accept(item.assignment.id)">
                     {{ 'Accept' | t }}
                   </button>
+                } @else {
+                  <a class="btn btn--secondary assignment-action"
+                     [routerLink]="['/my-assignments', item.assignment.id]">{{ 'Open' | t }}</a>
                 }
                 <app-loading-bar [loading]="accepting() === item.assignment.id || settingUp(item.assignment)"
                                  [message]="accepting() === item.assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
