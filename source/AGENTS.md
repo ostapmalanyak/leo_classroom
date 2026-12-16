@@ -119,6 +119,8 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
     of something inline.
 - Dates in a template go through `| localDate` (`core/pipes/local-date-pipe.ts`), never Angular's `| date`, which is
   fixed to German at startup. Elsewhere, format with `LanguageService.dateLocale()`.
+- Every element that scrolls on its own carries `appScrollHint` (`app/shared/scroll-hint`): the edge with more
+  content behind it fades, so a cut-off list never looks complete.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname

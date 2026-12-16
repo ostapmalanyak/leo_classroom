@@ -19,6 +19,7 @@ import { Person, PersonSearch } from '../../shared/person-search/person-search';
 import { translate } from '../../../core/services/language-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import { SteadyLabel } from '../../shared/steady-label/steady-label';
+import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 
 export interface CreateCourseDialogData {
   readonly titleId: string;
@@ -26,7 +27,7 @@ export interface CreateCourseDialogData {
 
 @Component({
   selector: 'app-create-course-dialog',
-  imports: [SteadyLabel, 
+  imports: [ScrollHint, SteadyLabel, 
     MatButtonModule, MatDialogModule, MatIconModule, LoadingBar, MatSlideToggle,
     MatTooltipModule, PersonSearch, ReactiveFormsModule, TranslatePipe
   ],

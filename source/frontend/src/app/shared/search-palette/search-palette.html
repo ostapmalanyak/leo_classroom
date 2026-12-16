@@ -9,7 +9,7 @@
              (input)="onInput($event)" (keydown)="onKeydown($event)">
     </div>
 
-    <ul class="palette__results">
+    <ul class="palette__results" appScrollHint>
       @if (loading()) {
         <li class="palette__empty">{{ 'Searching…' | t }}</li>
       } @else {

@@ -24,6 +24,7 @@ import { FOLDER_ICONS } from './folder-icons';
 import { translate } from '../../../core/services/language-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import { SteadyLabel } from '../../shared/steady-label/steady-label';
+import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 
 /** How many issues the form has: the summary and the save button use it. */
 type Issue = { message: string; field: 'title' | 'date' | 'time' | 'url' | 'publish' | 'archive' };
@@ -50,7 +51,7 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [SteadyLabel, FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet, TranslatePipe],
+  imports: [ScrollHint, SteadyLabel, FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet, TranslatePipe],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })

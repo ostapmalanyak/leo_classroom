@@ -214,7 +214,7 @@
                     </button>
                   </div>
 
-                  <div class="zip-tree" #treeBox>
+                  <div class="zip-tree" appScrollHint #treeBox>
                     <ul class="zip-tree__list">
                       <ng-template #node let-entry>
                         <li class="zip-node">
@@ -458,7 +458,7 @@
               </div>
 
               @if (shareRows().length > 0) {
-                <ul class="share__list">
+                <ul class="share__list" appScrollHint>
                   @for (course of shareRows(); track course.id) {
                     <li>
                       <div class="share__row" role="checkbox" tabindex="0"

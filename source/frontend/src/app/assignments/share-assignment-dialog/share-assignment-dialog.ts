@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { CourseOverview } from '../../../core/services/course-service';
 import { CoursePicker } from '../../shared/course-picker/course-picker';
+import { ScrollHint } from '../../shared/scroll-hint/scroll-hint';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 export interface ShareAssignmentDialogData {
@@ -13,12 +14,12 @@ export interface ShareAssignmentDialogData {
 /** Asks which other courses get a copy of the assignment; closes with their ids. */
 @Component({
   selector: 'app-share-assignment-dialog',
-  imports: [MatButtonModule, MatDialogModule, CoursePicker, TranslatePipe],
+  imports: [ScrollHint, MatButtonModule, MatDialogModule, CoursePicker, TranslatePipe],
   template: `
     <div class="share-dialog">
       <h2 mat-dialog-title>{{ 'Share to other courses' | t }}</h2>
 
-      <mat-dialog-content>
+      <mat-dialog-content appScrollHint>
         @if (data.courses.length === 0) {
           <p>{{ 'You have no other course to share this assignment with.' | t }}</p>
         } @else {

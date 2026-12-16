@@ -8,7 +8,7 @@
 }
 
 @if (people().length > 0) {
-  <ul class="person-search__list">
+  <ul class="person-search__list" appScrollHint>
     @for (person of people(); track person.studentId) {
       <li class="person-row">
         @if (avatar()) {
