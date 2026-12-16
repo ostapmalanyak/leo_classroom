@@ -6,6 +6,7 @@ import { MatIcon } from '@angular/material/icon';
 import { LoadingBar } from '../../../shared/loading-bar/loading-bar';
 import { RosterOverview, RosterService } from '../../../../core/services/roster-service';
 import { SnackbarService } from '../../../../core/services/snackbar-service';
+import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 
 /**
  * The rosters of a teacher in a popup: the place where a class list is created and opened,
@@ -13,7 +14,7 @@ import { SnackbarService } from '../../../../core/services/snackbar-service';
  */
 @Component({
   selector: 'app-my-rosters-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatIcon, LoadingBar],
+  imports: [MatButtonModule, MatDialogModule, MatIcon, LoadingBar, TranslatePipe],
   templateUrl: './my-rosters-dialog.html',
   styleUrl: './my-rosters-dialog.scss'
 })

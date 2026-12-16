@@ -1,54 +1,53 @@
-<h1>{{ own() ? 'Your commits' : 'Commit activity' }}</h1>
+<h1>{{ (own() ? 'Your commits' : 'Commit activity') | t }}</h1>
 
 <p class="note">
   @if (own()) {
-    The commits you have pushed to this assignment. Your teacher sees the same overview.
+    {{ 'The commits you have pushed to this assignment. Your teacher sees the same overview.' | t }}
   } @else {
-    A neutral overview of how this submission's commits are distributed over time. It is a prompt to take a
-    closer look where helpful — not a judgement about the student's work.
+    {{ "A neutral overview of how this submission's commits are distributed over time. It is a prompt to take a closer look where helpful — not a judgement about the student's work." | t }}
   }
 </p>
 
-<app-loading-bar [loading]="loading()" label="Loading commit activity" />
+<app-loading-bar [loading]="loading()" [label]="'Loading commit activity' | t" />
 
 @if (analytics(); as a) {
   <div class="cards">
     <mat-card>
       <mat-card-content>
         <span class="value">{{ a.commitCount }}</span>
-        <span class="label">Commits</span>
+        <span class="label">{{ 'Commits' | t }}</span>
       </mat-card-content>
     </mat-card>
     <mat-card>
       <mat-card-content>
         <span class="value">{{ a.pushCount }}</span>
-        <span class="label">Pushes</span>
+        <span class="label">{{ 'Pushes' | t }}</span>
       </mat-card-content>
     </mat-card>
     <mat-card>
       <mat-card-content>
         <span class="value">{{ a.commitsPerPush | number: '1.0-2' }}</span>
-        <span class="label">Commits per push</span>
+        <span class="label">{{ 'Commits per push' | t }}</span>
       </mat-card-content>
     </mat-card>
     <mat-card>
       <mat-card-content>
         <span class="value">{{ a.activeDayCount }}</span>
-        <span class="label">Active days</span>
+        <span class="label">{{ 'Active days' | t }}</span>
       </mat-card-content>
     </mat-card>
   </div>
 
   <dl class="spread">
-    <dt>First push</dt>
+    <dt>{{ 'First push' | t }}</dt>
     <dd>{{ timestampLabel(a.firstPushAt) || '—' }}</dd>
-    <dt>Last push</dt>
+    <dt>{{ 'Last push' | t }}</dt>
     <dd>{{ timestampLabel(a.lastPushAt) || '—' }}</dd>
   </dl>
 
-  <h2>Commits</h2>
+  <h2>{{ 'Commits' | t }}</h2>
   @if (a.commits.length === 0) {
-    <p class="note">{{ own() ? "You haven't pushed any commits yet." : 'No commits by this student were found.' }}</p>
+    <p class="note">{{ (own() ? "You haven't pushed any commits yet." : 'No commits by this student were found.') | t }}</p>
   } @else {
     <div class="commits">
       @for (commit of a.commits; track commit.sha) {
@@ -57,16 +56,16 @@
             <code>{{ commit.sha.substring(0, 8) }}</code>
             <span>{{ timestampLabel(commit.at) }}</span>
             @if (commit.late) {
-              <strong class="late">Late</strong>
+              <strong class="late">{{ 'Late' | t }}</strong>
             } @else {
-              <strong class="on-time">On Time</strong>
+              <strong class="on-time">{{ 'On Time' | t }}</strong>
             }
           </div>
 
-          <p class="commit__message">{{ commit.message || '(no commit message)' }}</p>
+          <p class="commit__message">{{ commit.message || ('(no commit message)' | t) }}</p>
 
           <details>
-            <summary>{{ commit.files.length }} {{ commit.files.length === 1 ? 'file' : 'files' }} changed</summary>
+            <summary>{{ commit.files.length }} {{ (commit.files.length === 1 ? 'file' : 'files') | t }} {{ 'changed' | t }}</summary>
             <ul class="commit__files">
               @for (file of commit.files; track $index) {
                 <li>

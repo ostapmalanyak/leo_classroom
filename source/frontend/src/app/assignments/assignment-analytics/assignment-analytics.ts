@@ -5,10 +5,11 @@ import { MatCardModule } from '@angular/material/card';
 import { AssignmentService, CommitAnalytics } from '../../../core/services/assignment-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { timestampLabel } from '../../../core/util/assignment-state';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-assignment-analytics',
-  imports: [LoadingBar, MatCardModule, DecimalPipe],
+  imports: [LoadingBar, MatCardModule, DecimalPipe, TranslatePipe],
   templateUrl: './assignment-analytics.html',
   styleUrl: './assignment-analytics.scss'
 })

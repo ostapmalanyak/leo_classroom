@@ -4,10 +4,11 @@ import { MatIcon } from '@angular/material/icon';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { ForgejoHealthReport, ForgejoHealthService } from '../../../core/services/forgejo-health-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-forgejo-health',
-  imports: [MatButton, MatIcon, LoadingBar],
+  imports: [MatButton, MatIcon, LoadingBar, TranslatePipe],
   templateUrl: './forgejo-health.html',
   styleUrl: './forgejo-health.scss'
 })

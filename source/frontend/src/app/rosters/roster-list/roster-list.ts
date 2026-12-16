@@ -8,6 +8,7 @@ import { Roster, RosterKind, RosterOverview, RosterService } from '../../../core
 import { LdapSyncOutcome, LdapSyncService } from '../../../core/services/ldap-sync-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { SessionService } from '../../../core/auth/session-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-roster-list',
@@ -15,7 +16,8 @@ import { SessionService } from '../../../core/auth/session-service';
     MatTableModule,
     MatButton,
     LoadingBar,
-    MatIcon
+    MatIcon,
+    TranslatePipe
   ],
   templateUrl: './roster-list.html',
   styleUrl: './roster-list.scss'

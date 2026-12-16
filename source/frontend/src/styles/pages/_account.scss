@@ -10,6 +10,56 @@
   align-items: start;
   gap: var(--space-6);
   max-width: var(--container-max);
+
+  .mat-mdc-unelevated-button,
+  .mat-mdc-outlined-button {
+    --mat-button-filled-container-shape: var(--radius);
+    --mat-button-outlined-container-shape: var(--radius);
+    --mat-button-filled-container-height: 2.25rem;
+    --mat-button-outlined-container-height: 2.25rem;
+    --mat-button-filled-label-text-size: var(--font-size-sm);
+    --mat-button-outlined-label-text-size: var(--font-size-sm);
+    --mat-button-filled-label-text-weight: var(--font-weight-medium);
+    --mat-button-outlined-label-text-weight: var(--font-weight-medium);
+
+    padding-inline: 1rem;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .mat-mdc-outlined-button {
+    --mat-button-outlined-outline-color: var(--color-border);
+    --mat-button-outlined-label-text-color: var(--color-text);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  .mat-mdc-unelevated-button.mat-primary {
+    --mat-button-filled-container-color: var(--color-accent);
+    --mat-button-filled-label-text-color: var(--color-bg-body);
+
+    &:hover:not(:disabled) {
+      --mat-button-filled-container-color: var(--color-accent-hover, var(--color-accent));
+    }
+  }
+
+  .mat-mdc-unelevated-button.mat-warn {
+    --mat-button-filled-container-color: color-mix(in srgb, var(--color-danger-strong) 16%, transparent);
+    --mat-button-filled-label-text-color: var(--color-danger-strong);
+
+    border: 0.0625rem solid color-mix(in srgb, var(--color-danger-strong) 35%, transparent);
+
+    &:hover:not(:disabled) {
+      --mat-button-filled-container-color: color-mix(in srgb, var(--color-danger-strong) 26%, transparent);
+    }
+  }
+
+  #punish .pill--danger {
+    background-color: color-mix(in srgb, #ef4444 28%, transparent);
+    color: #f87171;
+    border: 0.0625rem solid color-mix(in srgb, #ef4444 50%, transparent);
+  }
 }
 
 .settings__rail {
@@ -32,6 +82,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   inline-size: 4rem;
   block-size: 4rem;
   margin-bottom: var(--space-2);
@@ -41,6 +92,13 @@
   font-size: 1.375rem;
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.02em;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 }
 
 .settings__name {
@@ -165,6 +223,15 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
+
+  h2 {
+    line-height: 1.25;
+  }
+
+  .pill {
+    align-self: center;
+    line-height: 1.2;
+  }
 }
 
 .settings__note {
@@ -206,6 +273,15 @@
 
 .row--action {
   align-items: center;
+  flex-wrap: nowrap;
+
+  .row__text {
+    flex: 1 1 0;
+  }
+
+  > :not(.row__text) {
+    flex: none;
+  }
 }
 
 .row__text {

@@ -16,8 +16,15 @@ import { SnackbarService } from '../../../core/services/snackbar-service';
 import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeline';
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
 import { ShareAssignmentDialog } from '../share-assignment-dialog/share-assignment-dialog';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 type BadgeTone = 'neutral' | 'danger';
+type StudentSort = 'name' | 'committed' | 'not-committed' | 'commits-desc' | 'commits-asc';
+
+interface SortOption {
+  value: StudentSort;
+  label: string;
+}
 
 interface StudentRow {
   acceptanceId: number | null;
@@ -28,6 +35,7 @@ interface StudentRow {
   /** The student's own commits; null when they could not be counted (still being set up, Forgejo unreachable). */
   commits: number | null;
   lateCommits: number | null;
+  late: boolean;
   pushed: boolean;
   badge: { label: string; tone: BadgeTone; icon: string | null } | null;
   action: { label: string; kind: 'feedback' | 'repository' } | null;
@@ -45,7 +53,7 @@ const AVATAR_STACK = 3;
  */
 @Component({
   selector: 'app-assignment-students',
-  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep],
+  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep, TranslatePipe],
   templateUrl: './assignment-students.html',
   styleUrl: './assignment-students.scss'
 })
@@ -69,6 +77,18 @@ export class AssignmentStudents implements OnInit {
   protected readonly rows: WritableSignal<StudentRow[]> = signal([]);
   protected readonly copied: WritableSignal<boolean> = signal(false);
   protected readonly pendingOpen: WritableSignal<boolean> = signal(false);
+  protected readonly sortBy: WritableSignal<StudentSort> = signal('name');
+
+  protected readonly sortOptions: readonly SortOption[] = [
+    { value: 'name', label: 'Name (A–Z)' },
+    { value: 'committed', label: 'Committed first' },
+    { value: 'not-committed', label: 'Not committed first' },
+    { value: 'commits-desc', label: 'Most commits' },
+    { value: 'commits-asc', label: 'Fewest commits' }
+  ];
+
+  protected readonly activeSortLabel = computed(() =>
+    this.sortOptions.find(option => option.value === this.sortBy())?.label ?? 'Name (A–Z)');
 
   protected readonly DeadlineKind = DeadlineKind;
 
@@ -88,7 +108,33 @@ export class AssignmentStudents implements OnInit {
     return deadline !== null && this.clock.now().isAfter(deadline);
   });
 
-  protected readonly acceptedRows = computed(() => this.rows().filter(row => row.accepted));
+  protected readonly acceptedRows = computed(() => {
+    const accepted = this.rows().filter(row => row.accepted);
+    const mode = this.sortBy();
+
+    return [...accepted].sort((left, right) => {
+      if (mode === 'committed') {
+        const diff = Number(right.pushed) - Number(left.pushed);
+        if (diff !== 0) {
+          return diff;
+        }
+      } else if (mode === 'not-committed') {
+        const diff = Number(left.pushed) - Number(right.pushed);
+        if (diff !== 0) {
+          return diff;
+        }
+      } else if (mode === 'commits-desc' || mode === 'commits-asc') {
+        const leftCount = left.commits ?? (left.pushed ? 1 : 0);
+        const rightCount = right.commits ?? (right.pushed ? 1 : 0);
+        const diff = mode === 'commits-desc' ? rightCount - leftCount : leftCount - rightCount;
+        if (diff !== 0) {
+          return diff;
+        }
+      }
+
+      return left.name.localeCompare(right.name);
+    });
+  });
   protected readonly pendingRows = computed(() => this.rows().filter(row => !row.accepted));
   protected readonly nothingAccepted = computed(() => !this.loading() && this.acceptedRows().length === 0);
   protected readonly everyoneAccepted = computed(() => this.pendingRows().length === 0);
@@ -97,7 +143,7 @@ export class AssignmentStudents implements OnInit {
   protected readonly totalCount = computed(() => this.rows().length);
   protected readonly toReviewCount = computed(() => this.acceptedRows().filter(row => row.needsReview).length);
   /** How many students have at least one commit after the deadline. */
-  protected readonly lateCount = computed(() => this.acceptedRows().filter(row => (row.lateCommits ?? 0) > 0).length);
+  protected readonly lateCount = computed(() => this.acceptedRows().filter(row => row.late).length);
 
   /**
    * Every student falls into exactly one slice, so the slices add up to the whole class. A hard
@@ -105,23 +151,43 @@ export class AssignmentStudents implements OnInit {
    */
   protected readonly slices = computed(() => {
     const pushed = this.acceptedRows().filter(row => row.pushed);
-    const late = this.isHard() ? 0 : pushed.filter(row => (row.lateCommits ?? 0) > 0).length;
+    const late = this.isHard() ? 0 : pushed.filter(row => row.late).length;
+    const onTime = Math.max(0, pushed.length - late);
     const total = this.totalCount();
-    let start = 0;
+    const nothing = Math.max(0, total - onTime - late);
+    let startAngle = -Math.PI / 2;
 
     return [
-      { label: this.isHard() ? 'Pushed' : 'Pushed on time', count: pushed.length - late,
+      { label: this.isHard() ? 'Pushed' : 'Pushed on time', count: onTime,
         color: 'var(--color-success-text)' },
       ...(this.isHard() ? [] : [{ label: 'Pushed late', count: late, color: 'var(--color-accent)' }]),
-      { label: 'Nothing pushed', count: total - pushed.length, color: 'var(--color-urgency-overdue)' }
+      { label: 'Nothing pushed', count: nothing, color: 'var(--color-urgency-overdue)' }
     ].map(slice => {
-      const share = total === 0 ? 0 : slice.count / total * 100;
-      const result = { ...slice, share, start, percent: Math.round(share) };
-      start += share;
+      const share = total === 0 ? 0 : (slice.count / total) * 100;
+      const sweep = total === 0 ? 0 : (slice.count / total) * Math.PI * 2;
+      const endAngle = startAngle + sweep;
+      const isFull = total > 0 && slice.count === total;
+      const path = slice.count === 0 || isFull
+        ? ''
+        : this.wedgePath(startAngle, endAngle);
+      startAngle = endAngle;
 
-      return result;
+      return { ...slice, share, percent: Math.round(share), isFull, path };
     });
   });
+
+  private wedgePath(startAngle: number, endAngle: number): string {
+    const r = 50;
+    const cx = 50;
+    const cy = 50;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+
+    return `M ${cx} ${cy} L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
+  }
 
   /** The first few avatars of the people who have not accepted, for the collapsed group. */
   protected readonly pendingPreview = computed(() => this.pendingRows().slice(0, AVATAR_STACK));
@@ -156,6 +222,10 @@ export class AssignmentStudents implements OnInit {
 
   protected togglePending(): void {
     this.pendingOpen.update(open => !open);
+  }
+
+  protected setSort(mode: StudentSort): void {
+    this.sortBy.set(mode);
   }
 
   protected async handleEditClicked(): Promise<void> {
@@ -286,6 +356,9 @@ export class AssignmentStudents implements OnInit {
 
   private toRow(submission: StudentSubmission, counts: Map<number, CommitSummary>): StudentRow {
     const summary = counts.get(submission.acceptanceId);
+    const lateCommits = summary?.lateCommitCount ?? null;
+    const late = (lateCommits ?? 0) > 0 || submission.late;
+    const pushed = (summary?.commitCount != null ? summary.commitCount > 0 : submission.lastPushAt !== null) || late;
 
     return {
       acceptanceId: submission.acceptanceId,
@@ -294,9 +367,9 @@ export class AssignmentStudents implements OnInit {
       studentNumber: submission.studentNumber,
       initials: this.initialsOf(submission.firstName, submission.lastName),
       commits: summary?.commitCount ?? null,
-      lateCommits: summary?.lateCommitCount ?? null,
-      // the own-commit count wins; the last push only stands in when commits could not be counted
-      pushed: summary?.commitCount != null ? summary.commitCount > 0 : submission.lastPushAt !== null,
+      lateCommits,
+      late,
+      pushed,
       badge: this.badgeOf(submission),
       action: this.actionOf(submission),
       repoUrl: submission.repoUrl,
@@ -314,6 +387,7 @@ export class AssignmentStudents implements OnInit {
       initials: this.initialsOf(firstName, lastName),
       commits: null,
       lateCommits: null,
+      late: false,
       pushed: false,
       badge: null,
       action: null,

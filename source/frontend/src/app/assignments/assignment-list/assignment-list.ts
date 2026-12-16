@@ -6,10 +6,11 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { Assignment, AssignmentService } from '../../../core/services/assignment-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-assignment-list',
-  imports: [RouterLink, MatButton, MatCard, MatCardContent, LoadingBar, DatePipe],
+  imports: [RouterLink, MatButton, MatCard, MatCardContent, LoadingBar, DatePipe, TranslatePipe],
   styles: `
     .assignments {
       display: flex;
@@ -29,13 +30,13 @@ import { SnackbarService } from '../../../core/services/snackbar-service';
     }
   `,
   template: `
-    <h1>Assignments</h1>
+    <h1>{{ 'Assignments' | t }}</h1>
     <a mat-flat-button color="primary" [routerLink]="['/courses', courseId(), 'assignments', 'new']">
-      Create new assignment
+      {{ 'Create new assignment' | t }}
     </a>
 
-    <app-loading-bar [loading]="loading()" label="Loading assignments" /> @else if (assignments().length === 0) {
-      <p>No assignments yet.</p>
+    <app-loading-bar [loading]="loading()" [label]="'Loading assignments' | t" /> @else if (assignments().length === 0) {
+      <p>{{ 'No assignments yet.' | t }}</p>
     } @else {
       <div class="assignments">
         @for (assignment of assignments(); track assignment.id) {
@@ -44,10 +45,10 @@ import { SnackbarService } from '../../../core/services/snackbar-service';
               <strong>{{ assignment.title }}</strong>
               <span>
                 @if (assignment.deadline; as deadline) {
-                  <span>Deadline: {{ formatDeadline(deadline) | date: 'dd.MM.yy HH:mm' }}</span>
+                  <span>{{ 'Deadline' | t }}: {{ formatDeadline(deadline) | date: 'dd.MM.yy HH:mm' }}</span>
                 }
-                <a mat-button [routerLink]="['/assignments', assignment.id, 'edit']">Edit</a>
-                <a mat-button [routerLink]="['/assignments', assignment.id, 'students']">See submissions</a>
+                <a mat-button [routerLink]="['/assignments', assignment.id, 'edit']">{{ 'Edit' | t }}</a>
+                <a mat-button [routerLink]="['/assignments', assignment.id, 'students']">{{ 'See submissions' | t }}</a>
               </span>
             </mat-card-content>
           </mat-card>

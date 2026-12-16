@@ -16,6 +16,8 @@ import { CourseTeacherService } from '../../../core/services/course-teacher-serv
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
 import { Person, PersonSearch } from '../../shared/person-search/person-search';
+import { translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 export interface CreateCourseDialogData {
   readonly titleId: string;
@@ -25,7 +27,7 @@ export interface CreateCourseDialogData {
   selector: 'app-create-course-dialog',
   imports: [
     MatButtonModule, MatDialogModule, MatIconModule, LoadingBar, MatSlideToggle,
-    MatTooltipModule, PersonSearch, ReactiveFormsModule
+    MatTooltipModule, PersonSearch, ReactiveFormsModule, TranslatePipe
   ],
   templateUrl: './create-course-dialog.html',
   styleUrl: './create-course-dialog.scss'
@@ -151,7 +153,7 @@ export class CreateCourseDialog implements OnDestroy {
   }
 
   protected previewName(): string {
-    return this.name.value.trim() || 'New course';
+    return this.name.value.trim() || translate('New course');
   }
 
   protected nameIsValid(): boolean {
