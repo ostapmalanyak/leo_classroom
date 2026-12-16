@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, Signal } from '@angular/core';
+import { afterEveryRender, Component, computed, DestroyRef, inject, signal, Signal } from '@angular/core';
 import {
   NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive,
   RouterOutlet
@@ -86,8 +86,21 @@ export class AppShell {
     return roles.includes(Role.Admin) || roles.includes(Role.Teacher) ? 'Teacher' : 'Student';
   });
 
+  /** Where the underline of the current page sits in the navbar; null while no link is current. */
+  protected readonly ink = signal<{ left: number; width: number } | null>(null, {
+    equal: (a, b) => a?.left === b?.left && a?.width === b?.width
+  });
+  /** Off until the underline has its first place, so it does not slide in from the left edge on load. */
+  protected readonly inkSlides = signal(false);
+
   constructor() {
     this.rememberReturnUrl(this.router.url);
+
+    // The active link changes after a navigation and the link widths after a language switch: both render.
+    afterEveryRender(() => this.placeInk());
+    const onResize = (): void => this.placeInk();
+    window.addEventListener('resize', onResize);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('resize', onResize));
 
     // The subscription lives in the constructor: takeUntilDestroyed needs an injection
     // context, and there is none in a lifecycle hook.
@@ -112,6 +125,15 @@ export class AppShell {
         this.endNavigation = null;
       }
     });
+  }
+
+  private placeInk(): void {
+    const link = document.querySelector<HTMLElement>('.navbar__links .navbar-link.is-active');
+    const place = link === null ? null : { left: link.offsetLeft, width: link.offsetWidth };
+    this.ink.set(place);
+    if (place !== null && !this.inkSlides()) {
+      requestAnimationFrame(() => this.inkSlides.set(true));
+    }
   }
 
   /** Toggles between the default dark theme and the opt-in light theme. */

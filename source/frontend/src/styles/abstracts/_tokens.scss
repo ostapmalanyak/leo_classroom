@@ -187,6 +187,10 @@ $viewport-height: 100dvh;
   --sidenav-width: #{$sidenav-width};
   --profile-width: #{$profile-width};
   --transition: #{$transition};
+
+  // The slide of an underline that moves to the picked tab or page (navbar, course sections).
+  --ink-duration: 250ms;
+  --ink-easing: cubic-bezier(0.4, 0, 0.2, 1);
   --icon-sm: #{$icon-sm};
   --icon-md: #{$icon-md};
   --icon-lg: #{$icon-lg};

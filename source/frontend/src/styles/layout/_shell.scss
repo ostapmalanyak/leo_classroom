@@ -56,6 +56,7 @@
 // The links are text only and reach the bottom of the bar, so the underline of the
 // current page touches the border of the bar.
 .navbar__links {
+  position: relative;
   align-items: stretch;
   align-self: stretch;
   display: flex;
@@ -87,10 +88,28 @@
     outline-offset: -0.125rem;
   }
 
-  // The current page is bright and wears the accent underline at the bottom of the bar.
+  // The current page is bright; its underline is the .navbar__ink that slides between the links.
   &.is-active {
-    border-bottom-color: var(--color-accent);
     color: var(--color-text-strong);
+  }
+}
+
+// One underline for the whole bar, so it can slide from the last page to the next one the way the
+// course sections' underline does.
+.navbar__ink {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  block-size: 0.125rem;
+  background-color: var(--color-accent);
+  pointer-events: none;
+}
+
+.navbar__ink--slides {
+  transition: transform var(--ink-duration) var(--ink-easing), width var(--ink-duration) var(--ink-easing);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
