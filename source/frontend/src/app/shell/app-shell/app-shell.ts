@@ -18,6 +18,8 @@ import { SearchPalette } from '../../shared/search-palette/search-palette';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { LoadingService } from '../../../core/services/loading-service';
 import { ThemeService } from '../../../core/services/theme-service';
+import { LanguageService, searchShortcutLabel } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import { ChangelogService } from '../../shared/changelog-dialog/changelog-service';
 import { appVersion } from '../../../core/util/changelog';
 
@@ -25,7 +27,7 @@ import { appVersion } from '../../../core/util/changelog';
   selector: 'app-shell',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip,
-    NotificationBell, SearchPalette, LoadingBar
+    NotificationBell, SearchPalette, LoadingBar, TranslatePipe
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss'
@@ -36,6 +38,7 @@ export class AppShell {
   private readonly palette = inject(SearchPaletteService);
   protected readonly loading = inject(LoadingService);
   private readonly theme = inject(ThemeService);
+  private readonly lang = inject(LanguageService);
   protected readonly changelog = inject(ChangelogService);
   protected readonly version = appVersion;
   private endNavigation: (() => void) | null = null;
@@ -53,6 +56,7 @@ export class AppShell {
 
   /** Whether the opt-in light theme (`data-theme="light"` on `<html>`) is active. */
   protected readonly lightMode = this.theme.lightMode;
+  protected readonly isGerman = this.lang.isGerman;
 
   protected readonly forgejoUrl = forgejoOrigin();
 
@@ -119,14 +123,17 @@ export class AppShell {
     await this.session.logout();
   }
 
+  protected toggleLanguage(): void {
+    this.lang.toggle();
+  }
+
   /** The search button in the bar opens the palette of every page. */
   protected openSearch(): void {
     this.palette.open();
   }
 
   /** The label of the search button says which shortcut opens it. */
-  protected readonly searchShortcut = computed(() =>
-    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? 'Cmd K' : 'Ctrl K');
+  protected readonly searchShortcut = computed(() => searchShortcutLabel());
 
   /** The entry of the navigation that belongs to the page that is open. */
   protected isCurrent(entry: NavEntry): boolean {

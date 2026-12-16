@@ -16,6 +16,7 @@ import { SnackbarService } from '../../../core/services/snackbar-service';
 import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeline';
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
 import { ShareAssignmentDialog } from '../share-assignment-dialog/share-assignment-dialog';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 type BadgeTone = 'neutral' | 'danger';
 
@@ -45,7 +46,7 @@ const AVATAR_STACK = 3;
  */
 @Component({
   selector: 'app-assignment-students',
-  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep],
+  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep, TranslatePipe],
   templateUrl: './assignment-students.html',
   styleUrl: './assignment-students.scss'
 })

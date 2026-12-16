@@ -280,14 +280,48 @@
       }
     }
 
+    function applyLeoLanguage() {
+      var match = document.cookie.match(/(?:^|;\s*)leo-lang=(de|en)/);
+      if (!match) return;
+
+      var mode = match[1];
+      var desired = mode === 'de' ? 'de-DE' : 'en-US';
+      link.title = mode === 'de' ? 'Zurück zu Leo Classroom' : 'Back to Leo Classroom';
+
+      var current = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+      var wantsDe = mode === 'de';
+      var isDe = current.indexOf('de') === 0;
+      if (wantsDe !== isDe) {
+        try {
+          document.cookie = 'lang=' + desired + '; path=/; max-age=31536000; SameSite=Lax';
+          var guardKey = 'leo_lang_sync_target';
+          if (sessionStorage.getItem(guardKey) !== desired) {
+            sessionStorage.setItem(guardKey, desired);
+            window.location.reload();
+          }
+        } catch (e) {
+          // ignore storage/cookie errors
+        }
+      } else {
+        try {
+          sessionStorage.removeItem('leo_lang_sync_target');
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+    }
+
     applyLeoTheme();
+    applyLeoLanguage();
     window.addEventListener('focus', function () {
       applyLeoTheme();
+      applyLeoLanguage();
       updateReturnHref();
     });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {
         applyLeoTheme();
+        applyLeoLanguage();
         updateReturnHref();
       }
     });

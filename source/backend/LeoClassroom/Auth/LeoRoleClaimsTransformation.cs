@@ -9,7 +9,8 @@ namespace LeoClassroom.Auth;
 /// </summary>
 internal sealed class LeoRoleClaimsTransformation(IReadOnlySet<string> adminUsers,
                                                    IReadOnlySet<string> teacherUsers,
-                                                   IReadOnlySet<string> studentUsers) : IClaimsTransformation
+                                                   IReadOnlySet<string> studentUsers,
+                                                   IRoleOverrideStore roleOverrides) : IClaimsTransformation
 {
     public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {
@@ -31,7 +32,13 @@ internal sealed class LeoRoleClaimsTransformation(IReadOnlySet<string> adminUser
             return clone;
         }));
         ClaimsIdentity target = transformed.Identities.First(identity => identity.IsAuthenticated);
-        foreach (Role role in AuthClaims.ReadRoles(principal, adminUsers, teacherUsers, studentUsers))
+        string? studentId = AuthClaims.ReadStudentId(principal);
+        Role? overridden = studentId is null ? null : roleOverrides.GetOverride(studentId);
+        IReadOnlySet<Role> effectiveRoles = overridden is not null
+            ? new HashSet<Role> { overridden.Value }
+            : AuthClaims.ReadRoles(principal, adminUsers, teacherUsers, studentUsers);
+
+        foreach (Role role in effectiveRoles)
         {
             target.AddClaim(new Claim(target.RoleClaimType, role.ToString().ToLowerInvariant()));
         }

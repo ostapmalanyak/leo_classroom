@@ -1,10 +1,10 @@
 <div class="shell-layout">
   <!-- The hairline at the top of the window while any request or page load is in flight. -->
-  <app-loading-bar variant="global" label="Loading" [loading]="loading.showsGlobal()" [delay]="150" />
+  <app-loading-bar variant="global" [label]="'Loading' | t" [loading]="loading.showsGlobal()" [delay]="150" />
 
-  <nav class="navbar" aria-label="Main">
+  <nav class="navbar" [attr.aria-label]="'Main' | t">
     <div class="navbar__inner">
-      <a class="brand" routerLink="/" aria-label="Leo Classroom, home">
+      <a class="brand" routerLink="/" [attr.aria-label]="'Leo Classroom, home' | t">
         <span class="brand__mark" aria-hidden="true">
           <img src="favicon.ico" alt="">
         </span>
@@ -18,20 +18,20 @@
              routerLinkActive="is-active"
              [routerLinkActiveOptions]="{ exact: entry.route === '/' }"
              [class.is-active]="entry.route === '/' && url().startsWith('/home')"
-             [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label }}</a>
+             [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label | t }}</a>
         }
       </div>
 
       <div class="navbar__actions">
-        <button class="icon-button" type="button" [matTooltip]="'Search (' + searchShortcut() + ')'"
-                [attr.aria-label]="'Search (' + searchShortcut() + ')'" (click)="openSearch()">
+        <button class="icon-button" type="button" [matTooltip]="'Search ({{shortcut}})' | t: { shortcut: searchShortcut() }"
+                [attr.aria-label]="'Search ({{shortcut}})' | t: { shortcut: searchShortcut() }" (click)="openSearch()">
           <mat-icon aria-hidden="true">search</mat-icon>
         </button>
 
         <app-notification-bell />
 
         <button class="avatar" type="button" [matMenuTriggerFor]="userMenu"
-                [attr.aria-label]="'Account of ' + (session.identity()?.displayName ?? '')">
+                [attr.aria-label]="'Account of {{name}}' | t: { name: session.identity()?.displayName ?? '' }">
           @if (avatarUrl() && !avatarFailed()) {
             <img class="avatar__img" [src]="avatarUrl()!" alt="" (error)="avatarFailed.set(true)">
           } @else {
@@ -39,7 +39,7 @@
           }
         </button>
 
-        <button class="icon-button navbar__burger" type="button" aria-label="Menu"
+        <button class="icon-button navbar__burger" type="button" [attr.aria-label]="'Menu' | t"
                 [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
           <mat-icon aria-hidden="true">{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
         </button>
@@ -50,13 +50,13 @@
       <div class="navbar__panel">
         <!-- On a phone the search moves into the panel with the links. -->
         <button class="navbar-link navbar-link--panel navbar-search--panel" type="button" (click)="openSearch()">
-          Search
+          {{ 'Search' | t }}
         </button>
         @for (entry of entries(); track entry.route) {
           <a class="navbar-link navbar-link--panel"
              [routerLink]="entry.route"
              [class.is-active]="isCurrent(entry)"
-             [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label }}</a>
+             [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label | t }}</a>
         }
       </div>
     }
@@ -65,13 +65,13 @@
   <mat-menu #userMenu="matMenu" class="account-menu">
     <a mat-menu-item class="account-menu__head" routerLink="/account">
       <span class="account-menu__name">{{ session.identity()?.displayName }}</span>
-      <span class="account-menu__role">{{ roleLabel() }}</span>
+      <span class="account-menu__role">{{ roleLabel() | t }}</span>
     </a>
 
     <div class="account-menu__divider" aria-hidden="true"></div>
 
     <a mat-menu-item class="account-menu__item" [href]="forgejoUrl" target="_blank" rel="noopener">
-      <span>Open Forgejo</span>
+      <span>{{ 'Open Forgejo' | t }}</span>
       <!-- An inline icon, because Material would move a mat-icon to the front of the row. -->
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -82,13 +82,13 @@
     </a>
     @if (isAdmin()) {
       <a mat-menu-item class="account-menu__item" routerLink="/admin/forgejo">
-        <span>Forgejo connection</span>
+        <span>{{ 'Forgejo connection' | t }}</span>
       </a>
     }
     <div class="account-menu__divider" aria-hidden="true"></div>
 
     <button mat-menu-item class="account-menu__item" type="button" (click)="toggleTheme()">
-      <span>{{ lightMode() ? 'Dark mode' : 'Light mode' }}</span>
+      <span>{{ (lightMode() ? 'Dark mode' : 'Light mode') | t }}</span>
       @if (lightMode()) {
         <svg class="account-menu__theme-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
@@ -101,8 +101,17 @@
         </svg>
       }
     </button>
+    <button mat-menu-item class="account-menu__item" type="button" (click)="toggleLanguage()">
+      <span>{{ isGerman() ? 'English' : 'Deutsch' }}</span>
+      <svg class="account-menu__theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M2 12h20" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+      </svg>
+    </button>
     <button mat-menu-item class="account-menu__item account-menu__item--danger" type="button" (click)="logout()">
-      <span>Log out</span>
+      <span>{{ 'Log out' | t }}</span>
     </button>
   </mat-menu>
 
@@ -119,15 +128,15 @@
         <span>Leo Classroom v{{ version }}</span>
         <span class="footer__separator" aria-hidden="true"></span>
         <button class="footer__whats-new" type="button" (click)="changelog.open()"
-                [attr.aria-label]="changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new'">
-          <span class="footer__whats-new-label">What's new</span>
+                [attr.aria-label]="(changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new') | t">
+          <span class="footer__whats-new-label">{{ "What's new" | t }}</span>
           @if (changelog.hasUnseen()) {
             <span class="footer__dot" aria-hidden="true"></span>
           }
         </button>
       </span>
       <span>
-        Complaints:
+        {{ 'Complaints:' | t }}
         <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
       </span>
     </div>

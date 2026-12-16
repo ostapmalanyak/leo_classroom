@@ -1,17 +1,17 @@
 @if (palette.opened()) {
   <div class="palette-backdrop" (click)="close()"></div>
 
-  <div class="palette" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="palette" role="dialog" aria-modal="true" [attr.aria-label]="'Search' | t">
     <div class="palette__field">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input #field type="text" role="searchbox" [value]="query()" placeholder="Search courses and assignments"
-             aria-label="Search courses and assignments" autocomplete="off"
+      <input #field type="text" role="searchbox" [value]="query()" [placeholder]="'Search courses and assignments' | t"
+             [attr.aria-label]="'Search courses and assignments' | t" autocomplete="off"
              (input)="onInput($event)" (keydown)="onKeydown($event)">
     </div>
 
     <ul class="palette__results">
       @if (loading()) {
-        <li class="palette__empty">Searching…</li>
+        <li class="palette__empty">{{ 'Searching…' | t }}</li>
       } @else {
         @for (entry of results(); track entry.title + entry.subtitle) {
           <li>
@@ -20,12 +20,12 @@
               <mat-icon aria-hidden="true">{{ entry.icon }}</mat-icon>
               <span class="palette__result-text">
                 <strong>{{ entry.title }}</strong>
-                <span>{{ entry.subtitle }}</span>
+                <span>{{ entry.subtitle | t }}</span>
               </span>
             </button>
           </li>
         } @empty {
-          <li class="palette__empty">Nothing matches “{{ query() }}”.</li>
+          <li class="palette__empty">{{ 'Nothing matches “{{query}}”.' | t: { query: query() } }}</li>
         }
       }
     </ul>

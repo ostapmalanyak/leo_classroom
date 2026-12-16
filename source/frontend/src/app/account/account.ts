@@ -15,11 +15,13 @@ import { detectWindows, GitLoginStep } from '../shared/git-login-step/git-login-
 import { Person, PersonSearch } from '../shared/person-search/person-search';
 import { IconStyleService } from '../../core/services/icon-style-service';
 import { ThemeService } from '../../core/services/theme-service';
+import { LanguageService } from '../../core/services/language-service';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { PrankService, PrankTarget } from '../../core/services/prank-service';
 
 @Component({
   selector: 'app-account',
-  imports: [MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch],
+  imports: [MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch, TranslatePipe],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -30,6 +32,7 @@ export class Account implements OnInit {
   private readonly prank = inject(PrankService);
   private readonly iconStyle = inject(IconStyleService);
   private readonly theme = inject(ThemeService);
+  private readonly lang = inject(LanguageService);
   private readonly ldapSync = inject(LdapSyncService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -45,6 +48,7 @@ export class Account implements OnInit {
   /** The archive tree's icon set, kept in this browser and changed here or on the upload page. */
   protected readonly useDefaultIcons = this.iconStyle.useDefault;
   protected readonly lightMode = this.theme.lightMode;
+  protected readonly isGerman = this.lang.isGerman;
 
   protected setDefaultIcons(useDefault: boolean): void {
     this.iconStyle.set(useDefault);
@@ -54,8 +58,17 @@ export class Account implements OnInit {
     this.theme.setLightMode(light);
   }
 
+  protected setGerman(german: boolean): void {
+    this.lang.setLanguage(german ? 'de' : 'en');
+  }
+
   protected readonly isWindows = detectWindows();
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
+  protected readonly canSwitchRole = computed(() => this.me()?.canSwitchRole === true);
+  protected readonly roleOverride = computed(() => this.me()?.roleOverride ?? null);
+  protected readonly isActingStudent = computed(() =>
+    this.roles().length === 1 && this.roles()[0] === Role.Student);
+  protected readonly roleSwitching = signal(false);
   protected readonly canViewLdapStatus = computed(() =>
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
   protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
@@ -78,6 +91,9 @@ export class Account implements OnInit {
     }
     const diffMs = Math.max(0, next.toEpochMilli() - this.nowMillis());
     const hours = Math.max(1, Math.round(diffMs / 3_600_000));
+    if (this.lang.isGerman()) {
+      return hours === 1 ? '1 Stunde' : `${hours} Stunden`;
+    }
     return hours === 1 ? '1 hour' : `${hours} hours`;
   });
 
@@ -90,10 +106,12 @@ export class Account implements OnInit {
     const totalMinutes = Math.floor(diffMs / 60_000);
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
+    const hUnit = this.lang.isGerman() ? 'Std.' : 'h';
+    const mUnit = this.lang.isGerman() ? 'Min.' : 'm';
     if (hours === 0) {
-      return `${minutes}m`;
+      return `${minutes}${mUnit}`;
     }
-    return `${hours}h ${minutes}m`;
+    return `${hours}${hUnit} ${minutes}${mUnit}`;
   });
 
   /** The rail mirrors the page: one entry per panel, in the order the panels appear. */
@@ -114,6 +132,10 @@ export class Account implements OnInit {
 
     if (this.canPrank()) {
       base.push({ id: 'punish', label: 'Punish', icon: 'sentiment_very_dissatisfied' });
+    }
+
+    if (this.canSwitchRole()) {
+      base.push({ id: 'testing', label: 'Testing', icon: 'science' });
     }
 
     return base;
@@ -342,6 +364,24 @@ export class Account implements OnInit {
     } catch {
       this.snackbar.show('Could not copy — select the text and copy it manually');
     }
+  }
+
+  /** Switches between real Student and real Teacher roles on the backend (if230066 only). */
+  protected async setTestRole(role: Role | null): Promise<void> {
+    this.roleSwitching.set(true);
+    try {
+      await this.meService.setRoleOverride(role);
+      const label = role === Role.Student ? 'Student' : role === Role.Teacher ? 'Teacher' : 'Default';
+      this.snackbar.show(`Switched to ${label}`);
+    } catch {
+      this.snackbar.show('Could not switch role');
+    } finally {
+      this.roleSwitching.set(false);
+    }
+  }
+
+  protected toggleTestRole(): void {
+    void this.setTestRole(this.isActingStudent() ? Role.Teacher : Role.Student);
   }
 
   protected asDate(instant: Instant | null): Date | null {
