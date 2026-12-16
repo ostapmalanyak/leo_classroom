@@ -781,9 +781,19 @@ const DE: Record<string, string> = {
   'Could not load notification settings': 'Benachrichtigungseinstellungen konnten nicht geladen werden'
 };
 
+/**
+ * Forgejo's `lang` cookie (`de-DE`, `en-US`, ...), shared with Forgejo because both run on the same host.
+ * Leo writes it on every switch and Forgejo on every switch in its footer, so it holds whichever changed last.
+ */
+function readForgejoLanguage(): AppLanguage | null {
+  const value = document.cookie.split('; ').find(cookie => cookie.startsWith('lang='))?.slice('lang='.length);
+
+  return value === undefined ? null : value.toLowerCase().startsWith('de') ? 'de' : 'en';
+}
+
 function readSavedLanguage(): AppLanguage {
   try {
-    return localStorage.getItem('leo-lang') === 'de' ? 'de' : 'en';
+    return readForgejoLanguage() ?? (localStorage.getItem('leo-lang') === 'de' ? 'de' : 'en');
   } catch {
     return 'en';
   }
@@ -828,6 +838,13 @@ export class LanguageService {
 
   constructor() {
     this.apply(this.language());
+    // coming back from a Forgejo tab where the language was switched
+    window.addEventListener('focus', () => {
+      const forgejo = readForgejoLanguage();
+      if (forgejo !== null && forgejo !== this.language()) {
+        this.setLanguage(forgejo);
+      }
+    });
   }
 
   setLanguage(lang: AppLanguage): void {

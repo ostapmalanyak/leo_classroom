@@ -138,9 +138,22 @@
           }
         </button>
       </span>
-      <span>
-        {{ 'Complaints:' | t }}
-        <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
+      <span class="footer__end">
+        <span>
+          {{ 'Complaints:' | t }}
+          <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
+        </span>
+        <!-- Where Forgejo keeps its language switch; each language is named in itself, so it is never translated. -->
+        <button class="footer__lang" type="button" [matMenuTriggerFor]="languageMenu" [attr.aria-label]="'Language' | t">
+          <mat-icon aria-hidden="true">language</mat-icon>
+          <app-steady-label [alt]="isGerman()" label="English" altLabel="Deutsch" [translate]="false" />
+        </button>
+        <mat-menu #languageMenu="matMenu" class="course-menu" yPosition="above" xPosition="before">
+          <button mat-menu-item type="button" role="menuitemradio" lang="en" [attr.aria-checked]="!isGerman()"
+                  (click)="setLanguage('en')">English</button>
+          <button mat-menu-item type="button" role="menuitemradio" lang="de" [attr.aria-checked]="isGerman()"
+                  (click)="setLanguage('de')">Deutsch</button>
+        </mat-menu>
       </span>
     </div>
   </footer>

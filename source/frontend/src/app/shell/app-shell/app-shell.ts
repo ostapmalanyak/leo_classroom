@@ -22,12 +22,13 @@ import { LanguageService, searchShortcutLabel } from '../../../core/services/lan
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import { ChangelogService } from '../../shared/changelog-dialog/changelog-service';
 import { appVersion } from '../../../core/util/changelog';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-shell',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip,
-    NotificationBell, SearchPalette, LoadingBar, TranslatePipe
+    NotificationBell, SearchPalette, LoadingBar, SteadyLabel, TranslatePipe
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss'
@@ -134,6 +135,10 @@ export class AppShell {
     if (place !== null && !this.inkSlides()) {
       requestAnimationFrame(() => this.inkSlides.set(true));
     }
+  }
+
+  protected setLanguage(language: 'en' | 'de'): void {
+    this.lang.setLanguage(language);
   }
 
   /** Toggles between the default dark theme and the opt-in light theme. */

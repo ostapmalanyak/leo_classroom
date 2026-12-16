@@ -16,7 +16,7 @@ import { TranslatePipe } from '../../../core/pipes/translate-pipe';
   selector: 'app-steady-label',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span [class.off]="alt()">{{ label() | t }}</span><span [class.off]="!alt()">{{ altLabel() | t }}</span>`,
+  template: `<span [class.off]="alt()">{{ translate() ? (label() | t) : label() }}</span><span [class.off]="!alt()">{{ translate() ? (altLabel() | t) : altLabel() }}</span>`,
   styles: `
     :host { display: inline-grid; }
     span { grid-area: 1 / 1; }
@@ -28,4 +28,6 @@ export class SteadyLabel {
   readonly alt = input.required<boolean>();
   readonly label = input.required<string>();
   readonly altLabel = input.required<string>();
+  /** Off for text that must stay as written, such as a language's own name. */
+  readonly translate = input(true);
 }
