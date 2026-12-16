@@ -180,12 +180,23 @@
   font-size: var(--font-size-sm);
   gap: var(--space-1);
   margin: var(--space-1) 0 0;
+  min-block-size: 1lh;
 
   mat-icon {
     font-size: 1rem;
     height: 1rem;
     width: 1rem;
   }
+}
+
+/* Drawn even without an error, so the line is already there when one appears and nothing below moves. */
+.field__error--idle {
+  visibility: hidden;
+}
+
+/* Stands in for the hint under the field, so it takes the hint's place exactly. */
+.field__error--flush {
+  margin-block-start: 0;
 }
 
 .field-row {
@@ -321,6 +332,7 @@
   max-block-size: 17rem;
   overflow-y: auto;
   padding: 0;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
 

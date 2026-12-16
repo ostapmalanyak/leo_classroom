@@ -104,6 +104,16 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   a row of its own there, as wide as the section. A dialog uses `edge`, first in its `.loading-edge` root. Put the status on the button
   ("Accepting…"), not a message that pushes content down. A background poll
   passes `silentRequest()` (`core/services/loading-service.ts`) so it does not keep the global bar lit.
+- **Nothing jumps.** A change of state never moves what is already on screen:
+  - A label that switches text ("Save"/"Saving…", "Copy"/"Copied", "Show"/"Hide") is
+    `<app-steady-label [alt]="…" label="…" altLabel="…" />` (`app/shared/steady-label`), which keeps the
+    width of the longer text. Never a `{{ (x ? 'A' : 'B') | t }}` inside a button.
+  - A validation message under a field keeps its line while empty (hide it with `visibility`, reserve
+    `min-block-size: 1lh`), or takes the place of the hint under the field. Never an `@if` that inserts it.
+  - A box that scrolls and shows its scrollbar has `scrollbar-gutter: stable` (dialogs get it globally).
+  - Content that refreshes keeps showing the old data until the new data arrives; it is not cleared first.
+  - Images have a fixed size; hover and selected states change colors, never size, border width or weight
+    of something inline.
 - Every delete or remove confirmation is `ConfirmDeleteService.confirm()` (`app/shared/confirm-delete-dialog`):
   heading, message, labels, icon and an optional `action` that runs while the dialog stays open. Do not add
   another delete dialog. A red button elsewhere is `.btn .btn--danger`; its label never wraps.

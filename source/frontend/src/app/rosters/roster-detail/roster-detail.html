@@ -80,7 +80,7 @@
           </mat-form-field>
 
           <button class="btn btn--primary roster-save" type="button" [disabled]="saving()" (click)="handleRenameClicked()">
-            {{ (saving() ? 'Saving…' : 'Save') | t }}
+            <app-steady-label [alt]="saving()" label="Save" altLabel="Saving…" />
           </button>
           <app-loading-bar [loading]="saving()" [message]="'Renaming the roster' | t" />
         </section>
@@ -91,7 +91,7 @@
 
           <button class="btn roster-delete" type="button" [disabled]="deleting()" (click)="handleDeleteClicked()">
             <mat-icon aria-hidden="true">delete</mat-icon>
-            <span>{{ (deleting() ? 'Deleting…' : 'Delete roster') | t }}</span>
+            <span><app-steady-label [alt]="deleting()" label="Delete roster" altLabel="Deleting…" /></span>
           </button>
           <app-loading-bar [loading]="deleting()" [message]="'Deleting the roster' | t" />
         </section>

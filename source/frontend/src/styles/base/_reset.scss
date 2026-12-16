@@ -44,6 +44,12 @@ body {
   }
 }
 
+// A dialog keeps the room of its scrollbar while it is too short to scroll, so its content does not
+// shift sideways when it grows past its height.
+.mat-mdc-dialog-content {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background-color: var(--color-bg-body);

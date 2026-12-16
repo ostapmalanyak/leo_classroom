@@ -10,6 +10,7 @@ import {
 import { DownloadJob, DownloadJobStatus, DownloadService } from '../../../core/services/download-service';
 import { dueLabel } from '../../../core/util/assignment-state';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 /** The card shows exactly one of these; everything else on the page stays put. */
 type Phase = 'choose' | 'failed' | 'ready' | 'running';
@@ -20,7 +21,7 @@ type Phase = 'choose' | 'failed' | 'ready' | 'running';
  */
 @Component({
   selector: 'app-assignment-download',
-  imports: [MatIcon, LoadingBar, TranslatePipe],
+  imports: [SteadyLabel, MatIcon, LoadingBar, TranslatePipe],
   templateUrl: './assignment-download.html',
   styleUrl: './assignment-download.scss'
 })

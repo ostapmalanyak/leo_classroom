@@ -18,10 +18,11 @@ import { ThemeService } from '../../core/services/theme-service';
 import { LanguageService } from '../../core/services/language-service';
 import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { PrankService, PrankTarget } from '../../core/services/prank-service';
+import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-account',
-  imports: [MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch, TranslatePipe],
+  imports: [SteadyLabel, MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch, TranslatePipe],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
