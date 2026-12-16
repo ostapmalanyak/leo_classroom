@@ -1,6 +1,6 @@
 import {
-  afterRenderEffect, Component, computed, ElementRef, inject, input, InputSignal, OnInit, signal, viewChild,
-  WritableSignal
+  afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, Injector, input, InputSignal,
+  OnInit, signal, viewChild, WritableSignal
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -58,6 +58,7 @@ export class AssignmentEdit implements OnInit {
   private readonly snackbar = inject(SnackbarService);
   private readonly iconStyle = inject(IconStyleService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
 
   public readonly id: InputSignal<string | undefined> = input<string>();
   public readonly courseId: InputSignal<string | undefined> = input<string>();
@@ -488,6 +489,7 @@ export class AssignmentEdit implements OnInit {
   /** True when the box has to scroll, so the footer can say so instead of claiming everything is shown. */
   protected readonly treeOverflows = signal(false);
 
+  private readonly titleRef = viewChild<ElementRef<HTMLInputElement>>('titleField');
   private readonly treeRef = viewChild<ElementRef<HTMLElement>>('treeBox');
   private readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -945,6 +947,7 @@ export class AssignmentEdit implements OnInit {
       this.otherCourses.set(
         (courses ?? []).filter(course => course.id !== Number(this.courseId()) && !course.isReadOnly));
       this.loading.set(false);
+      afterNextRender(() => this.titleRef()?.nativeElement.focus(), { injector: this.injector });
 
       return;
     }
