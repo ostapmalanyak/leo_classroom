@@ -22,8 +22,8 @@ body {
   scrollbar-color: var(--color-input-border) transparent;
 
   &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 0.375rem;
+    height: 0.375rem;
   }
 
   &::-webkit-scrollbar-track {
@@ -31,7 +31,7 @@ body {
   }
 
   &::-webkit-scrollbar-thumb {
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-input-border);
   }
 
