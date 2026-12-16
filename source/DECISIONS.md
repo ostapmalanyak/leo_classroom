@@ -4,6 +4,36 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+## 2026-12-14 — The CLI has no Moodle commands
+
+**Status:** accepted.
+
+The Moodle link per course is managed in the web app only; the CLI dropped `moodle show/link/unlink`.
+**What would change this:** teachers asking to manage the link from the terminal.
+
+---
+
+## 2026-12-12 — The teacher CLI logs in with the web app's client and is built with the web app
+
+**Status:** accepted.
+
+The CLI was written for a Keycloak device login with a client of its own. The school's realm offers neither: the
+device flow is disabled for `htlleonding-service`, and we do not run that realm. What the client does allow is
+the implicit flow with a loopback redirect. So `leoclassroom login` opens the browser, serves a page on 127.0.0.1
+that reads the token from the URL fragment, and accepts only the answer carrying the random `state` of that
+login. There is no refresh token, so an expired login goes through the browser again, without typing while the
+Keycloak session lives. **What would change this:** a public client with the code flow and PKCE.
+
+Assignments from a folder are uploaded as a ZIP through the web app's own endpoint. The old way pushed to a
+Forgejo repository that nobody had created.
+
+The downloads are compiled while the frontend image is built, so a deployment always offers the CLI that matches
+its backend. The image's context is now the folder above `frontend/`, with an allowlist `.dockerignore`.
+Native AOT was dropped for this: it can only compile on the platform it targets, while a trimmed single file for
+every platform comes out of one Linux container. That costs about 15 MB per file.
+
+---
+
 ## 2026-12-09 — Forgejo login falls back to its own form without an SSO client
 
 **Status:** accepted.

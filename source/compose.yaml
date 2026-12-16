@@ -63,7 +63,9 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      # not ./frontend: the image also builds the leoclassroom downloads from ./cli (see .dockerignore)
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     oom_score_adj: 500
     # The SPA reads these at startup from /config.json, which the container writes on boot - so one built

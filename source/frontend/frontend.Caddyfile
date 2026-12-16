@@ -2,6 +2,14 @@
 :80 {
 	root * /srv
 	encode gzip
-	try_files {path} /index.html
-	file_server
+
+	# A missing download is a 404. With the SPA's fallback below it would be saved as a page of HTML.
+	handle /downloads/* {
+		file_server
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
 }

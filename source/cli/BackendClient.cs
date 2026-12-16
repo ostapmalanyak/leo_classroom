@@ -1,95 +1,125 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace LeoClassroom.Cli;
 
-public sealed record BackendError(string Reason);
-
-// Typed client over the existing backend contracts. Carries the teacher's bearer token; introduces no
-// privileged path — every call is authorized by the backend exactly as the same web-app action.
-public sealed class BackendClient(HttpClient http, CliConfig config)
+// Calls the same API the web app uses. Every rule about who may do what is enforced there, not here.
+public sealed class BackendClient(HttpClient http, Session session)
 {
-    public void UseToken(string accessToken) =>
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+    public const string ExpectedApiVersion = "2";
 
-    public async Task<MeDto?> GetCurrentUserAsync(string accessToken, CancellationToken ct)
+    public string Server => session.Server;
+
+    public async Task<JsonNode> GetAsync(string path) =>
+        await SendAsync(HttpMethod.Get, path) ?? throw new CliException("The server sent an empty answer.");
+
+    public async Task<IReadOnlyList<JsonNode>> ListAsync(string path) =>
+        [.. (await GetAsync(path)).AsArray().OfType<JsonNode>()];
+
+    public async Task<JsonNode?> SendAsync(HttpMethod method, string path, JsonNode? body = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, Url("/api/me"));
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        using var request = new HttpRequestMessage(method, session.ApiUrl + path);
+        if (body is not null)
+        {
+            request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        }
+        using HttpResponseMessage response = await SendAsync(request, HttpCompletionOption.ResponseContentRead);
+
+        return Parse(await response.Content.ReadAsStringAsync());
+    }
+
+    public async Task<JsonNode> UploadAsync(string path, string field, Stream file, string fileName)
+    {
+        using var content = new StreamContent(file);
+        using var form = new MultipartFormDataContent { { content, field, fileName } };
+        using var request = new HttpRequestMessage(HttpMethod.Post, session.ApiUrl + path) { Content = form };
+        using HttpResponseMessage response = await SendAsync(request, HttpCompletionOption.ResponseContentRead);
+
+        return Parse(await response.Content.ReadAsStringAsync())
+               ?? throw new CliException("The server sent an empty answer.");
+    }
+
+    public async Task DownloadAsync(string path, Stream destination)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, session.ApiUrl + path);
+        using HttpResponseMessage response = await SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        await response.Content.CopyToAsync(destination);
+    }
+
+    // The backend answers with RFC 9457 problem details; validation problems list their messages in "errors".
+    public static string DescribeError(HttpStatusCode status, string body)
+    {
+        JsonObject? problem = null;
         try
         {
-            using var response = await http.SendAsync(request, ct);
-            if (!response.IsSuccessStatusCode)
-            {
-                return null;
-            }
-
-            return await response.Content.ReadFromJsonAsync(CliJsonContext.Default.MeDto, ct);
+            problem = JsonNode.Parse(body) as JsonObject;
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException)
+        catch (JsonException)
         {
-            return null;
+            // empty, or a proxy's HTML error page: the status code says enough
+        }
+
+        if (problem?["errors"] is JsonObject errors)
+        {
+            string messages = string.Join('\n', errors.SelectMany(error => error.Value as JsonArray ?? [])
+                                                      .Select(message => message?.ToString()));
+            if (messages.Length > 0)
+            {
+                return messages;
+            }
+        }
+        if (problem?["detail"]?.ToString() is { Length: > 0 } detail)
+        {
+            return detail;
+        }
+
+        return status switch
+        {
+            HttpStatusCode.Unauthorized => "The server no longer accepts this login. Run: leoclassroom login",
+            HttpStatusCode.Forbidden => "You are not allowed to do that.",
+            HttpStatusCode.NotFound => "The server could not find that. It may have been deleted.",
+            HttpStatusCode.Conflict when problem?["courseCount"] is { } count =>
+                $"This roster is still used by {count} course(s).",
+            HttpStatusCode.Conflict => "That conflicts with something that already exists.",
+            HttpStatusCode.RequestEntityTooLarge => "The upload is too large.",
+            HttpStatusCode.TooManyRequests => "Too many requests. Wait a moment and try again.",
+            _ => $"The server answered with an error ({(int) status})."
+        };
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, HttpCompletionOption completion)
+    {
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        HttpResponseMessage response =
+            await Ui.BusyAsync("Waiting for LEO Classroom", () => http.SendAsync(request, completion));
+        if (response.IsSuccessStatusCode)
+        {
+            return response;
+        }
+
+        using (response)
+        {
+            throw new CliException(DescribeError(response.StatusCode, await response.Content.ReadAsStringAsync()));
         }
     }
 
-    public async Task<string?> GetApiVersionAsync(CancellationToken ct)
+    private static JsonNode? Parse(string text)
     {
+        if (text.Length == 0)
+        {
+            return null;
+        }
+
         try
         {
-            using var response = await http.GetAsync(Url("/api/version"), ct);
-            if (!response.IsSuccessStatusCode)
-            {
-                return null;
-            }
-            ApiVersionDto? dto = await response.Content.ReadFromJsonAsync(CliJsonContext.Default.ApiVersionDto, ct);
-
-            return dto?.ApiVersion;
+            return JsonNode.Parse(text);
         }
-        catch (HttpRequestException)
+        catch (JsonException)
         {
-            return null;
+            throw new CliException("The server sent an answer this version of leoclassroom does not understand.");
         }
     }
-
-    public async Task<CourseOverviewDto[]?> GetCoursesAsync(CancellationToken ct)
-    {
-        using var response = await http.GetAsync(Url("/api/courses"), ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            return null;
-        }
-
-        return await response.Content.ReadFromJsonAsync(
-            CliJsonContext.Default.CourseOverviewDtoArray, ct);
-    }
-
-    public async Task<(AssignmentDto? Created, BackendError? Error)> CreateAssignmentAsync(
-        AssignmentCreateRequestDto request, CancellationToken ct)
-    {
-        using var response = await http.PostAsJsonAsync(
-            Url("/api/assignments"), request, CliJsonContext.Default.AssignmentCreateRequestDto, ct);
-        if (response.StatusCode == HttpStatusCode.Created)
-        {
-            AssignmentDto? dto = await response.Content.ReadFromJsonAsync(CliJsonContext.Default.AssignmentDto, ct);
-
-            return (dto, null);
-        }
-
-        return (null, new BackendError($"assignment creation failed ({(int)response.StatusCode})"));
-    }
-
-    public async Task<AcceptLinkDto?> GetAcceptLinkAsync(long assignmentId, CancellationToken ct)
-    {
-        using var response = await http.GetAsync(Url($"/api/assignments/{assignmentId}/accept-link"), ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            return null;
-        }
-
-        return await response.Content.ReadFromJsonAsync(CliJsonContext.Default.AcceptLinkDto, ct);
-    }
-
-    private string Url(string path) => $"{config.BackendBaseUrl.TrimEnd('/')}{path}";
 }
