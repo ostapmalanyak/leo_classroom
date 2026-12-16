@@ -192,23 +192,16 @@ git push</code></pre>
             </li>
             <li>
               <h3>{{ 'Type it only once' | t }}</h3>
-              <p>{{ 'Let git remember it for you:' | t }}</p>
-              <pre><code>git config --global credential.helper store</code></pre>
-              <p>
-                {{ 'The next push asks once and then remembers. On Windows use' | t }} <code>manager</code> {{ 'instead of' | t }}
-                <code>store</code> {{ 'to keep it in the Windows Credential Manager.' | t }}
-              </p>
+              <p>{{ 'Log in to git once, below, makes git remember it.' | t }}</p>
             </li>
           </ol>
         </div>
       }
     </section>
 
-    @if (!isWindows) {
-      <section id="git-login" class="settings__panel settings__panel--step">
-        <app-git-login-step [autoClose]="false" />
-      </section>
-    }
+    <section id="git-login" class="settings__panel settings__panel--step">
+      <app-git-login-step [autoClose]="false" [windowsToo]="true" />
+    </section>
 
     @if (canViewLdapStatus()) {
       <section id="ldap-sync" class="settings__panel">

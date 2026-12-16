@@ -8,8 +8,17 @@ import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 type Phase = 'authorized' | 'configured' | 'fresh' | 'loading';
 
+/** The computer the commands are for. Linux and macOS use git-credential-oauth, Windows its own manager. */
+type System = 'linux' | 'mac' | 'windows';
+
 /** The package install differs per distribution; the git config only differs in where the keychain helper is. */
 type Distro = 'fedora' | 'ubuntu' | 'arch';
+
+const SYSTEMS: readonly { readonly id: System; readonly label: string }[] = [
+  { id: 'linux', label: 'Linux' },
+  { id: 'mac', label: 'macOS' },
+  { id: 'windows', label: 'Windows' }
+];
 
 interface DistroSetup {
   readonly label: string;
@@ -53,6 +62,15 @@ export function detectWindows(): boolean {
   return /^win/i.test(platform) || /Windows/i.test(navigator.userAgent);
 }
 
+/** The system to show first: the one this browser runs on, Linux when it cannot tell. */
+function detectSystem(): System {
+  if (detectWindows()) {
+    return 'windows';
+  }
+
+  return typeof navigator !== 'undefined' && /mac/i.test(navigator.platform) ? 'mac' : 'linux';
+}
+
 /**
  * "First: log in to git once" — the step that makes git remember the Forgejo login.
  *
@@ -67,8 +85,8 @@ export function detectWindows(): boolean {
  * they say they ran it, and only a real git operation turns it into "Git login works".
  * </para>
  * <para>
- * It stays out of the way: a close button folds it into the one line that reopens it, and on Windows it never
- * renders at all, because Git Credential Manager keeps the password after the first prompt.
+ * It stays out of the way: a close button folds it into the one line that reopens it. It shows the commands for
+ * the computer the browser runs on, and the reader can pick another, so every line it shows applies to them.
  * </para>
  */
 @Component({
@@ -96,6 +114,12 @@ export class GitLoginStep implements OnInit, OnDestroy {
   /** Fold away by itself after half a minute, so a visit never ends in a step nobody asked for. */
   public readonly autoClose = input(true);
 
+  /**
+   * Windows needs nothing set up (Git Credential Manager comes with Git for Windows), so on a Windows computer the
+   * step stays away unless the page passes true: the settings page, where people look it up.
+   */
+  public readonly windowsToo = input(false);
+
   private readonly service = inject(GitSetupService);
 
   /**
@@ -107,22 +131,20 @@ export class GitLoginStep implements OnInit, OnDestroy {
   private readonly snackbar = inject(SnackbarService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /**
-   * Windows needs none of this: Git Credential Manager stores the password after the first prompt. The browser
-   * is asked once, at construction, so the step never renders for a Windows visitor.
-   */
+  /** Asked once, at construction: a Windows computer is ready without any step (see windowsToo). */
   protected readonly windowsDevice = detectWindows();
 
   protected readonly setup = signal<GitSetup | null>(null);
   protected readonly skipped = signal(false);
   protected readonly expanded = signal(false);
   protected readonly dismissed = signal(false);
-  /** macOS: same helper, installed with Homebrew; the keychain is `osxkeychain` instead of the libsecret path. */
-  protected readonly mac = signal(false);
   protected readonly stillAsked = signal(false);
   protected readonly copied = signal(false);
   /** The commands are one click away, not on screen: the step is one button until someone wants to read them. */
   protected readonly showCommands = signal(false);
+
+  protected readonly system = signal<System>(detectSystem());
+  protected readonly systems = SYSTEMS;
 
   /** Fedora first: the school's machines run it, and the first tab is the one nobody has to click. */
   protected readonly distro = signal<Distro>('fedora');
@@ -175,8 +197,17 @@ export class GitLoginStep implements OnInit, OnDestroy {
     return setup.authorized ? 'authorized' : setup.configured ? 'configured' : 'fresh';
   });
 
-  /** The install line(s) for the chosen distribution: the only part that asks for a password. */
-  protected readonly installCommand = computed(() => DISTROS[this.distro()].install.join('\n'));
+  /** The install line(s): per distribution on Linux, Homebrew on macOS, nothing on Windows. */
+  protected readonly installCommand = computed(() => {
+    switch (this.system()) {
+      case 'linux':
+        return DISTROS[this.distro()].install.join('\n');
+      case 'mac':
+        return 'brew install git-credential-oauth';
+      default:
+        return '';
+    }
+  });
 
   /** The five git config lines that point git-credential-oauth at this Forgejo. */
   protected readonly configCommand = computed(() => {
@@ -185,25 +216,53 @@ export class GitLoginStep implements OnInit, OnDestroy {
       return '';
     }
 
+    // Git for Windows ships Git Credential Manager; this one line, the same in PowerShell, Command Prompt and Git
+    // Bash, only makes sure git uses it.
+    if (this.system() === 'windows') {
+      return 'git config --global credential.helper manager';
+    }
+
     // The host is written out in every line instead of a shell variable: `H=...` is a shell assignment and
-    // fish rejects it. A literal works in bash, zsh, fish, sh and Windows Git Bash alike.
+    // fish rejects it. A literal works in bash, zsh, fish and sh alike.
     const key = `credential.${setup.host}`;
+    const keychain = this.system() === 'mac' ? 'osxkeychain' : DISTROS[this.distro()].keychain;
 
     return [
       `git config --global ${key}.oauthClientId ${setup.clientId}`,
       `git config --global ${key}.oauthAuthURL /login/oauth/authorize`,
       `git config --global ${key}.oauthTokenURL /login/oauth/access_token`,
-      `git config --global --add ${key}.helper ${DISTROS[this.distro()].keychain}`,
+      `git config --global --add ${key}.helper ${keychain}`,
       `git config --global --add ${key}.helper oauth`
     ].join('\n');
   });
 
   /** What the copy button copies: both blocks, so one paste is enough. */
   protected readonly command = computed(() =>
-    `${this.installCommand()}\n${this.configCommand()}`);
+    [this.installCommand(), this.configCommand()].filter(part => part !== '').join('\n'));
 
-  protected readonly rejectCommand = computed(() =>
-    `printf 'protocol=https\\nhost=${this.setup()?.host ?? ''}\\n' | git credential reject`);
+  /**
+   * Forgets the saved login. Windows: `cmdkey`, which Git Bash would mangle (it rewrites the `/delete` switch
+   * into a path), so the label names PowerShell and Command Prompt. Elsewhere `printf`, which fish has too.
+   */
+  protected readonly rejectCommand = computed(() => {
+    const host = this.setup()?.host ?? '';
+
+    return this.system() === 'windows'
+      ? `cmdkey /delete:git:https://${host}`
+      : `printf 'protocol=https\\nhost=${host}\\n' | git credential reject`;
+  });
+
+  /** What the commands do on the chosen system, in one sentence. */
+  protected readonly runNote = computed(() => translate({
+    linux: 'Installs git-credential-oauth and connects git to Forgejo.',
+    mac: 'Needs Homebrew. Installs git-credential-oauth and connects git to Forgejo.',
+    windows: 'Git for Windows already includes Git Credential Manager; this makes sure git uses it.'
+  }[this.system()]));
+
+  /** The terminals the commands run in as they are. */
+  protected readonly shells = computed(() => translate(this.system() === 'windows'
+    ? 'Works in PowerShell, Command Prompt and Git Bash.'
+    : 'Works in bash, zsh and fish.'));
 
   protected readonly mutedLine = computed(() => translate(this.audience() === 'teacher'
     ? 'Cloning student repos? Log in to git once.'
@@ -238,6 +297,11 @@ export class GitLoginStep implements OnInit, OnDestroy {
     this.showCommands.set(false);
   }
 
+  protected selectSystem(system: System): void {
+    this.system.set(system);
+    this.restartAutoClose();
+  }
+
   protected selectDistro(distro: Distro): void {
     this.distro.set(distro);
     this.restartAutoClose();
@@ -246,11 +310,6 @@ export class GitLoginStep implements OnInit, OnDestroy {
   protected toggleCommands(): void {
     this.restartAutoClose();
     this.showCommands.update((open) => !open);
-  }
-
-  protected toggleMac(): void {
-    this.mac.update((open) => !open);
-    this.restartAutoClose();
   }
 
   protected toggleStillAsked(): void {

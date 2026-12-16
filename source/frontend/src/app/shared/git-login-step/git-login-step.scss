@@ -74,17 +74,91 @@
   overflow-wrap: anywhere;
 }
 
-.git-step__hint,
-.git-step__note,
-.git-step__windows {
+.git-step__note {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: 1.6;
 }
 
-/* The distribution choice is one segmented control: a single outline, the choice tinted inside it. */
-.git-step__distros {
+/* Three numbered steps, the number in a small ring beside each. */
+.git-step__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: git-step;
+
+  > li {
+    display: flex;
+    gap: var(--space-3);
+    counter-increment: git-step;
+  }
+
+  > li::before {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    content: counter(git-step);
+  }
+}
+
+.git-step__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.git-step__label {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5rem;
+}
+
+.git-step__status {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+
+  mat-icon {
+    flex: 0 0 auto;
+    font-size: 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.2rem;
+    color: var(--color-success-text);
+  }
+}
+
+/* Both labels of a button share one cell; the hidden one keeps the width, so the button never resizes. */
+.git-step__labels {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+}
+
+.git-step__off {
+  visibility: hidden;
+}
+
+/* A choice is one segmented control: a single outline, the choice tinted inside it. */
+.git-step__options {
   align-self: flex-start;
   display: inline-flex;
   flex-wrap: wrap;
@@ -93,7 +167,7 @@
   border-radius: var(--radius);
 }
 
-.git-step__distro {
+.git-step__option {
   padding: var(--space-1) var(--space-3);
   border: 0;
   border-radius: var(--radius);
@@ -104,11 +178,11 @@
   cursor: pointer;
 }
 
-.git-step__distro:hover {
+.git-step__option:hover {
   color: var(--color-text-strong);
 }
 
-.git-step__distro--selected {
+.git-step__option--selected {
   background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
   color: var(--color-text-strong);
 }
@@ -173,13 +247,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2) var(--space-3);
-}
-
-.git-step__links {
-  display: inline-flex;
-  gap: var(--space-3);
-  margin-inline-start: auto;
 }
 
 .git-step__link,
@@ -202,10 +271,6 @@
 .git-step__skip:hover,
 .git-line:hover {
   color: var(--color-text);
-}
-
-.git-step__skip {
-  align-self: flex-start;
 }
 
 .git-line {

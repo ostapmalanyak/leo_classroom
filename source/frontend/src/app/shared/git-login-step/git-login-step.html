@@ -11,8 +11,8 @@
   }
 
   @default {
-    @if (windowsDevice) {
-      <!-- Not shown on Windows. -->
+    @if (windowsDevice && !windowsToo()) {
+      <!-- Nothing to set up on this computer (see windowsToo). -->
     } @else if ((hideWhenDone() && settled() && !fullView()) || dismissed()) {
       <!-- Closed, or done and this page does not repeat it: the step is gone, not folded into a line. -->
     } @else if (collapsible() && !expanded()) {
@@ -27,82 +27,119 @@
           </button>
         </div>
 
-        @if (mac()) {
-          <p class="git-step__windows">
-            On macOS install with <code>brew install git-credential-oauth</code>, then use
-            <code>osxkeychain</code> where the block above shows the libsecret path.
-          </p>
-        } @else {
-          <p class="git-step__note">
-            {{ 'One paste sets git up on this computer. Pick your system:' | t }}
-          </p>
-
-          <div class="git-step__distros" role="group" [attr.aria-label]="'Your Linux distribution' | t">
-            @for (entry of distros; track entry.id) {
-              <button type="button" class="git-step__distro"
-                      [attr.aria-pressed]="distro() === entry.id"
-                      [class.git-step__distro--selected]="distro() === entry.id"
-                      (click)="selectDistro(entry.id)">{{ entry.label }}</button>
-            }
-          </div>
-
-          <div class="git-step__actions">
-            <button type="button" class="git-step__copy" (click)="copy()">
-              <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-              {{ (copied() ? 'Copied' : 'Copy the setup commands') | t }}
-            </button>
-            <button type="button" class="git-step__link" (click)="toggleCommands()"
-                    [attr.aria-expanded]="showCommands()">
-              {{ (showCommands() ? 'Hide the commands' : 'Show the commands') | t }}
-            </button>
-          </div>
-
-          @if (showCommands()) {
-            <div class="git-step__group">
-              <span class="git-step__group-label">{{ 'Install the helper' | t }} <em>{{ '(asks for your password)' | t }}</em></span>
-              <div class="code">
-                <code class="code__text">{{ installCommand() }}</code>
-              </div>
-            </div>
-
-            <div class="git-step__group">
-              <span class="git-step__group-label">{{ 'Connect git to Forgejo' | t }} <em>{{ '(asks for nothing)' | t }}</em></span>
-              <div class="code">
-                <code class="code__text">{{ configCommand() }}</code>
-              </div>
-            </div>
-          }
-        }
+        <p class="git-step__note">{{ 'So git stops asking for your password. Do it once on every computer you use.' | t }}</p>
 
         @if (phase() === 'configured') {
-          <p class="git-step__hint">
-            {{ 'Marked as set up on your account. On another computer, copy the commands again if git asks for a password there.' | t }}
-          </p>
-        } @else if (!mac()) {
-          <p class="git-step__hint">
-            {{ 'Paste into a terminal and press Enter — it works in bash, zsh and fish. The next git command opens your browser once: click Authorize there.' | t }}
+          <p class="git-step__status">
+            <mat-icon aria-hidden="true">check</mat-icon>
+            {{ 'Marked as set up on your account. On another computer, run the commands again if git asks for a password there.' | t }}
           </p>
         }
 
+        <ol class="git-step__steps">
+          <li>
+            <div class="git-step__body">
+              <span class="git-step__label" id="git-step-system">{{ 'Your computer' | t }}</span>
+              <div class="git-step__options" role="group" aria-labelledby="git-step-system">
+                @for (entry of systems; track entry.id) {
+                  <button type="button" class="git-step__option"
+                          [attr.aria-pressed]="system() === entry.id"
+                          [class.git-step__option--selected]="system() === entry.id"
+                          (click)="selectSystem(entry.id)">{{ entry.label }}</button>
+                }
+              </div>
+              @if (system() === 'linux') {
+                <div class="git-step__options" role="group" [attr.aria-label]="'Your Linux distribution' | t">
+                  @for (entry of distros; track entry.id) {
+                    <button type="button" class="git-step__option"
+                            [attr.aria-pressed]="distro() === entry.id"
+                            [class.git-step__option--selected]="distro() === entry.id"
+                            (click)="selectDistro(entry.id)">{{ entry.label }}</button>
+                  }
+                </div>
+              }
+            </div>
+          </li>
+
+          <li>
+            <div class="git-step__body">
+              <span class="git-step__label">{{ 'Run the commands in a terminal' | t }}</span>
+              <p class="git-step__note">{{ runNote() }} {{ shells() }}</p>
+
+              <div class="git-step__actions">
+                <button type="button" class="git-step__copy" (click)="copy()">
+                  <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+                  <!-- Both labels share one cell, so the button keeps its width when it says Copied. -->
+                  <span class="git-step__labels">
+                    <span [class.git-step__off]="copied()">{{ 'Copy the commands' | t }}</span>
+                    <span [class.git-step__off]="!copied()" aria-hidden="true">{{ 'Copied' | t }}</span>
+                  </span>
+                </button>
+                <button type="button" class="git-step__link" (click)="toggleCommands()"
+                        [attr.aria-expanded]="showCommands()">
+                  <span class="git-step__labels">
+                    <span [class.git-step__off]="showCommands()">{{ 'Show the commands' | t }}</span>
+                    <span [class.git-step__off]="!showCommands()">{{ 'Hide the commands' | t }}</span>
+                  </span>
+                </button>
+              </div>
+
+              @if (showCommands()) {
+                @if (installCommand()) {
+                  <div class="git-step__group">
+                    <span class="git-step__group-label">
+                      {{ 'Install the helper' | t }}
+                      @if (system() === 'linux') {
+                        <em>{{ '(asks for your password)' | t }}</em>
+                      }
+                    </span>
+                    <div class="code"><code class="code__text">{{ installCommand() }}</code></div>
+                  </div>
+                }
+
+                <div class="git-step__group">
+                  <span class="git-step__group-label">
+                    {{ (system() === 'windows' ? 'Use Git Credential Manager' : 'Connect git to Forgejo') | t }}
+                    <em>{{ '(asks for nothing)' | t }}</em>
+                  </span>
+                  <div class="code"><code class="code__text">{{ configCommand() }}</code></div>
+                </div>
+              }
+            </div>
+          </li>
+
+          <li>
+            <div class="git-step__body">
+              <span class="git-step__label">{{ 'Push or pull once' | t }}</span>
+              <p class="git-step__note">
+                {{ (system() === 'windows'
+                  ? 'Git asks for the username and password from Git Password in your settings, once. Windows keeps them.'
+                  : 'Your browser opens: click Authorize. From then on git logs in by itself.') | t }}
+              </p>
+            </div>
+          </li>
+        </ol>
+
         <div class="git-step__foot">
-          <span class="git-step__links">
-            <button type="button" class="git-step__link" (click)="toggleMac()"
-                    [attr.aria-expanded]="mac()">macOS</button>
-            <button type="button" class="git-step__link" (click)="toggleStillAsked()"
-                    [attr.aria-expanded]="stillAsked()">{{ 'Still asked?' | t }}</button>
-          </span>
+          <button type="button" class="git-step__link" (click)="toggleStillAsked()"
+                  [attr.aria-expanded]="stillAsked()">{{ 'Still asked for a password?' | t }}</button>
+
+          @if (allowSkip() && !ready()) {
+            <button type="button" class="git-step__skip" (click)="skip()">
+              {{ "Skip, I'll type my password" | t }}
+            </button>
+          }
         </div>
 
         @if (stillAsked()) {
-          <div class="code">
-            <code class="code__text">{{ rejectCommand() }}</code>
+          <div class="git-step__group">
+            <span class="git-step__group-label">
+              {{ (system() === 'windows'
+                ? 'Forget the saved login, then push again. In PowerShell or Command Prompt:'
+                : 'Forget the saved login, then push again. Works in bash, zsh and fish:') | t }}
+            </span>
+            <div class="code"><code class="code__text">{{ rejectCommand() }}</code></div>
           </div>
-        }
-
-        @if (allowSkip() && !ready()) {
-          <button type="button" class="git-step__skip" (click)="skip()">
-            {{ "Skip, I'll type my password" | t }}
-          </button>
         }
       </section>
     }

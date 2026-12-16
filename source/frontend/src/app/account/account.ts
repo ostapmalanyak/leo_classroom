@@ -114,12 +114,9 @@ export class Account implements OnInit {
     const base = [
       { id: 'profile', label: 'Profile', icon: 'person' },
       { id: 'appearance', label: 'Appearance', icon: 'palette' },
-      { id: 'git-password', label: 'Git Password', icon: 'key' }
+      { id: 'git-password', label: 'Git Password', icon: 'key' },
+      { id: 'git-login', label: 'Git Login', icon: 'terminal' }
     ];
-
-    if (!this.isWindows) {
-      base.push({ id: 'git-login', label: 'Git Login', icon: 'terminal' });
-    }
 
     if (this.canViewLdapStatus()) {
       base.push({ id: 'ldap-sync', label: 'Fetch Students/Teachers', icon: 'sync' });
