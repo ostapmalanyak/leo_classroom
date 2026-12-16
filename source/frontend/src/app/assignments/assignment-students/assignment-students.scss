@@ -284,10 +284,10 @@ h1 {
 .chart__pie {
   inline-size: 14rem;
   aspect-ratio: 1;
-  transform: rotate(-90deg); /* the first wedge starts at twelve o'clock */
 }
 
-.chart__pie circle:hover {
+.chart__pie circle:hover,
+.chart__pie path:hover {
   opacity: 0.8;
 }
 
