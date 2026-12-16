@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe } from '../../core/pipes/date-pipe';
 import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
