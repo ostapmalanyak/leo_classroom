@@ -75,26 +75,30 @@
       </mat-card-content>
     </mat-card>
 
-    <mat-card class="panel panel--forgejo">
-      <mat-card-content>
-        <div class="forgejo__head">
-          <span class="forgejo__icon" aria-hidden="true">
-            <mat-icon>account_tree</mat-icon>
-          </span>
-          <h2>Forgejo</h2>
-        </div>
+    <div class="home-grid__side">
+      <mat-card class="panel panel--forgejo">
+        <mat-card-content>
+          <div class="forgejo__head">
+            <span class="forgejo__icon" aria-hidden="true">
+              <mat-icon>account_tree</mat-icon>
+            </span>
+            <h2>Forgejo</h2>
+          </div>
 
-        <p class="panel__text">Your repos live in Forgejo, signed in with your school account.</p>
+          <p class="panel__text">Your repos live in Forgejo, signed in with your school account.</p>
 
-      <div class="forgejo__actions">
-        <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
-          Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
-        </a>
-        @if (me.value()?.gitCredentialManaged === true) {
-          <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
-        }
-      </div>
-    </mat-card-content>
-  </mat-card>
+          <div class="forgejo__actions">
+            <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
+              Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
+            </a>
+            @if (me.value()?.gitCredentialManaged === true) {
+              <a class="btn btn--secondary" routerLink="/account">Generate git password</a>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <app-homework-calendar [compact]="true" />
+    </div>
 </div>
 }
