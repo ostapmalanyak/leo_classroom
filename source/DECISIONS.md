@@ -4,6 +4,24 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+# 2026-12-15 — Homework calendar uses the school's visible assignments
+
+**Status:** accepted.
+
+The homework calendar reads deadline-bearing assignments through the application's existing course
+membership and teacher authorization rules. Students see published assignments in courses they belong to;
+teachers see published assignments they own or co-teach. Hidden assignments remain hidden until they become
+visible, and assignments without a deadline do not appear.
+
+The first calendar is the full month view. Dashboards also show a compact month view with orange dots for
+days that contain deadlines and a selected-day detail panel. Both views link directly to the student's
+assignment page or the teacher's student/submission page. The endpoint adds no new stored state or migration:
+it is a read projection of existing assignment, course and membership rows.
+
+**What would change it:** a school-wide event type that is not an assignment, or calendar data that needs
+its own stored deadline independent of assignment deadlines.
+
+---
 ## 2026-12-14 — The CLI has no Moodle commands
 
 **Status:** accepted.
@@ -169,9 +187,6 @@ database cascades when their course or referenced student is deleted.
 
 **What would change it:** a requirement to keep lesson remarks as part of a separate school record-retention
 policy after a student or course is deleted.
-
----
-
 ## 2026-12-02 — Removing a course participant asks first and is audited
 
 **Status:** accepted.
@@ -288,54 +303,6 @@ until the submission is known, so opening it while the repository is still being
 your repository…" instead of flashing an Accept button. The lists that offer Accept (Home, My Assignments, the
 course page) show the same bar on the card and poll `/assignments/mine` silently every 3 s
 (`core/util/provisioning-poll.ts`) until nothing is provisioning.
-
----
-
-## 2026-11-26 — The overview numbers are links into one assignments page
-
-**Status:** accepted.
-
-The teacher home shows four numbers: courses, open assignments, work closing within a day, and closed work
-waiting for review. A number you cannot open is a dead end - you read "3 to review" and then hunt for which
-three - so every tile now leads to a list, and the two state numbers carry their filter in the URL
-(`/assignments?filter=closing`, `?filter=review`).
-
-There is one page for all four states instead of four pages, because they are the same rows read through
-different filters, and one page keeps the counts, the tabs and the link from home from ever disagreeing.
-The filter lives in the URL so a list can be sent to somebody, and the tab strip shows each count so nobody
-opens a tab to find it empty.
-
-To review has no age limit: unread work does not become read by waiting, and a week-old push is exactly
-as unreviewed as a fresh one.
-
-Past due means nobody handed anything in. One push counts as a hand-in, so closed work that arrived is
-either waiting for review or already reviewed - and a review can be finished, a missed deadline cannot.
-The teacher home and this page both read the same submissions before deciding, so the "To review" and
-"Past due" numbers describe the same rows the tabs show.
-
-**What would change it:** if a teacher needs to sort or search across all courses in a way the four states
-cannot express, the page grows a query rather than the home growing more tiles.
-
----
-
-## 2026-11-25 — Any teacher may set the prank interface, nobody else
-
-**Status:** accepted.
-
-A boolean on the user row (`User.UglyUi`) is the whole feature: the shell reads it from `/api/me` and puts one
-class on `<html>`, which is where every deliberately broken colour and layout rule lives. Nothing about
-permissions, data or lessons changes for the person who has it on.
-
-Who may switch it on: teachers, checked with the same directory-derived `Role.Teacher` that decides everything
-else. There is deliberately no owner list in configuration - a second list would drift from the staff directory
-the first time somebody joins or leaves.
-
-Everyone who is not a teacher gets **404**, not 403, from `/api/prank`, and never sees the panel: a feature that
-answers "forbidden" still tells the school it exists. The preview button flips the class locally for the teacher
-and is never sent anywhere, so looking costs nothing and punishes nobody.
-
-**What would change it:** a complaint from a class, or a decision that the joke does not belong in a school tool
-at all - then the boolean and the stylesheet go, and nothing else has to.
 
 ---
 
