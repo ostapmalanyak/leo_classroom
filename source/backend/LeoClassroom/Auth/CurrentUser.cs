@@ -8,8 +8,7 @@ namespace LeoClassroom.Auth;
 
 internal sealed class CurrentUser(
     IHttpContextAccessor httpContextAccessor,
-    IOptions<KeycloakSettings> keycloak,
-    IRoleOverrideStore roleOverrides)
+    IOptions<KeycloakSettings> keycloak)
     : ICurrentUser
 {
     private ClaimsPrincipal? Principal => httpContextAccessor.HttpContext?.User;
@@ -19,24 +18,10 @@ internal sealed class CurrentUser(
     public string StudentId =>
         Principal is null ? string.Empty : AuthClaims.ReadStudentId(Principal) ?? string.Empty;
 
-    public IReadOnlySet<Role> Roles
-    {
-        get
-        {
-            if (Principal is null)
-            {
-                return new HashSet<Role>();
-            }
-
-            Role? overridden = roleOverrides.GetOverride(StudentId);
-            if (overridden is not null)
-            {
-                return new HashSet<Role> { overridden.Value };
-            }
-
-            return AuthClaims.ReadRoles(Principal, AdminUsers, TeacherUsers, StudentUsers);
-        }
-    }
+    public IReadOnlySet<Role> Roles =>
+        Principal is null
+            ? new HashSet<Role>()
+            : AuthClaims.ReadRoles(Principal, AdminUsers, TeacherUsers, StudentUsers);
 
     public string? Class => Principal is null ? null : AuthClaims.ReadClass(Principal);
 
