@@ -13,7 +13,7 @@
   @default {
     @if (windowsDevice) {
       <!-- Not shown on Windows. -->
-    } @else if ((hideWhenDone() && settled() && !fullView()) || dismissed()) {
+    } @else if ((hideWhenDone() && settled() && !fullView()) || isDismissed()) {
       <!-- Closed, or done and this page does not repeat it: the step is gone, not folded into a line. -->
     } @else if (collapsible() && !expanded()) {
       <button type="button" class="git-line" (click)="expand()">{{ mutedLine() }}</button>

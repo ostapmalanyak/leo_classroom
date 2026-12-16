@@ -1,10 +1,7 @@
 <!-- First, so the strips that appear below it never move it. -->
 <app-loading-bar [loading]="loading()" />
 
-<app-git-login-strip route="/cli" />
-
-@if (stripSettled()) {
-  <h1 class="home-head">{{ 'Hi,' | t }} {{ firstName() }}</h1>
+<h1 class="home-head">{{ 'Hi,' | t }} {{ firstName() }}</h1>
 
   <div class="teacher-grid">
     <div class="teacher-grid__main">
@@ -98,4 +95,3 @@
       <app-homework-calendar [compact]="true" />
     </aside>
   </div>
-}

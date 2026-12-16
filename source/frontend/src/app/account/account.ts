@@ -134,6 +134,8 @@ export class Account implements OnInit {
 
   /** The section the reader picked. The rail marks it until another is picked. */
   protected readonly active = signal('profile');
+  protected readonly highlighted = signal<string | null>(null);
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Everyone a teacher can punish, as the backend last reported them. */
   protected readonly targets = signal<PrankTarget[]>([]);
@@ -334,6 +336,18 @@ export class Account implements OnInit {
 
   protected goTo(id: string): void {
     this.active.set(id);
+    this.highlighted.set(null);
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+      this.highlightTimer = null;
+    }
+    setTimeout(() => {
+      this.highlighted.set(id);
+      this.highlightTimer = setTimeout(() => {
+        this.highlighted.set(null);
+        this.highlightTimer = null;
+      }, 1200);
+    }, 0);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
