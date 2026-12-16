@@ -1608,6 +1608,18 @@ app-markdown-view .markdown-body {
 // only paints: nothing moves.
 [data-scroll-hint] {
   --scroll-hint-fade: 1.5rem;
+
+  // The faint bar of _reset.scss, but drawn by the page and so always there: with the standard properties set,
+  // Chrome and Safari use the system bar, which macOS hides until the list is scrolled. Without them they draw
+  // the ::-webkit-scrollbar one. Firefox has no such bar and keeps the thin standard one.
+  // !important: a list marked as scrolling shows its bar even where its own styles hide or restyle it.
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--color-input-border) transparent !important;
+  }
 }
 
 .scroll-hint--down {
