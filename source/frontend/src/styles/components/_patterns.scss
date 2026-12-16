@@ -1602,3 +1602,28 @@ app-markdown-view .markdown-body {
 .help:focus-within .help__tip {
   display: block;
 }
+
+// A box that scrolls fades out at the edge where more content waits (ScrollHints sets the classes on
+// every `data-scroll-hint` element), so a list cut off between two rows does not look complete. The mask
+// only paints: nothing moves.
+[data-scroll-hint] {
+  --scroll-hint-fade: 1.5rem;
+}
+
+.scroll-hint--down {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-hint-fade)), transparent);
+}
+
+.scroll-hint--up {
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--scroll-hint-fade)), transparent);
+}
+
+.scroll-hint--up.scroll-hint--down {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--scroll-hint-fade),
+    #000 calc(100% - var(--scroll-hint-fade)),
+    transparent
+  );
+}
