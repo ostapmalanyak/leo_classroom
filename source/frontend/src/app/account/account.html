@@ -339,42 +339,5 @@ git push</code></pre>
         }
       </section>
     }
-
-    @if (canSwitchRole()) {
-      <section id="testing" class="settings__panel">
-        <header class="settings__panel-head">
-          <div class="settings__title">
-            <h2>{{ 'Testing' | t }}</h2>
-            @if (roleOverride(); as activeRole) {
-              <span class="pill pill--warning">{{ activeRole | t }}</span>
-            } @else {
-              <span class="pill pill--success">{{ 'Default' | t }}</span>
-            }
-          </div>
-          <p>{{ 'Switch your real backend role between Teacher and Student without rebuilding.' | t }}</p>
-        </header>
-
-        <dl class="rows">
-          <div class="row row--action">
-            <div class="row__text">
-              <span class="row__label">{{ 'Active view' | t }}</span>
-              <span class="row__hint">
-                {{ (isActingStudent() ? 'Currently acting as a Student.' : 'Currently acting as a Teacher.') | t }}
-              </span>
-            </div>
-            <div class="row__pills">
-              @if (roleOverride() !== null) {
-                <button mat-stroked-button type="button" [disabled]="roleSwitching()" (click)="setTestRole(null)">
-                  {{ 'Reset' | t }}
-                </button>
-              }
-              <button mat-flat-button color="primary" type="button" [disabled]="roleSwitching()" (click)="toggleTestRole()">
-                {{ (roleSwitching() ? 'Switching…' : isActingStudent() ? 'Switch to Teacher' : 'Switch to Student') | t }}
-              </button>
-            </div>
-          </div>
-        </dl>
-      </section>
-    }
   </div>
 </div>
