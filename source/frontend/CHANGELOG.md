@@ -5,6 +5,20 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
+## [1.4.0] - 2026-12-12
+
+### Teachers
+
+#### Added
+- Teacher CLI for Linux and Windows: manage courses, rosters, lessons and assignments from a terminal, hand out a folder
+  as an assignment, and download the submissions. Get it on the Teacher CLI page.
+
+#### Fixed
+- Teacher CLI download and login, which did not work before.
+
+#### Removed
+- Moodle commands in the teacher CLI. Link Moodle in the web app.
+
 ## [1.3.0] - 2026-12-12
 
 ### Students

@@ -68,11 +68,25 @@ For a change to one part, a smaller bundle saves the transfer and says which ima
 | Command | Carries | Server rebuilds |
 |---|---|---|
 | `./bundle.sh --part backend` | `backend/`, `compose.yaml` | `podman compose build backend migrator` |
-| `./bundle.sh --part frontend` | `frontend/` | `podman compose build frontend` |
+| `./bundle.sh --part frontend` | `frontend/`, `cli/`, `.dockerignore` | `podman compose build frontend` |
 | `./bundle.sh --part config` | `compose.yaml`, `Caddyfile`, scripts, docs | nothing; `up -d`, plus `restart caddy` for a Caddyfile edit |
 
 `migrator` is in the backend row because it builds from the same `./backend` context — a new migration
 reaches the database only if that image is rebuilt too.
+
+### Updating a running deployment
+
+Once the new files are on the server, rebuild and restart from the directory holding `compose.yaml`, as the
+user that owns the stack:
+
+```sh
+bash update.sh
+```
+
+It runs `podman compose up -d --build` and, if that succeeds, `podman image prune -f`. Every rebuild leaves
+the previous images and build layers behind untagged (`<none>` in `podman images`), and nothing else removes
+them. The prune covers every project of that user on the host, but never touches volumes. A `Caddyfile` edit
+still needs `podman compose restart caddy`.
 
 ## 2. Configure
 

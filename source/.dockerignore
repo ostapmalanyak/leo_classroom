@@ -1,0 +1,13 @@
+# For the frontend image, the only one built from this folder. Everything else here stays out of the build,
+# above all secrets/ and .env.
+*
+!cli
+!frontend
+
+# Built inside the image; a copy from the host only slows the transfer and may be for the wrong platform.
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+**/npm-debug.log*
