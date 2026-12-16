@@ -1,0 +1,110 @@
+// The Courses step of the assignment editor: one row per course with when it appears and when it closes; a course
+// with its own dates opens its fields under the row. Global, because the editor's own stylesheet is at its size
+// budget.
+.share-targets {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-target + .share-target {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.share-target__row {
+  align-items: center;
+  display: grid;
+  gap: var(--space-2) var(--space-3);
+  grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 9.5rem;
+  padding-block: var(--space-3);
+}
+
+.share-target__text,
+.share-target__date {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.share-target__name {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-target__roster,
+.share-target__label {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.share-target__date {
+  font-size: var(--font-size-sm);
+
+  .is-invalid {
+    color: var(--color-danger-strong);
+  }
+}
+
+// Following the form: the same dates as the first row, so quieter than dates of the course's own.
+.share-target__same {
+  color: var(--color-text-muted);
+}
+
+.share-target__action {
+  justify-self: end;
+  text-align: end;
+}
+
+.share-target__edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-bg-subtle, transparent);
+
+  .segmented {
+    align-self: flex-start;
+  }
+
+  .field-row {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+
+.share-target__pair {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.share-target__error {
+  min-block-size: 1lh;
+  margin: 0;
+}
+
+.share-target__error--idle {
+  visibility: hidden;
+}
+
+@media (width <= 48rem) {
+  .share-target__row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .share-target__date,
+  .share-target__action {
+    grid-column: 2;
+  }
+
+  .share-target__action {
+    justify-self: start;
+  }
+}
