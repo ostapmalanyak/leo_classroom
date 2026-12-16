@@ -64,8 +64,9 @@ export class Account implements OnInit {
 
   protected readonly isWindows = detectWindows();
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
-  protected readonly canViewLdapStatus = computed(() =>
+  protected readonly isTeacher = computed(() =>
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
+  protected readonly canViewLdapStatus = this.isTeacher;
   protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
 
   protected readonly ldapStatus = signal<LdapSyncStatus | null>(null);
