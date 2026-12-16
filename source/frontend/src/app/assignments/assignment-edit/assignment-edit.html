@@ -44,7 +44,7 @@
 
           <div class="field">
             <label class="field__label" for="field-title">{{ 'Title' | t }}</label>
-            <input id="field-title" class="input" type="text" [class.input--invalid]="titleError() !== null"
+            <input #titleField id="field-title" class="input" type="text" [class.input--invalid]="titleError() !== null"
                    [attr.aria-invalid]="titleError() !== null" attr.maxlength="{{ maxTitleLength }}"
                    [placeholder]="'Week 3: Build a REST API' | t" [value]="title()"
                    (input)="title.set($any($event.target).value)">
