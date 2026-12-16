@@ -97,6 +97,9 @@ export class GitLoginStep implements OnInit, OnDestroy {
   /** Fold away by itself after half a minute, so a visit never ends in a step nobody asked for. */
   public readonly autoClose = input(true);
 
+  /** When true, clicking × hides the step permanently across all assignments (Settings passes false). */
+  public readonly persistDismiss = input(true);
+
   private readonly service = inject(GitSetupService);
 
   /**
@@ -118,6 +121,9 @@ export class GitLoginStep implements OnInit, OnDestroy {
   protected readonly skipped = signal(false);
   protected readonly expanded = signal(false);
   protected readonly dismissed = signal(false);
+  protected readonly permanentlyDismissed = signal(GitLoginStep.readDismissed());
+  protected readonly isDismissed = computed(() =>
+    this.dismissed() || (this.persistDismiss() && this.permanentlyDismissed()));
   /** macOS: same helper, installed with Homebrew; the keychain is `osxkeychain` instead of the libsecret path. */
   protected readonly mac = signal(false);
   protected readonly stillAsked = signal(false);
@@ -134,6 +140,15 @@ export class GitLoginStep implements OnInit, OnDestroy {
   private autoCloseStarted = false;
   private static readonly POLL_MS = 3000;
   private static readonly AUTO_CLOSE_MS = 30_000;
+  private static readonly DISMISSED_KEY = 'leo-git-login-step-dismissed';
+
+  private static readDismissed(): boolean {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem(GitLoginStep.DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
 
   /**
    * True once the step stops holding the next one back: the user confirmed the commands ran, the backend has
@@ -142,7 +157,7 @@ export class GitLoginStep implements OnInit, OnDestroy {
   public readonly ready = computed(() => {
     const setup = this.setup();
 
-    return this.windowsDevice || this.skipped() ||
+    return this.windowsDevice || this.skipped() || this.isDismissed() ||
       (setup !== null && (setup.configured || setup.authorized));
   });
 
@@ -233,10 +248,18 @@ export class GitLoginStep implements OnInit, OnDestroy {
     this.restartAutoClose();
   }
 
-  /** "Not now": the step folds back into the one line that reopens it, for this visit only. */
+  /** Clicking × hides the step permanently on all assignments (still stays visible in Settings). */
   protected dismiss(): void {
     this.dismissed.set(true);
     this.showCommands.set(false);
+    if (this.persistDismiss()) {
+      this.permanentlyDismissed.set(true);
+      try {
+        localStorage.setItem(GitLoginStep.DISMISSED_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+    }
   }
 
   protected selectDistro(distro: Distro): void {
@@ -330,8 +353,9 @@ export class GitLoginStep implements OnInit, OnDestroy {
 
     this.autoCloseTimer = setTimeout(() => {
       this.autoCloseTimer = null;
-      if (!this.dismissed() && this.phase() !== 'authorized') {
-        this.dismiss();
+      if (!this.isDismissed() && this.phase() !== 'authorized') {
+        this.dismissed.set(true);
+        this.showCommands.set(false);
       }
     }, GitLoginStep.AUTO_CLOSE_MS);
   }

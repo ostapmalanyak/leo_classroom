@@ -1,4 +1,4 @@
-import { Component, computed, viewChild, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -19,7 +19,6 @@ import { countViews, workEntries, WorkEntry } from '../../../core/util/student-w
 import { CourseService } from '../../../core/services/course-service';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { GitCredentialsNotice } from '../../shared/git-credentials-notice/git-credentials-notice';
-import { GitLoginStrip } from '../../shared/git-login-strip/git-login-strip';
 import { HomeworkCalendar } from '../../shared/homework-calendar/homework-calendar';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
@@ -41,17 +40,12 @@ interface StatTile {
 
 @Component({
   selector: 'app-student-dashboard',
-  imports: [GitLoginStrip, RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon,
+  imports: [RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon,
     GitCredentialsNotice, HomeworkCalendar, TranslatePipe],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss'
 })
 export class StudentDashboard implements OnInit {
-  private readonly strip = viewChild(GitLoginStrip);
-
-  /** The content waits for the git login strip to decide, so the strip never pushes it down. */
-  protected readonly stripSettled = computed(() => this.strip()?.settled() ?? false);
-
   private readonly service = inject(AssignmentService);
   private readonly courseService = inject(CourseService);
   private readonly session = inject(SessionService);
@@ -129,13 +123,6 @@ export class StudentDashboard implements OnInit {
   ]);
 
   /** The three soonest deadlines: on a landing page, the next three are the whole point. */
-  /** The strip points at the first assignment's page, which is where the step lives. */
-  protected readonly gitLoginRoute = computed<readonly string[]>(() => {
-    const first = this.nextUp()[0]?.assignment.id ?? this.entries()[0]?.assignment.id;
-
-    return first === undefined ? ['/my-assignments'] : ['/my-assignments', String(first)];
-  });
-
   protected readonly nextUp: Signal<NextUpItem[]> = computed(() => {
     const now = this.clock.now();
 

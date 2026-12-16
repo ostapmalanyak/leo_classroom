@@ -204,7 +204,7 @@
     background-color: #f97316 !important;
   }
 </style>
-<a id="leo-crumb" href="/" title="Back to Leo Classroom">
+<a id="leo-crumb" href="/" target="_self" title="Back to Leo Classroom">
   <img id="leo-crumb-logo" class="leo-crumb__logo" alt="" aria-hidden="true">
   <span class="leo-crumb__label">Leo Classroom</span>
 </a>
@@ -297,7 +297,9 @@
           var guardKey = 'leo_lang_sync_target';
           if (sessionStorage.getItem(guardKey) !== desired) {
             sessionStorage.setItem(guardKey, desired);
-            window.location.reload();
+            var url = new URL(window.location.href);
+            url.searchParams.set('lang', desired);
+            window.location.replace(url.toString());
           }
         } catch (e) {
           // ignore storage/cookie errors
