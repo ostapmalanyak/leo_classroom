@@ -1131,7 +1131,8 @@ export class AssignmentEdit implements OnInit {
       return this.courseErrors().size === 0;
     }
 
-    return false;
+    // Lifecycle: every choice in it is valid, so it is done once the teacher has moved past it
+    return true;
   }
 
   protected setDeadlineKind(kind: DeadlineKind): void {
