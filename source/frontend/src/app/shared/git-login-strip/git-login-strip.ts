@@ -2,6 +2,7 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { GitSetupService } from '../../../core/services/git-setup-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /**
  * One muted line on the home page while git still asks for a password.
@@ -11,12 +12,12 @@ import { GitSetupService } from '../../../core/services/git-setup-service';
  */
 @Component({
   selector: 'app-git-login-strip',
-  imports: [RouterLink, MatIcon],
+  imports: [RouterLink, MatIcon, TranslatePipe],
   template: `
     @if (visible()) {
       <a class="strip" [routerLink]="route()">
         <mat-icon aria-hidden="true">key</mat-icon>
-        <span>Git still asks for your password? Fix it once.</span>
+        <span>{{ 'Git still asks for your password? Fix it once.' | t }}</span>
       </a>
     }
   `,

@@ -2,6 +2,7 @@ import { Component, computed, viewChild, DestroyRef, inject, OnInit, signal, Sig
 import { RouterLink } from '@angular/router';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
+import { Instant, ZoneId } from '@js-joda/core';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { pollWhilePending } from '../../../core/util/provisioning-poll';
 import { forgejoOrigin } from '../../../core/auth/auth-config';
@@ -19,6 +20,7 @@ import { CourseService } from '../../../core/services/course-service';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { GitCredentialsNotice } from '../../shared/git-credentials-notice/git-credentials-notice';
 import { GitLoginStrip } from '../../shared/git-login-strip/git-login-strip';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 interface NextUpItem {
   assignment: AssignedAssignment;
@@ -38,7 +40,7 @@ interface StatTile {
 
 @Component({
   selector: 'app-student-dashboard',
-  imports: [GitLoginStrip, RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon, GitCredentialsNotice],
+  imports: [GitLoginStrip, RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon, GitCredentialsNotice, TranslatePipe],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss'
 })
@@ -80,7 +82,33 @@ export class StudentDashboard implements OnInit {
 
   private readonly entries: Signal<WorkEntry[]> = computed(() => workEntries(this.all(), this.clock.now()));
 
-  private readonly counts = computed(() => countViews(this.entries()));
+  /**
+   * Homepage counts exclude old (> 3 months) assignments from Pushed and Past due;
+   * those remain visible in My Assignments under their respective tabs.
+   */
+  private readonly counts = computed(() => {
+    const now = this.clock.now();
+    const cutoff = now.atZone(ZoneId.systemDefault()).minusMonths(3).toInstant();
+    const recentEntries = this.entries().filter(entry => {
+      if (entry.view === 'past-due') {
+        return !this.isOlderThanCutoff(entry.assignment.deadline, cutoff);
+      }
+      if (entry.view === 'pushed') {
+        const ref = entry.assignment.lastPushAt ?? entry.assignment.deadline;
+        const deadlineOld = entry.assignment.deadline === null || this.isOlderThanCutoff(entry.assignment.deadline, cutoff);
+
+        return !(this.isOlderThanCutoff(ref, cutoff) && deadlineOld);
+      }
+
+      return true;
+    });
+
+    return countViews(recentEntries);
+  });
+
+  private isOlderThanCutoff(instant: Instant | null, cutoff: Instant): boolean {
+    return instant !== null && instant.isBefore(cutoff);
+  }
 
   /** Work that is due within the next day: the number that decides what to do first. */
   protected readonly dueSoonCount: Signal<number> = computed(() => {

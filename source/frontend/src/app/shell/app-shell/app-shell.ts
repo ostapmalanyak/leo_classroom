@@ -17,6 +17,9 @@ import { NotificationBell } from '../../shared/notification-bell/notification-be
 import { SearchPalette } from '../../shared/search-palette/search-palette';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { LoadingService } from '../../../core/services/loading-service';
+import { ThemeService } from '../../../core/services/theme-service';
+import { LanguageService, searchShortcutLabel } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import { ChangelogService } from '../../shared/changelog-dialog/changelog-service';
 import { appVersion } from '../../../core/util/changelog';
 
@@ -24,7 +27,7 @@ import { appVersion } from '../../../core/util/changelog';
   selector: 'app-shell',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip,
-    NotificationBell, SearchPalette, LoadingBar
+    NotificationBell, SearchPalette, LoadingBar, TranslatePipe
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss'
@@ -34,6 +37,8 @@ export class AppShell {
   private readonly router = inject(Router);
   private readonly palette = inject(SearchPaletteService);
   protected readonly loading = inject(LoadingService);
+  private readonly theme = inject(ThemeService);
+  private readonly lang = inject(LanguageService);
   protected readonly changelog = inject(ChangelogService);
   protected readonly version = appVersion;
   private endNavigation: (() => void) | null = null;
@@ -49,7 +54,18 @@ export class AppShell {
   /** The menu of the links under the bar on a phone. */
   protected readonly menuOpen = signal(false);
 
+  /** Whether the opt-in light theme (`data-theme="light"` on `<html>`) is active. */
+  protected readonly lightMode = this.theme.lightMode;
+  protected readonly isGerman = this.lang.isGerman;
+
   protected readonly forgejoUrl = forgejoOrigin();
+
+  /** The signed-in user's Forgejo profile picture, falling back to initials if unavailable. */
+  protected readonly avatarFailed = signal(false);
+  protected readonly avatarUrl = computed(() => {
+    const id = this.session.identity()?.studentId;
+    return id ? `${this.forgejoUrl}/user/avatar/${encodeURIComponent(id)}/128` : null;
+  });
 
   /** The initials of the signed in user on the avatar. */
   protected readonly initials = computed(() => {
@@ -71,6 +87,8 @@ export class AppShell {
   });
 
   constructor() {
+    this.rememberReturnUrl(this.router.url);
+
     // The subscription lives in the constructor: takeUntilDestroyed needs an injection
     // context, and there is none in a lifecycle hook.
     this.router.events.pipe(
@@ -79,11 +97,13 @@ export class AppShell {
     ).subscribe(event => {
       this.url.set(event.urlAfterRedirects);
       this.menuOpen.set(false);
+      this.rememberReturnUrl(event.urlAfterRedirects);
     });
 
     // Pages load lazily the first time they are opened, so the global bar covers that wait as well.
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
       if (event instanceof NavigationStart) {
+        this.loading.resetDelay();
         this.endNavigation?.();
         this.endNavigation = this.loading.begin();
       } else if (event instanceof NavigationEnd || event instanceof NavigationCancel
@@ -94,9 +114,18 @@ export class AppShell {
     });
   }
 
+  /** Toggles between the default dark theme and the opt-in light theme. */
+  protected toggleTheme(): void {
+    this.theme.toggle();
+  }
+
   /** The avatar menu ends the session. */
   protected async logout(): Promise<void> {
     await this.session.logout();
+  }
+
+  protected toggleLanguage(): void {
+    this.lang.toggle();
   }
 
   /** The search button in the bar opens the palette of every page. */
@@ -105,8 +134,7 @@ export class AppShell {
   }
 
   /** The label of the search button says which shortcut opens it. */
-  protected readonly searchShortcut = computed(() =>
-    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? 'Cmd K' : 'Ctrl K');
+  protected readonly searchShortcut = computed(() => searchShortcutLabel());
 
   /** The entry of the navigation that belongs to the page that is open. */
   protected isCurrent(entry: NavEntry): boolean {
@@ -115,5 +143,15 @@ export class AppShell {
     }
 
     return this.url().startsWith(entry.route);
+  }
+
+  /** Stores the current Leo Classroom URL in a shared cookie so Forgejo's back link returns here. */
+  private rememberReturnUrl(path: string): void {
+    try {
+      const target = new URL(path, window.location.origin).href;
+      document.cookie = `leo-return-url=${encodeURIComponent(target)}; path=/; max-age=86400; SameSite=Lax`;
+    } catch {
+      // Ignore cookie errors in restricted browsing contexts.
+    }
   }
 }

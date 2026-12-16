@@ -8,7 +8,9 @@ namespace LeoClassroom.Auth;
 ///     Supplies only the roles derived from the LDAP DN and configured username lists
 /// </summary>
 internal sealed class LeoRoleClaimsTransformation(IReadOnlySet<string> adminUsers,
-                                                   IReadOnlySet<string> teacherUsers) : IClaimsTransformation
+                                                   IReadOnlySet<string> teacherUsers,
+                                                   IReadOnlySet<string> studentUsers,
+                                                   IRoleOverrideStore roleOverrides) : IClaimsTransformation
 {
     public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {
@@ -30,7 +32,13 @@ internal sealed class LeoRoleClaimsTransformation(IReadOnlySet<string> adminUser
             return clone;
         }));
         ClaimsIdentity target = transformed.Identities.First(identity => identity.IsAuthenticated);
-        foreach (Role role in AuthClaims.ReadRoles(principal, adminUsers, teacherUsers))
+        string? studentId = AuthClaims.ReadStudentId(principal);
+        Role? overridden = studentId is null ? null : roleOverrides.GetOverride(studentId);
+        IReadOnlySet<Role> effectiveRoles = overridden is not null
+            ? new HashSet<Role> { overridden.Value }
+            : AuthClaims.ReadRoles(principal, adminUsers, teacherUsers, studentUsers);
+
+        foreach (Role role in effectiveRoles)
         {
             target.AddClaim(new Claim(target.RoleClaimType, role.ToString().ToLowerInvariant()));
         }

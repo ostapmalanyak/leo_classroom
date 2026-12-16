@@ -1,8 +1,11 @@
+using LeoClassroom.Persistence.Model;
+using LeoClassroom.Persistence.Util;
 using LeoClassroom.Services.Auth;
 using LeoClassroom.Services.Prank;
 using LeoClassroom.Shared;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Reflection;
 
 namespace LeoClassroom.Endpoints;
 
@@ -31,8 +34,41 @@ public static class PrankEndpoints
                            .RequireAuthorization();
 
             prank.MapGet("/", ListAsync);
+            prank.MapGet("/style", GetStyleAsync);
             prank.MapPut("/{studentId}", SetAsync);
         }
+    }
+
+    private static readonly Lazy<string> UglyCss = new(() =>
+    {
+        using Stream stream = Assembly.GetExecutingAssembly()
+                                      .GetManifestResourceStream("LeoClassroom.Prank.ugly.css")
+                              ?? throw new InvalidOperationException("Embedded resource LeoClassroom.Prank.ugly.css not found.");
+        using StreamReader reader = new(stream);
+
+        return reader.ReadToEnd();
+    });
+
+    private static async ValueTask<IResult> GetStyleAsync(
+        HttpContext httpContext,
+        [FromServices] ICurrentUser currentUser,
+        [FromServices] IUnitOfWork uow)
+    {
+        bool allowed = PrankAccess.Allowed(currentUser);
+        if (!allowed)
+        {
+            User? user = await uow.UserRepository.GetTrackedByStudentIdAsync(currentUser.StudentId);
+            allowed = user?.UglyUi == true;
+        }
+
+        if (!allowed)
+        {
+            return TypedResults.NotFound();
+        }
+
+        httpContext.Response.Headers.CacheControl = "no-store";
+
+        return TypedResults.Text(UglyCss.Value, "text/css; charset=utf-8");
     }
 
     private static async ValueTask<Results<Ok<IReadOnlyCollection<PrankTarget>>, NotFound>> ListAsync(

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 interface HomeChoice {
   label: string;
@@ -14,7 +15,7 @@ interface HomeChoice {
  */
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, MatIcon],
+  imports: [RouterLink, MatIcon, TranslatePipe],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.scss'
 })

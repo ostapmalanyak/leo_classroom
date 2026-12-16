@@ -20,6 +20,8 @@ import { isHiddenNow } from '../../../core/util/assignment-state';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
 import { FOLDER_ICONS } from './folder-icons';
+import { translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /** How many issues the form has: the summary and the save button use it. */
 type Issue = { message: string; field: 'title' | 'date' | 'time' | 'url' | 'publish' | 'archive' };
@@ -46,7 +48,7 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet],
+  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet, TranslatePipe],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
@@ -129,8 +131,8 @@ export class AssignmentEdit implements OnInit {
     }
 
     return total > shown
-      ? `Showing ${shown} of ${total}. Search to narrow it down.`
-      : `${total} ${total === 1 ? 'course' : 'courses'}`;
+      ? translate('Showing {{shown}} of {{total}}. Search to narrow it down.', { shown, total })
+      : translate(total === 1 ? '{{count}} course' : '{{count}} courses', { count: total });
   }
 
   protected clearShareQuery(): void {
@@ -170,10 +172,10 @@ export class AssignmentEdit implements OnInit {
   /** What the Save button says while it runs; creating also sets up the starter repository. */
   protected readonly savingLabel = computed(() => {
     if (this.isEditMode()) {
-      return 'Saving…';
+      return translate('Saving…');
     }
 
-    return this.visibility() === 'now' ? 'Publishing…' : 'Creating…';
+    return translate(this.visibility() === 'now' ? 'Publishing…' : 'Creating…');
   });
   protected readonly isCopyRepo = computed(() => this.starterSource() === StarterSourceKind.CopyRepo);
   protected readonly isForkRepo = computed(() => this.starterSource() === StarterSourceKind.ForkOwnRepo);
@@ -189,21 +191,21 @@ export class AssignmentEdit implements OnInit {
    */
   protected readonly starterOutcome = computed(() => {
     if (this.isArchive()) {
-      return 'Students download this ZIP. No repository is created and nothing is committed.';
+      return translate('Students download this ZIP. No repository is created and nothing is committed.');
     }
     if (this.usesArchiveUpload()) {
-      return this.isForkRepo()
+      return translate(this.isForkRepo()
         ? 'A starter repository is created from this ZIP; each student forks it.'
-        : 'A starter repository is created from this ZIP; each student gets a private copy.';
+        : 'A starter repository is created from this ZIP; each student gets a private copy.');
     }
     if (this.isForkRepo()) {
-      return 'Each student forks this repository into their own account.';
+      return translate('Each student forks this repository into their own account.');
     }
     if (this.isCopyRepo()) {
-      return 'Each student gets a private copy of this repository.';
+      return translate('Each student gets a private copy of this repository.');
     }
 
-    return 'No repository and no ZIP: students work from the description alone.';
+    return translate('No repository and no ZIP: students work from the description alone.');
   });
   protected readonly usesArchiveUpload = computed(() =>
     this.isArchive()
@@ -235,11 +237,11 @@ export class AssignmentEdit implements OnInit {
   protected readonly titleError = computed<string | null>(() => {
     const title = this.title().trim();
     if (title === '') {
-      return 'A title is required.';
+      return translate('A title is required.');
     }
 
     return title.length > MAX_TITLE_LENGTH
-      ? `The title is ${title.length} characters; ${MAX_TITLE_LENGTH} is the limit.`
+      ? translate('The title is {{length}} characters; {{max}} is the limit.', { length: title.length, max: MAX_TITLE_LENGTH })
       : null;
   });
 
@@ -251,24 +253,24 @@ export class AssignmentEdit implements OnInit {
     const date = this.deadlineDate();
     const time = this.deadlineTime();
     if (date === '' || time === '') {
-      return 'Pick a date and a time, or switch the deadline to None.';
+      return translate('Pick a date and a time, or switch the deadline to None.');
     }
 
     const [year, month, day] = date.split('-').map(Number);
     const [hours, minutes] = time.split(':').map(Number);
     const at = new Date(year, month - 1, day, hours, minutes);
     if (Number.isNaN(at.getTime())) {
-      return 'That date does not exist. Pick another one.';
+      return translate('That date does not exist. Pick another one.');
     }
 
     const latestYear = new Date().getFullYear() + MAX_YEARS_AHEAD;
     if (year > latestYear) {
-      return `That year is not realistic. Pick a date up to ${latestYear}.`;
+      return translate('That year is not realistic. Pick a date up to {{year}}.', { year: latestYear });
     }
 
     const now = new Date();
     if (at.getTime() <= now.getTime()) {
-      return `That date has passed. Pick ${this.messageDate(now)} or later.`;
+      return translate('That date has passed. Pick {{date}} or later.', { date: this.messageDate(now) });
     }
 
     return null;
@@ -281,10 +283,10 @@ export class AssignmentEdit implements OnInit {
 
     const at = this.parseLocal(this.publishDate(), this.publishTime());
     if (at === null) {
-      return 'Pick a date and a time, or choose to publish it yourself.';
+      return translate('Pick a date and a time, or choose to publish it yourself.');
     }
     if (at.getTime() <= Date.now()) {
-      return 'That moment has passed. Pick a time in the future.';
+      return translate('That moment has passed. Pick a time in the future.');
     }
 
     const deadline = this.deadlineError() === null && this.hasDeadline()
@@ -292,7 +294,7 @@ export class AssignmentEdit implements OnInit {
       : null;
 
     return deadline !== null && at.getTime() >= deadline.getTime()
-      ? 'The assignment must appear before its deadline.'
+      ? translate('The assignment must appear before its deadline.')
       : null;
   });
 
@@ -303,12 +305,12 @@ export class AssignmentEdit implements OnInit {
 
     const url = this.starterRepoUrl().trim();
     if (url === '') {
-      return 'A repository URL is required when you copy a repository.';
+      return translate('A repository URL is required when you copy a repository.');
     }
 
     return /^https:\/\/[^\s]+\.[^\s]+$/i.test(url)
       ? null
-      : 'The repository URL must be a full https address, for example https://forgejo.example/owner/repo.';
+      : translate('The repository URL must be a full https address, for example https://forgejo.example/owner/repo.');
   });
 
   protected readonly archiveError = computed<string | null>(() => {
@@ -322,10 +324,10 @@ export class AssignmentEdit implements OnInit {
       return this.archiveUploadError();
     }
     if (this.archivePreview() === null) {
-      return 'Choose a ZIP archive to preview its contents.';
+      return translate('Choose a ZIP archive to preview its contents.');
     }
 
-    return this.archiveConfirmed() ? null : 'Review and confirm the archive contents.';
+    return this.archiveConfirmed() ? null : translate('Review and confirm the archive contents.');
   });
 
   protected readonly issues = computed<Issue[]>(() => {
@@ -360,7 +362,9 @@ export class AssignmentEdit implements OnInit {
   protected readonly issueLabel = computed(() => {
     const count = this.issues().length;
 
-    return count === 0 ? 'Ready to save' : `${count} issue${count === 1 ? '' : 's'} to fix`;
+    return count === 0
+      ? translate('Ready to save')
+      : translate(count === 1 ? '{{count}} issue to fix' : '{{count}} issues to fix', { count });
   });
 
   /** How much of the form is answered, for the bar of the summary. */
@@ -377,11 +381,11 @@ export class AssignmentEdit implements OnInit {
 
   protected readonly deadlineSummary = computed(() => {
     if (!this.hasDeadline()) {
-      return 'None';
+      return translate('None');
     }
 
     if (this.deadlineError() !== null) {
-      return 'Invalid';
+      return translate('Invalid');
     }
 
     return `${this.messageDate(new Date(`${this.deadlineDate()}T00:00:00`))}, ${this.deadlineTime()}`;
@@ -389,15 +393,18 @@ export class AssignmentEdit implements OnInit {
 
   protected readonly visibilitySummary = computed(() => {
     if (this.alreadyPublished() || this.visibility() === 'now') {
-      return 'Visible to students';
+      return translate('Visible to students');
     }
     if (this.visibility() === 'manual') {
-      return 'Hidden until you publish';
+      return translate('Hidden until you publish');
     }
 
     return this.parseLocal(this.publishDate(), this.publishTime()) === null
-      ? 'Hidden, date missing'
-      : `Appears ${this.messageDate(new Date(`${this.publishDate()}T00:00:00`))}, ${this.publishTime()}`;
+      ? translate('Hidden, date missing')
+      : translate('Appears {{date}}, {{time}}', {
+        date: this.messageDate(new Date(`${this.publishDate()}T00:00:00`)),
+        time: this.publishTime()
+      });
   });
 
   protected readonly starterSummary = computed(() => {
@@ -507,10 +514,10 @@ export class AssignmentEdit implements OnInit {
 
   /** Only checks the preview really makes: the archive parsed, and a manifest is at the root. */
   protected readonly archiveChecks = computed(() => {
-    const checks = ['Archive reads correctly'];
+    const checks = [translate('Archive reads correctly')];
     const entries = this.archivePreview()?.entries ?? [];
     if (entries.some(entry => entry.toLowerCase() === 'manifest.json')) {
-      checks.push('manifest.json found at root');
+      checks.push(translate('manifest.json found at root'));
     }
 
     return checks;
@@ -742,7 +749,7 @@ export class AssignmentEdit implements OnInit {
       return;
     }
     if (files.length > 1) {
-      this.starterMessage.set('Drop one ZIP at a time');
+      this.starterMessage.set(translate('Drop one ZIP at a time'));
 
       return;
     }
@@ -813,9 +820,9 @@ export class AssignmentEdit implements OnInit {
   protected next(): void {
     if (this.step() === 1 && !this.isEditMode()
         && (this.isArchive() || this.isForkRepo() || this.isCopyRepo()) && !this.starterFilled()) {
-      this.starterMessage.set(this.isArchive()
+      this.starterMessage.set(translate(this.isArchive()
         ? 'Choose a ZIP to continue'
-        : 'Choose a ZIP or paste a link to continue');
+        : 'Choose a ZIP or paste a link to continue'));
 
       return;
     }
@@ -827,12 +834,12 @@ export class AssignmentEdit implements OnInit {
   private async acceptArchive(file: File): Promise<void> {
     this.starterMessage.set(null);
     if (!file.name.toLowerCase().endsWith('.zip')) {
-      this.starterMessage.set('That file is not a ZIP. Choose a .zip file');
+      this.starterMessage.set(translate('That file is not a ZIP. Choose a .zip file'));
 
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
-      this.starterMessage.set('That ZIP is larger than 50 MB. Choose a smaller one');
+      this.starterMessage.set(translate('That ZIP is larger than 50 MB. Choose a smaller one'));
 
       return;
     }
@@ -846,7 +853,7 @@ export class AssignmentEdit implements OnInit {
     this.archiveUploading.set(false);
     if (typeof result === 'string') {
       this.archiveUploadError.set(result);
-      this.starterMessage.set('Could not read that ZIP. Check that it opens on your computer and is under 50 MB');
+      this.starterMessage.set(translate('Could not read that ZIP. Check that it opens on your computer and is under 50 MB'));
 
       return;
     }

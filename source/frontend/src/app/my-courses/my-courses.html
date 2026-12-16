@@ -1,33 +1,33 @@
 <div class="page-header">
-  <h1>My Courses</h1>
-  <div class="course-view" role="group" aria-label="Layout">
-    <button type="button" class="course-view__option" title="Cards"
+  <h1>{{ 'My Courses' | t }}</h1>
+  <div class="course-view" role="group" [attr.aria-label]="'Layout' | t">
+    <button type="button" class="course-view__option" [title]="'Cards' | t"
             [class.course-view__option--on]="view() === 'cards'"
             [attr.aria-pressed]="view() === 'cards'" (click)="show('cards')">
       <mat-icon aria-hidden="true">grid_view</mat-icon>
-      <span class="visually-hidden">Cards</span>
+      <span class="visually-hidden">{{ 'Cards' | t }}</span>
     </button>
-    <button type="button" class="course-view__option" title="Compact cards"
+    <button type="button" class="course-view__option" [title]="'Compact cards' | t"
             [class.course-view__option--on]="view() === 'compact'"
             [attr.aria-pressed]="view() === 'compact'" (click)="show('compact')">
       <mat-icon aria-hidden="true">view_comfy</mat-icon>
-      <span class="visually-hidden">Compact cards</span>
+      <span class="visually-hidden">{{ 'Compact cards' | t }}</span>
     </button>
-    <button type="button" class="course-view__option" title="List"
+    <button type="button" class="course-view__option" [title]="'List' | t"
             [class.course-view__option--on]="view() === 'list'"
             [attr.aria-pressed]="view() === 'list'" (click)="show('list')">
       <mat-icon aria-hidden="true">view_list</mat-icon>
-      <span class="visually-hidden">List</span>
+      <span class="visually-hidden">{{ 'List' | t }}</span>
     </button>
   </div>
 </div>
 
 <!-- The search is a field that opens a palette: it spans the whole grid, so it belongs to
      the page and not to a single course. -->
-<button class="course-search" type="button" aria-label="Search courses and assignments"
+<button class="course-search" type="button" [attr.aria-label]="'Search courses and assignments' | t"
         (click)="openSearch()">
   <mat-icon aria-hidden="true">search</mat-icon>
-  <span class="course-search__text">Search courses and assignments</span>
+  <span class="course-search__text">{{ 'Search courses and assignments' | t }}</span>
   <kbd class="course-search__key">{{ searchShortcut() }}</kbd>
 </button>
 
@@ -38,7 +38,7 @@
     <span class="empty__icon" aria-hidden="true">
       <mat-icon>school</mat-icon>
     </span>
-    <p class="empty__text">You have no courses yet.</p>
+    <p class="empty__text">{{ 'You have no courses yet.' | t }}</p>
   </div>
 }
 
@@ -51,7 +51,7 @@
         <span class="course-row__add-icon" aria-hidden="true">
           <mat-icon>add</mat-icon>
         </span>
-        <span class="course-row__title">New course</span>
+        <span class="course-row__title">{{ 'New course' | t }}</span>
       </button>
     }
 
@@ -61,14 +61,14 @@
         <span class="course-row__title">{{ course.title }}</span>
         <span class="course-row__meta">
           @if (openCount(course) > 0) {
-            {{ openCount(course) }} open
+            {{ '{{count}} open' | t: { count: openCount(course) } }}
           } @else {
-            All caught up
+            {{ 'All caught up' | t }}
           }
         </span>
         @if (canManageCourses()) {
           <button class="course-row__menu" mat-icon-button disableRipple type="button"
-                  aria-label="Course options" [matMenuTriggerFor]="courseMenu"
+                  [attr.aria-label]="'Course options' | t" [matMenuTriggerFor]="courseMenu"
                   (click)="stopCardNavigation($event)">
             <mat-icon>more_horiz</mat-icon>
           </button>
@@ -76,11 +76,11 @@
             <button mat-menu-item type="button" disableRipple
                     [routerLink]="['/my-assignments/course', course.id]"
                     [queryParams]="{ tab: 'settings' }">
-              <span>Settings</span>
+              <span>{{ 'Settings' | t }}</span>
             </button>
             <button mat-menu-item type="button" class="course-menu__delete" disableRipple
                     (click)="openDeleteDialog($event, course)">
-              <span>Delete course</span>
+              <span>{{ 'Delete course' | t }}</span>
             </button>
           </mat-menu>
         }
@@ -90,7 +90,7 @@
 } @else {
   <div class="course-grid" [class.course-grid--compact]="view() === 'compact'">
     @if (canManageCourses()) {
-      <button class="course-card course-card--add" type="button" aria-label="Add a course" (click)="openCreateDialog()">
+      <button class="course-card course-card--add" type="button" [attr.aria-label]="'Add a course' | t" (click)="openCreateDialog()">
         <span class="course-card__add-icon" aria-hidden="true">+</span>
       </button>
     }
@@ -102,7 +102,7 @@
             <span class="course-card__title">{{ course.title }}</span>
             @if (canManageCourses()) {
               <button class="course-card__menu-button" mat-icon-button disableRipple type="button"
-                      aria-label="Course options" [matMenuTriggerFor]="courseMenu"
+                      [attr.aria-label]="'Course options' | t" [matMenuTriggerFor]="courseMenu"
                       (click)="stopCardNavigation($event)">
                 <mat-icon>more_horiz</mat-icon>
               </button>
@@ -111,20 +111,20 @@
                 <button mat-menu-item type="button" disableRipple
                         [routerLink]="['/my-assignments/course', course.id]"
                         [queryParams]="{ tab: 'settings' }">
-                  <span>Settings</span>
+                  <span>{{ 'Settings' | t }}</span>
                 </button>
                 <button mat-menu-item type="button" class="course-menu__delete" disableRipple
                         (click)="openDeleteDialog($event, course)">
-                  <span>Delete course</span>
+                  <span>{{ 'Delete course' | t }}</span>
                 </button>
               </mat-menu>
             }
           </span>
           <span class="course-card__meta">
             @if (openCount(course) > 0) {
-              {{ openCount(course) }} open
+              {{ '{{count}} open' | t: { count: openCount(course) } }}
             } @else {
-              All caught up
+              {{ 'All caught up' | t }}
             }
           </span>
         </span>
