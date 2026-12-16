@@ -21,6 +21,7 @@ import {
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { pollWhilePending } from '../../../core/util/provisioning-poll';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 interface AssignmentRow {
   id: number;
@@ -48,7 +49,7 @@ interface CourseSection {
 
 @Component({
   selector: 'app-student-assignments',
-  imports: [RouterLink, MatCard, MatCardContent, MatIcon, MatMenu, MatMenuTrigger, LoadingBar, CourseIcon],
+  imports: [RouterLink, MatCard, MatCardContent, MatIcon, MatMenu, MatMenuTrigger, LoadingBar, CourseIcon, TranslatePipe],
   templateUrl: './student-assignments.html',
   styleUrl: './student-assignments.scss'
 })

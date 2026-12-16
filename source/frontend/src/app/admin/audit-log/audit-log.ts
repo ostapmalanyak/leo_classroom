@@ -9,11 +9,12 @@ import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { AuditAction, AuditEvent, AuditService } from '../../../core/services/audit-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-audit-log',
   imports: [
-    FormsModule, MatTableModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatButton, LoadingBar
+    FormsModule, MatTableModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatButton, LoadingBar, TranslatePipe
   ],
   templateUrl: './audit-log.html',
   styleUrl: './audit-log.scss'

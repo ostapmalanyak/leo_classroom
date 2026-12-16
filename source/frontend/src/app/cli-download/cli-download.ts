@@ -3,6 +3,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { GitLoginStep } from '../shared/git-login-step/git-login-step';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 interface CliBinary {
   platform: string;
@@ -12,7 +13,7 @@ interface CliBinary {
 
 @Component({
   selector: 'app-cli-download',
-  imports: [MatCardModule, MatButton, MatIcon, GitLoginStep],
+  imports: [MatCardModule, MatButton, MatIcon, GitLoginStep, TranslatePipe],
   templateUrl: './cli-download.html',
   styleUrl: './cli-download.scss'
 })

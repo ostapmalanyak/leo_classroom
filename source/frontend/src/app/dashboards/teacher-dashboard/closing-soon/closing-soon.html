@@ -1,5 +1,5 @@
 @if (rows().length === 0) {
-  <p class="closing__empty">Nothing closes soon.</p>
+  <p class="closing__empty">{{ 'Nothing closes soon.' | t }}</p>
 } @else {
   <ul class="next-list">
     @for (row of rows(); track row.item.id) {
@@ -7,7 +7,7 @@
         <span class="next-row__text">
           <strong>{{ row.item.title }}</strong>
           <span class="next-row__course">
-            {{ row.item.courseTitle }} · {{ row.item.accepted }} of {{ row.item.total }} accepted
+            {{ row.item.courseTitle }} · {{ '{{accepted}} of {{total}} accepted' | t: { accepted: row.item.accepted, total: row.item.total } }}
           </span>
         </span>
 
@@ -17,7 +17,7 @@
           {{ row.remaining }}
         </span>
 
-        <a class="btn btn--secondary" [routerLink]="openRoute(row.item.id)">Open</a>
+        <a class="btn btn--secondary" [routerLink]="openRoute(row.item.id)">{{ 'Open' | t }}</a>
       </li>
     }
   </ul>

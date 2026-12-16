@@ -1,22 +1,22 @@
-<h1>Email notifications</h1>
+<h1>{{ 'Email notifications' | t }}</h1>
 
-<p class="note">Choose which emails you'd like to receive at your school address. Both are off by default.</p>
+<p class="note">{{ "Choose which emails you'd like to receive at your school address. Both are off by default." | t }}</p>
 
 <app-loading-bar [loading]="loading()" />
 
 <div class="toggles">
   <mat-slide-toggle [checked]="newAssignment()" (change)="newAssignment.set($event.checked)">
-    A new assignment is available
+    {{ 'A new assignment is available' | t }}
   </mat-slide-toggle>
 
   <mat-slide-toggle [checked]="deadlineChanged()" (change)="deadlineChanged.set($event.checked)">
-    An assignment deadline changes
+    {{ 'An assignment deadline changes' | t }}
   </mat-slide-toggle>
 </div>
 
 <span>
   <button mat-flat-button color="primary" [disabled]="loading() || saving()" (click)="save()">
-    {{ saving() ? 'Saving…' : 'Save' }}
+    {{ (saving() ? 'Saving…' : 'Save') | t }}
   </button>
-  <app-loading-bar [loading]="saving()" message="Saving your settings" />
+  <app-loading-bar [loading]="saving()" [message]="'Saving your settings' | t" />
 </span>

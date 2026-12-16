@@ -4,10 +4,11 @@ import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { NotificationService } from '../../../core/services/notification-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-notification-settings',
-  imports: [MatSlideToggle, MatButton, LoadingBar],
+  imports: [MatSlideToggle, MatButton, LoadingBar, TranslatePipe],
   templateUrl: './notification-settings.html',
   styleUrl: './notification-settings.scss'
 })

@@ -1,28 +1,27 @@
 <div class="page">
   <header class="head">
-    <h1>Download all submissions</h1>
+    <h1>{{ 'Download all submissions' | t }}</h1>
     <p class="head__text">
-      Package every student's repository for this assignment into a single zip, with folders named by
-      student name. The export runs in the background and can be downloaded once it is ready.
+      {{ "Package every student's repository for this assignment into a single zip, with folders named by student name. The export runs in the background and can be downloaded once it is ready." | t }}
     </p>
   </header>
 
   <section class="card-surface export">
     @if (loading()) {
-      <app-loading-bar message="Loading the submissions…" />
+      <app-loading-bar [message]="'Loading the submissions…' | t" />
     } @else {
       @switch (phase()) {
         @case ('choose') {
           <fieldset class="snapshot">
-            <legend class="export__title">Snapshot</legend>
+            <legend class="export__title">{{ 'Snapshot' | t }}</legend>
 
             <div class="snapshot__grid">
               <label class="snapshot__option" [class.is-selected]="mode() === null">
                 <input class="snapshot__input" type="radio" name="snapshot-mode"
                        [checked]="mode() === null" (change)="select(null)">
                 <span class="snapshot__text">
-                  <span class="snapshot__label">Assignment default</span>
-                  <span class="snapshot__hint">Latest commit on main, as configured for this assignment</span>
+                  <span class="snapshot__label">{{ 'Assignment default' | t }}</span>
+                  <span class="snapshot__hint">{{ 'Latest commit on main, as configured for this assignment' | t }}</span>
                 </span>
                 <mat-icon class="snapshot__check" aria-hidden="true">check_circle</mat-icon>
               </label>
@@ -33,8 +32,8 @@
                        [checked]="mode() === DownloadSnapshotMode.Deadline"
                        (change)="select(DownloadSnapshotMode.Deadline)">
                 <span class="snapshot__text">
-                  <span class="snapshot__label">Before deadline</span>
-                  <span class="snapshot__hint">Last commit pushed before the deadline, later work left out</span>
+                  <span class="snapshot__label">{{ 'Before deadline' | t }}</span>
+                  <span class="snapshot__hint">{{ 'Last commit pushed before the deadline, later work left out' | t }}</span>
                 </span>
                 <mat-icon class="snapshot__check" aria-hidden="true">check_circle</mat-icon>
               </label>
@@ -44,8 +43,8 @@
                        [checked]="mode() === DownloadSnapshotMode.Head"
                        (change)="select(DownloadSnapshotMode.Head)">
                 <span class="snapshot__text">
-                  <span class="snapshot__label">Include late commits</span>
-                  <span class="snapshot__hint">Everything pushed, including work after the deadline</span>
+                  <span class="snapshot__label">{{ 'Include late commits' | t }}</span>
+                  <span class="snapshot__hint">{{ 'Everything pushed, including work after the deadline' | t }}</span>
                 </span>
                 <mat-icon class="snapshot__check" aria-hidden="true">check_circle</mat-icon>
               </label>
@@ -54,19 +53,19 @@
 
           <p class="export__summary">
             <span><strong>{{ repositoryCount() }}</strong> {{ repositoryWord() }}</span>
-            <span><strong>{{ noCommitCount() }}</strong> with no commits</span>
+            <span><strong>{{ noCommitCount() }}</strong> {{ 'with no commits' | t }}</span>
             <span>{{ modeSummary() }}</span>
           </p>
 
           <div class="export__actions">
             <button type="button" class="btn btn--primary" (click)="start()">
               <mat-icon aria-hidden="true">folder_zip</mat-icon>
-              Start download
+              {{ 'Start download' | t }}
             </button>
-            <p class="export__note">Folders are named by student name</p>
+            <p class="export__note">{{ 'Folders are named by student name' | t }}</p>
           </div>
 
-          <app-loading-bar [loading]="busy()" message="Starting the export" />
+          <app-loading-bar [loading]="busy()" [message]="'Starting the export' | t" />
 
           @if (notice(); as message) {
             <p class="export__notice" role="status">{{ message }}</p>
@@ -74,19 +73,19 @@
         }
 
         @case ('running') {
-          <h2 class="export__title">Preparing your export</h2>
-          <app-loading-bar label="Preparing your export" />
+          <h2 class="export__title">{{ 'Preparing your export' | t }}</h2>
+          <app-loading-bar [label]="'Preparing your export' | t" />
           <p class="export__status">
             <span>{{ runningLabel() }}</span>
-            <span class="export__status-meta">In progress</span>
+            <span class="export__status-meta">{{ 'In progress' | t }}</span>
           </p>
           <p class="export__note">
-            The export runs in the background, so you can leave this page and come back
+            {{ 'The export runs in the background, so you can leave this page and come back' | t }}
           </p>
         }
 
         @case ('ready') {
-          <h2 class="export__title">Export ready</h2>
+          <h2 class="export__title">{{ 'Export ready' | t }}</h2>
 
           <div class="file">
             <mat-icon class="file__icon" aria-hidden="true">folder_zip</mat-icon>
@@ -98,12 +97,12 @@
 
           <div class="export__actions">
             <button type="button" class="btn btn--primary" [disabled]="downloading()" (click)="download()">
-            {{ downloading() ? 'Downloading…' : 'Download zip' }}
+            {{ (downloading() ? 'Downloading…' : 'Download zip') | t }}
           </button>
-            <button type="button" class="btn" (click)="reset()">Export again</button>
+            <button type="button" class="btn" (click)="reset()">{{ 'Export again' | t }}</button>
           </div>
 
-          <app-loading-bar [loading]="downloading()" message="Downloading the zip" />
+          <app-loading-bar [loading]="downloading()" [message]="'Downloading the zip' | t" />
 
           @if (job()?.notes; as notes) {
             <p class="export__notes">{{ notes }}</p>
@@ -115,11 +114,11 @@
         }
 
         @case ('failed') {
-          <h2 class="export__title">Export failed</h2>
+          <h2 class="export__title">{{ 'Export failed' | t }}</h2>
           <p class="export__error" role="alert">{{ failureText() }}</p>
 
           <div class="export__actions">
-            <button type="button" class="btn btn--primary" (click)="reset()">Try again</button>
+            <button type="button" class="btn btn--primary" (click)="reset()">{{ 'Try again' | t }}</button>
           </div>
         }
       }

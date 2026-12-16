@@ -1,4 +1,4 @@
-<h1>Teacher CLI</h1>
+<h1>{{ 'Teacher CLI' | t }}</h1>
 
 <p class="note">
   (Doesnt work!)
@@ -7,7 +7,7 @@
   prints the accept link. Download the binary for your platform (no .NET install required).
 </p>
 
-<p class="version">Targets backend API version <strong>{{ apiVersion }}</strong>.</p>
+<p class="version">{{ 'Targets backend API version' | t }} <strong>{{ apiVersion }}</strong>.</p>
 
 <app-git-login-step audience="teacher" />
 
@@ -17,7 +17,7 @@
       <mat-card-content>
         <mat-icon>terminal</mat-icon>
         <span class="platform">{{ b.platform }}</span>
-        <a mat-raised-button color="primary" [href]="b.file" download>Download</a>
+        <a mat-raised-button color="primary" [href]="b.file" download>{{ 'Download' | t }}</a>
       </mat-card-content>
     </mat-card>
   }

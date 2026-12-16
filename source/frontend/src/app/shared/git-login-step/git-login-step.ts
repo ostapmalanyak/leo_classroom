@@ -3,6 +3,8 @@ import { MatIcon } from '@angular/material/icon';
 import { GitSetup, GitSetupService } from '../../../core/services/git-setup-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { MeService } from '../../../core/services/me-service';
+import { translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 type Phase = 'authorized' | 'configured' | 'fresh' | 'loading';
 
@@ -71,7 +73,7 @@ export function detectWindows(): boolean {
  */
 @Component({
   selector: 'app-git-login-step',
-  imports: [MatIcon],
+  imports: [MatIcon, TranslatePipe],
   templateUrl: './git-login-step.html',
   styleUrl: './git-login-step.scss'
 })
@@ -203,9 +205,9 @@ export class GitLoginStep implements OnInit, OnDestroy {
   protected readonly rejectCommand = computed(() =>
     `printf 'protocol=https\\nhost=${this.setup()?.host ?? ''}\\n' | git credential reject`);
 
-  protected readonly mutedLine = computed(() => this.audience() === 'teacher'
+  protected readonly mutedLine = computed(() => translate(this.audience() === 'teacher'
     ? 'Cloning student repos? Log in to git once.'
-    : 'Git still asks for your password? Fix it once.');
+    : 'Git still asks for your password? Fix it once.'));
 
   public constructor() {
     this.destroyRef.onDestroy(() => {

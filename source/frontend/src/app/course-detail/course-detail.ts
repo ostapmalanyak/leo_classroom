@@ -9,6 +9,7 @@ import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { Course, CourseService } from '../../core/services/course-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-course-detail',
@@ -19,7 +20,8 @@ import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-de
     MatInput,
     MatSlideToggle,
     MatButton,
-    LoadingBar
+    LoadingBar,
+    TranslatePipe
   ],
   templateUrl: './course-detail.html',
   styleUrl: './course-detail.scss'

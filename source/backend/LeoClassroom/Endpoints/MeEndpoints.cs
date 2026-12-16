@@ -1,3 +1,4 @@
+using LeoClassroom.Auth;
 using LeoClassroom.Persistence.Model;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Services;
@@ -42,20 +43,44 @@ public static class MeEndpoints
                         .RequireAuthorization();
 
             me.MapGet("/", GetMeAsync);
+            me.MapPost("/role-override", SetRoleOverrideAsync);
             me.MapPost("/git-credential/reset", ResetGitCredentialAsync);
         }
     }
 
     private static async ValueTask<Results<Ok<MeDto>, NotFound>> GetMeAsync(
         [FromServices] IGitCredentialService credentials, [FromServices] ICurrentUser currentUser,
-        [FromServices] IUnitOfWork uow, [FromServices] IOptions<UiSettings> ui)
+        [FromServices] IUnitOfWork uow, [FromServices] IOptions<UiSettings> ui,
+        [FromServices] IRoleOverrideStore roleOverrides)
     {
         var result = await credentials.GetStatusAsync();
         User? user = await uow.UserRepository.GetTrackedByStudentIdAsync(currentUser.StudentId);
 
         return result.ToOk(status => MeDto.From(
             currentUser, status, user?.Class, user?.UglyUi ?? false, PrankAccess.Allowed(currentUser),
-            ui.Value.AlwaysShow.Contains(currentUser.StudentId, StringComparer.OrdinalIgnoreCase)));
+            ui.Value.AlwaysShow.Contains(currentUser.StudentId, StringComparer.OrdinalIgnoreCase),
+            roleOverrides.CanOverride(currentUser.StudentId),
+            roleOverrides.GetOverride(currentUser.StudentId)));
+    }
+
+    private static Results<NoContent, BadRequest<string>, ForbidHttpResult> SetRoleOverrideAsync(
+        [FromBody] SetRoleOverrideRequest request,
+        [FromServices] ICurrentUser currentUser,
+        [FromServices] IRoleOverrideStore roleOverrides)
+    {
+        if (!roleOverrides.CanOverride(currentUser.StudentId))
+        {
+            return TypedResults.Forbid();
+        }
+
+        if (request.Role is not (null or Role.Student or Role.Teacher))
+        {
+            return TypedResults.BadRequest("Role override must be Student, Teacher, or null.");
+        }
+
+        roleOverrides.SetOverride(currentUser.StudentId, request.Role);
+
+        return TypedResults.NoContent();
     }
 
     private static async ValueTask<ResetResult> ResetGitCredentialAsync(
@@ -94,14 +119,18 @@ public sealed record MeDto(
     bool GitCredentialManaged,
     bool UglyUi,
     bool CanPrank,
-    bool FullView)
+    bool FullView,
+    bool CanSwitchRole,
+    Role? RoleOverride)
 {
     public static MeDto From(
         ICurrentUser currentUser, GitCredentialStatus status, string? storedClass, bool uglyUi, bool canPrank,
-        bool fullView) =>
+        bool fullView, bool canSwitchRole, Role? roleOverride) =>
         new(status.Username, currentUser.Class ?? storedClass, [.. currentUser.Roles], status.IssuedAt, status.Managed,
-            uglyUi, canPrank, fullView);
+            uglyUi, canPrank, fullView, canSwitchRole, roleOverride);
 }
+
+public sealed record SetRoleOverrideRequest(Role? Role);
 
 /// <param name="Password">
 ///     Returned exactly once. It is not stored, so a user who loses it generates a new one rather than
