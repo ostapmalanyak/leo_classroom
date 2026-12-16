@@ -48,7 +48,6 @@ export class Account implements OnInit {
   /** The archive tree's icon set, kept in this browser and changed here or on the upload page. */
   protected readonly useDefaultIcons = this.iconStyle.useDefault;
   protected readonly lightMode = this.theme.lightMode;
-  protected readonly isGerman = this.lang.isGerman;
 
   protected setDefaultIcons(useDefault: boolean): void {
     this.iconStyle.set(useDefault);
@@ -56,10 +55,6 @@ export class Account implements OnInit {
 
   protected setLightMode(light: boolean): void {
     this.theme.setLightMode(light);
-  }
-
-  protected setGerman(german: boolean): void {
-    this.lang.setLanguage(german ? 'de' : 'en');
   }
 
   protected readonly isWindows = detectWindows();

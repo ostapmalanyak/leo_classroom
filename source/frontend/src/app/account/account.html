@@ -84,15 +84,6 @@
             {{ 'Light mode' | t }}
           </mat-slide-toggle>
         </div>
-        <div class="row row--action">
-          <div class="row__text">
-            <span class="row__label">{{ 'Language' | t }}</span>
-            <span class="row__hint">{{ 'Switch between English and German (also updates Forgejo).' | t }}</span>
-          </div>
-          <mat-slide-toggle class="compact-switch" labelPosition="before" [checked]="isGerman()" (change)="setGerman($event.checked)">
-            {{ 'German' | t }}
-          </mat-slide-toggle>
-        </div>
         <!-- The archive tree is part of the assignment editor, so only teachers ever see these icons. -->
         @if (isTeacher()) {
           <div class="row row--action">
