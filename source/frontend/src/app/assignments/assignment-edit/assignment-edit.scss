@@ -348,30 +348,6 @@
   }
 }
 
-/* A drawn box, because a native checkbox cannot carry this border and radius. */
-.share__box {
-  align-items: center;
-  block-size: 1.25rem;
-  border: 0.125rem solid var(--color-input-border);
-  border-radius: 0.3rem;
-  display: flex;
-  flex: none;
-  inline-size: 1.25rem;
-  justify-content: center;
-
-  mat-icon {
-    block-size: 0.875rem;
-    color: var(--color-on-accent);
-    font-size: 0.875rem;
-    inline-size: 0.875rem;
-  }
-}
-
-.share__row--on .share__box {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
 /* The avatar is a picture on a plain tile; the row's own border is the only edge. */
 .share__row app-course-icon {
   --course-avatar-radius: 0.5rem;

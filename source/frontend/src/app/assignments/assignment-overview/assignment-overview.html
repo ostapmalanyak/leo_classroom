@@ -36,10 +36,11 @@
         <mat-icon>more_horiz</mat-icon>
       </button>
 
-      <mat-menu #courseMenu="matMenu" class="course-menu">
+      <mat-menu #courseMenu="matMenu" class="course-menu" xPosition="before">
         @for (course of courses(); track course.id) {
-          <button mat-menu-item type="button" (click)="toggleCourse(course.id)">
-            <mat-icon class="course-menu__tick" [class.course-menu__tick--on]="isChosen(course.id)">{{ isChosen(course.id) ? 'check' : '' }}</mat-icon>
+          <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="isChosen(course.id)"
+                    (click)="toggleCourse(course.id)">
+            <span class="choice-box" [class.choice-box--on]="isChosen(course.id)" aria-hidden="true"></span>
             <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="iconSeed(course.id)"
                              [name]="course.title"></app-course-icon>
             <span class="overview-menu__label" [title]="course.title">{{ course.title }}</span>

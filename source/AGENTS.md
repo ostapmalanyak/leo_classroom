@@ -107,6 +107,9 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
 - Every delete or remove confirmation is `ConfirmDeleteService.confirm()` (`app/shared/confirm-delete-dialog`):
   heading, message, labels, icon and an optional `action` that runs while the dialog stays open. Do not add
   another delete dialog. A red button elsewhere is `.btn .btn--danger`; its label never wraps.
+- Every option of a multiple choice (more than one can be picked) carries the global `.choice-box`
+  (`styles/components/_patterns.scss`): `[class.choice-box--on]` from the template, or placed after a real
+  checkbox, which fills it when checked. Do not draw another box or use a lone tick for this.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname
@@ -147,6 +150,11 @@ number that tracks the API contract.
 **Every change a user could notice bumps the version and adds an entry, in the same commit.** This includes
 new features, changed behaviour, changed UI, fixes and removals, for teachers, students, admins or CLI
 users. Refactors, tests, CI, internal docs and other changes nobody can see get no bump and no entry.
+
+**Be strict about what is worth an entry.** The changelog is for things a user would care about, not a log
+of every pixel. Minor polish - which way a menu or popup opens, spacing, alignment, sizes, colors, icons,
+hover effects, wording tweaks - gets no entry and no bump on its own. If in doubt, leave it out. When a
+change does get an entry, keep it to the one thing the reader notices; don't add a line for each detail.
 
 - **How far to bump.** PATCH (`1.2.0` -> `1.2.1`) for a fix or a small tweak to something that already
   exists. MINOR (`1.2.1` -> `1.3.0`) for a new feature or a behaviour change users have to notice. MAJOR
