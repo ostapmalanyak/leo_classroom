@@ -18,7 +18,7 @@
             <a class="stat"
                [class.stat--urgent]="stat.tone === 'urgent' && stat.count > 0"
                [class.stat--danger]="stat.tone === 'danger' && stat.count > 0"
-               [routerLink]="'/my-assignments'" [queryParams]="stat.query">
+               routerLink="/my-assignments" [queryParams]="stat.query">
               <span class="stat__value">{{ stat.count }}</span>
               <span class="stat__label">{{ stat.label | t }}</span>
             </a>
@@ -51,7 +51,7 @@
 
                 <!-- The deadline wears the urgency colour of the ramp: the closer it is, the
                      warmer the badge gets. Red is reserved for a deadline that has passed. -->
-                <span class="pill" [class]="'pill pill--due due--' + item.urgency"
+                <span class="pill pill--due" [class]="'due--' + item.urgency"
                       [title]="item.dueLabel">{{ item.relative }}</span>
 
                 <!-- The action lives beside the link, never inside it: a button in an anchor is
@@ -78,26 +78,30 @@
       </mat-card-content>
     </mat-card>
 
-    <mat-card class="panel panel--forgejo">
-      <mat-card-content>
-        <div class="forgejo__head">
-          <span class="forgejo__icon" aria-hidden="true">
-            <mat-icon>account_tree</mat-icon>
-          </span>
-          <h2>Forgejo</h2>
-        </div>
+    <div class="home-grid__side">
+      <mat-card class="panel panel--forgejo">
+        <mat-card-content>
+          <div class="forgejo__head">
+            <span class="forgejo__icon" aria-hidden="true">
+              <mat-icon>account_tree</mat-icon>
+            </span>
+            <h2>Forgejo</h2>
+          </div>
 
-        <p class="panel__text">{{ 'Your repos live in Forgejo, signed in with your school account.' | t }}</p>
+          <p class="panel__text">{{ 'Your repos live in Forgejo, signed in with your school account.' | t }}</p>
 
-      <div class="forgejo__actions">
-        <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
-          {{ 'Open Forgejo' | t }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
-        </a>
-        @if (me.value()?.gitCredentialManaged === true) {
-          <a class="btn btn--secondary" routerLink="/account">{{ 'Generate git password' | t }}</a>
-        }
-      </div>
-    </mat-card-content>
-  </mat-card>
-</div>
+          <div class="forgejo__actions">
+            <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
+              {{ 'Open Forgejo' | t }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
+            </a>
+            @if (me.value()?.gitCredentialManaged === true) {
+              <a class="btn btn--secondary" routerLink="/account">{{ 'Generate git password' | t }}</a>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <app-homework-calendar [compact]="true" />
+    </div>
+  </div>
 }

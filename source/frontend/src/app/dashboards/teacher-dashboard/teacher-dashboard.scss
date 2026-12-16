@@ -17,6 +17,13 @@
   gap: var(--space-5);
 }
 
+.teacher-grid__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .action-grid {
   display: grid;
   gap: var(--space-3);

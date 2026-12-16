@@ -1,2 +1,9 @@
 // The student home uses the shared home layout (home grid, panels, tiles, rows) that the
 // teacher home uses as well, so it lives in the global patterns.
+
+.home-grid__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
