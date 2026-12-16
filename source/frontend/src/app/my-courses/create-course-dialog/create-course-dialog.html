@@ -1,20 +1,20 @@
 <div class="dialog-shell loading-edge">
   <!-- A dialog covers the page and its bar, so its own waits run along its top edge. -->
   <app-loading-bar variant="edge" [loading]="avatarLoading() || submitting()"
-                   [message]="submitting() ? 'Creating the course' : 'Loading the course image'" />
+                   [message]="(submitting() ? 'Creating the course' : 'Loading the course image') | t" />
   <header class="dialog-header">
     <div class="dialog-header__text">
-      <h2 [id]="data.titleId">Create course</h2>
-      <p class="dialog-header__lead">Set up a class and invite your students.</p>
+      <h2 [id]="data.titleId">{{ 'Create course' | t }}</h2>
+      <p class="dialog-header__lead">{{ 'Set up a class and invite your students.' | t }}</p>
     </div>
-    <button class="dialog-close" mat-icon-button type="button" aria-label="Close dialog" mat-dialog-close>
+    <button class="dialog-close" mat-icon-button type="button" [attr.aria-label]="'Close dialog' | t" mat-dialog-close>
       <mat-icon>close</mat-icon>
     </button>
   </header>
 
   <mat-dialog-content>
     <div class="dialog-body">
-      <section class="live" aria-label="Course preview">
+      <section class="live" [attr.aria-label]="'Course preview' | t">
         <div class="live__image">
           @if (avatarUrl() === null) {
             <div class="live__placeholder" aria-hidden="true"></div>
@@ -22,22 +22,22 @@
           @if (avatarUrl(); as url) {
             <img [src]="url" [alt]="previewName() + ' course image'">
           }
-          <app-loading-bar variant="edge" [loading]="avatarLoading()" label="Loading the course image" />
-          <button class="live__shuffle" mat-icon-button type="button" aria-label="New icon"
-                  matTooltip="New icon" (click)="refreshAvatar()">
+          <app-loading-bar variant="edge" [loading]="avatarLoading()" [label]="'Loading the course image' | t" />
+          <button class="live__shuffle" mat-icon-button type="button" [attr.aria-label]="'New icon' | t"
+                  [matTooltip]="'New icon' | t" (click)="refreshAvatar()">
             <mat-icon>refresh</mat-icon>
           </button>
         </div>
         <div class="live__text">
-          <span class="live__label">Live preview</span>
+          <span class="live__label">{{ 'Live preview' | t }}</span>
           <h3 class="live__name">{{ previewName() }}</h3>
-          <p class="live__meta">{{ selectedCoTeachers().length }} co-teacher{{ selectedCoTeachers().length === 1 ? '' : 's' }} · {{ studentCount() }} students</p>
+          <p class="live__meta">{{ (selectedCoTeachers().length === 1 ? '{{teachers}} co-teacher · {{students}} students' : '{{teachers}} co-teachers · {{students}} students') | t: { teachers: selectedCoTeachers().length, students: studentCount() } }}</p>
         </div>
       </section>
 
       <label class="field">
-        <span class="field__label">Course name</span>
-        <input [formControl]="name" maxlength="50" autocomplete="off" aria-label="Course name"
+        <span class="field__label">{{ 'Course name' | t }}</span>
+        <input [formControl]="name" maxlength="50" autocomplete="off" [attr.aria-label]="'Course name' | t"
                placeholder="Software Engineering 4AHIF">
       </label>
       @if (nameError()) {
@@ -45,13 +45,13 @@
       }
 
       <div class="field">
-        <span class="field__label">Students</span>
+        <span class="field__label">{{ 'Students' | t }}</span>
         <div #rosterSearch class="roster-search" (click)="focusRosterSearch(); openRosterResults()"
              (keydown)="handleSearchKeydown($event)">
           @if (selectedRoster(); as roster) {
             <div class="roster-search__selected">
-              <span>{{ roster.name }} ({{ roster.memberCount }} members)</span>
-              <button type="button" aria-label="Clear selected roster"
+              <span>{{ roster.name }} ({{ '{{count}} members' | t: { count: roster.memberCount } }})</span>
+              <button type="button" [attr.aria-label]="'Clear selected roster' | t"
                       (click)="removeSelectedRoster(); $event.stopPropagation()">
                 <mat-icon aria-hidden="true">close</mat-icon>
               </button>
@@ -60,7 +60,7 @@
             <div class="roster-search__input">
               <mat-icon class="roster-search__icon" aria-hidden="true">search</mat-icon>
               <input #rosterSearchInput [formControl]="search" autocomplete="off"
-                     aria-label="Search rosters" placeholder="Search roster by name or class"
+                     [attr.aria-label]="'Search rosters' | t" [placeholder]="'Search roster by name or class' | t"
                      role="combobox" aria-autocomplete="list" aria-controls="roster-results"
                      [attr.aria-expanded]="resultsOpen()"
                      [attr.aria-activedescendant]="activeOptionId()"
@@ -68,18 +68,18 @@
             </div>
           }
           @if (selectedRoster() === null && resultsOpen()) {
-            <div id="roster-results" class="results" role="listbox" aria-label="Roster results">
+            <div id="roster-results" class="results" role="listbox" [attr.aria-label]="'Roster results' | t">
               @if (searchState() === 'loading') {
                 <div class="status">
-                  <span>Searching rosters…</span>
+                  <span>{{ 'Searching rosters…' | t }}</span>
                 </div>
               } @else if (searchState() === 'error') {
                 <div class="status status--error" role="alert">
-                  <span>{{ searchError() }}</span>
-                  <button mat-button type="button" (click)="retry()">Retry</button>
+                  <span>{{ searchError() | t }}</span>
+                  <button mat-button type="button" (click)="retry()">{{ 'Retry' | t }}</button>
                 </div>
               } @else if (rosters().length === 0) {
-                <p class="status">No rosters found</p>
+                <p class="status">{{ 'No rosters found' | t }}</p>
               } @else {
                 @for (roster of rosters(); track roster.id; let index = $index) {
                   <button class="result" type="button" role="option"
@@ -92,7 +92,7 @@
                       @let highlighted = highlight(roster.name);
                       {{ highlighted.before }}<mark>{{ highlighted.match }}</mark>{{ highlighted.after }}
                     </span>
-                    <span class="result__count">{{ roster.memberCount }} members</span>
+                    <span class="result__count">{{ '{{count}} members' | t: { count: roster.memberCount } }}</span>
                     @if (selectedRoster()?.id === roster.id) {
                       <mat-icon aria-hidden="true">check</mat-icon>
                     }
@@ -107,12 +107,12 @@
       <section class="co-teacher">
         <header class="co-teacher__head">
           <div class="co-teacher__text">
-            <h3 class="co-teacher__title">Add a co-teacher</h3>
-            <p class="co-teacher__hint">They can manage assignments and see all submissions.</p>
+            <h3 class="co-teacher__title">{{ 'Add a co-teacher' | t }}</h3>
+            <p class="co-teacher__hint">{{ 'They can manage assignments and see all submissions.' | t }}</p>
           </div>
           <mat-slide-toggle [checked]="coTeacherEnabled()"
                             (change)="handleCoTeacherToggle($event.checked)"
-                            aria-label="Add a co-teacher" />
+                            [attr.aria-label]="'Add a co-teacher' | t" />
         </header>
 
         @if (coTeacherEnabled()) {
@@ -128,13 +128,13 @@
   </mat-dialog-content>
 
   <footer class="dialog-footer">
-    <p class="dialog-footer__hint">You can change all of this later.</p>
+    <p class="dialog-footer__hint">{{ 'You can change all of this later.' | t }}</p>
     <div class="actions loading-edge loading-edge--below">
-      <button class="cancel-button" type="button" mat-dialog-close>Cancel</button>
+      <button class="cancel-button" type="button" mat-dialog-close>{{ 'Cancel' | t }}</button>
       <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
-        {{ submitting() ? 'Creating…' : 'Create course' }}
+        {{ (submitting() ? 'Creating…' : 'Create course') | t }}
       </button>
-      <app-loading-bar variant="edge" [loading]="submitting()" message="Creating the course" />
+      <app-loading-bar variant="edge" [loading]="submitting()" [message]="'Creating the course' | t" />
     </div>
   </footer>
 </div>

@@ -44,7 +44,7 @@ export type LoadingBarVariant = 'page' | 'slot' | 'edge' | 'top' | 'global';
     '[class.loading-bar-host--global]': "variant() === 'global'"
   },
   template: `
-    @if (visible() && variant() !== 'page') {
+    @if (renders()) {
       <div [class]="'loading-bar loading-bar--' + variant()" role="status" aria-live="polite">
         <mat-progress-bar [mode]="mode()" [value]="clampedValue()" [attr.aria-label]="ariaLabel()" />
         <span class="loading-bar__sr">{{ ariaLabel() }}</span>
@@ -55,6 +55,8 @@ export type LoadingBarVariant = 'page' | 'slot' | 'edge' | 'top' | 'global';
 })
 export class LoadingBar {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly loadingService = inject(LoadingService);
+  private readonly instanceId = Symbol('loading-bar');
 
   /** Whether the wait is on. Defaults to true, so a bar wrapped in its own `@if` needs no binding. */
   public readonly loading: InputSignal<boolean> = input(true);
@@ -70,33 +72,57 @@ export class LoadingBar {
   /** Screen reader text; falls back to the message, then to "Loading". */
   public readonly label: InputSignal<string | null | undefined> = input<string | null | undefined>(null);
 
-  /** Waits this long (ms) before showing, so a request that answers at once never flashes a bar. */
-  public readonly delay: InputSignal<number> = input(0);
+  /** Waits this long (ms) before showing, so a request that answers quickly never flashes a bar. */
+  public readonly delay: InputSignal<number> = input(1000);
 
   private readonly delayed = signal(false);
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly visible = computed(() => this.loading() && (this.delay() <= 0 || this.delayed()));
+  protected readonly renders = computed(() => {
+    if (!this.visible()) {
+      return false;
+    }
+
+    const variant = this.variant();
+    if (variant === 'page') {
+      return false;
+    }
+    if (variant === 'slot' || variant === 'edge') {
+      return this.loadingService.activeInlineId() === this.instanceId;
+    }
+
+    return true;
+  });
   protected readonly mode = computed(() => (this.value() ?? null) === null ? 'indeterminate' : 'determinate');
   protected readonly clampedValue = computed(() => Math.min(100, Math.max(0, this.value() ?? 0)));
   protected readonly ariaLabel = computed(() => this.label() || this.message() || 'Loading');
 
   public constructor() {
-    const loadingService = inject(LoadingService);
+    const loadingService = this.loadingService;
     // While this bar is on, the global one stays away (see LoadingService). It claims from the moment it
-    // is loading, not from when it appears: during its delay neither bar shows, which is what the delay is for.
+    // is loading, not from when it appears: during its 1s delay neither bar shows.
     effect(onCleanup => {
       if (this.variant() !== 'global' && this.variant() !== 'top' && this.loading()) {
         onCleanup(loadingService.claimLocal());
       }
     });
+    // Inline (`slot` / `edge`) bars take exclusive priority over `top`, `global`, and any other inline bar.
+    effect(onCleanup => {
+      const variant = this.variant();
+      if ((variant === 'slot' || variant === 'edge') && this.loading()) {
+        onCleanup(loadingService.claimInline(this.instanceId));
+      }
+    });
     // A page bar is drawn by the shell, at the top of the page.
     effect(onCleanup => {
-      if (this.variant() === 'page' && this.visible()) {
+      if (this.variant() === 'page' && this.loading()) {
         onCleanup(loadingService.claimPage(this.ariaLabel()));
       }
     });
     effect(() => {
+      // Re-reading navigationEpoch guarantees every route/tab switch restarts the 1-second wait from zero.
+      loadingService.navigationEpoch();
       const loading = this.loading();
       const delay = this.delay();
       this.clearTimer();

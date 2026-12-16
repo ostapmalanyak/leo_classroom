@@ -19,6 +19,8 @@ import { SnackbarService } from '../../core/services/snackbar-service';
 import { NowService } from '../../core/services/now-service';
 import { CreateCourseDialog } from './create-course-dialog/create-course-dialog';
 import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
+import { searchShortcutLabel } from '../../core/services/language-service';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 
 type CourseView = 'compact' | 'cards' | 'list';
@@ -57,7 +59,7 @@ interface CourseTile {
 
 @Component({
   selector: 'app-my-courses',
-  imports: [RouterLink, LoadingBar, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [RouterLink, LoadingBar, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe],
   templateUrl: './my-courses.html',
   styleUrl: './my-courses.scss'
 })
@@ -106,8 +108,7 @@ export class MyCourses implements OnInit {
   }
 
   /** The hint on the field says which shortcut opens the palette. */
-  protected readonly searchShortcut = computed(() =>
-    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? 'Cmd K' : 'Ctrl K');
+  protected readonly searchShortcut = computed(() => searchShortcutLabel());
 
   protected openCreateDialog(): void {
     const dialogRef = this.dialog.open(CreateCourseDialog, {

@@ -1,5 +1,5 @@
 <div class="page-header">
-  <h1>My Assignments</h1>
+  <h1>{{ 'My Assignments' | t }}</h1>
 </div>
 
 @if (!loading() && all().length > 0) {
@@ -7,28 +7,28 @@
        state switch reads before the course names it applies to. The course picker lives on
        the same line, right after the last tab, so the page keeps one control row. -->
   <div class="assignment-controls">
-    <div class="tabs tabs--compact status-tabs" role="tablist" aria-label="Assignment status">
+    <div class="tabs tabs--compact status-tabs" role="tablist" [attr.aria-label]="'Assignment status' | t">
       <button type="button" role="tab" class="tabs__item"
               [class.is-active]="view() === 'todo'"
               [attr.aria-selected]="view() === 'todo'"
-              (click)="setView('todo')">To do ({{ todoCount() }})</button>
+              (click)="setView('todo')">{{ 'To do ({{count}})' | t: { count: todoCount() } }}</button>
       <button type="button" role="tab" class="tabs__item"
               [class.is-active]="view() === 'pushed'"
               [attr.aria-selected]="view() === 'pushed'"
-              (click)="setView('pushed')">Pushed ({{ pushedCount() }})</button>
+              (click)="setView('pushed')">{{ 'Pushed ({{count}})' | t: { count: pushedCount() } }}</button>
       <button type="button" role="tab" class="tabs__item"
               [class.is-active]="view() === 'past-due'"
               [attr.aria-selected]="view() === 'past-due'"
-              (click)="setView('past-due')">Past due ({{ pastDueCount() }})</button>
+              (click)="setView('past-due')">{{ 'Past due ({{count}})' | t: { count: pastDueCount() } }}</button>
     </div>
 
     @if (courses().length > 1) {
       <!-- The picker is a single button: the horizontal dots open the list of courses and
            tick any number of them. Unticking the last one shows every course again. -->
-      <div class="course-filter" role="group" aria-label="Filter by course">
+      <div class="course-filter" role="group" [attr.aria-label]="'Filter by course' | t">
         @if (chosen().length > 0) {
           <button type="button" class="course-filter__current"
-                  title="Show every course again"
+                  [title]="'Show every course again' | t"
                   (click)="clearCourses()">
             <span class="course-filter__label">{{ courseSummary() }}</span>
           </button>
@@ -37,8 +37,8 @@
         <button type="button" class="course-filter__more"
                 [class.is-active]="chosen().length > 0"
                 [matMenuTriggerFor]="courseMenu"
-                [attr.aria-label]="'Course filter: ' + courseSummary()"
-                [attr.title]="'Course filter: ' + courseSummary()">
+                [attr.aria-label]="'Course filter: {{summary}}' | t: { summary: courseSummary() }"
+                [attr.title]="'Course filter: {{summary}}' | t: { summary: courseSummary() }">
           <mat-icon>more_horiz</mat-icon>
         </button>
 
@@ -57,18 +57,18 @@
   </div>
 }
 
-<app-loading-bar [loading]="loading()" label="Loading your assignments" />
+<app-loading-bar [loading]="loading()" [label]="'Loading your assignments' | t" />
 
 @if (!loading() && sections().length === 0) {
   <p class="empty">
     @if (all().length === 0) {
-      You have no assignments yet.
+      {{ 'You have no assignments yet.' | t }}
     } @else if (view() === 'todo') {
-      Nothing to do right now.
+      {{ 'Nothing to do right now.' | t }}
     } @else if (view() === 'pushed') {
-      You have not pushed anything yet.
+      {{ 'You have not pushed anything yet.' | t }}
     } @else {
-      Nothing is past due.
+      {{ 'Nothing is past due.' | t }}
     }
   </p>
 }
@@ -94,7 +94,7 @@
                 <!-- The wait shows under the title, clear of the button and of the next card. The bar is zero high,
                      so the card keeps its height when it comes and goes. -->
                 <app-loading-bar [loading]="accepting() === assignment.id || assignment.settingUp"
-                                 [message]="accepting() === assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
+                                 [message]="(accepting() === assignment.id ? 'Accepting the assignment' : 'Setting up your repository') | t" />
               </div>
               <!-- The remaining time has its own column, so it lines up with the action
                    instead of hanging below the title. -->
@@ -103,13 +103,13 @@
               </span>
               <div class="assignment-details">
                 @if (accepting() === assignment.id) {
-                  <button class="btn btn--secondary assignment-action" type="button" disabled>Accepting…</button>
+                  <button class="btn btn--secondary assignment-action" type="button" disabled>{{ 'Accepting…' | t }}</button>
                 } @else if (assignment.settingUp) {
-                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]">Setting up…</a>
+                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]">{{ 'Setting up…' | t }}</a>
                 } @else if (assignment.accepted) {
-                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]">Open assignment</a>
+                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]">{{ 'Open assignment' | t }}</a>
                 } @else {
-                  <button class="btn btn--secondary assignment-action" type="button" (click)="accept(assignment)">Accept</button>
+                  <button class="btn btn--secondary assignment-action" type="button" (click)="accept(assignment)">{{ 'Accept' | t }}</button>
                 }
               </div>
             </mat-card-content>

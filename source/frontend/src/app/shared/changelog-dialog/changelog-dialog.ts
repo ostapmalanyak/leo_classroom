@@ -3,6 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { LocalDate } from '@js-joda/core';
 import { appVersion, Audience, ChangeKind, isNewerVersion, releasesFor } from '../../../core/util/changelog';
 import { renderInlineMarkdown } from '../../../core/util/markdown';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -36,12 +37,12 @@ interface ReleaseView {
 @Component({
   selector: 'app-changelog-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatDialogModule],
+  imports: [MatDialogModule, TranslatePipe],
   template: `
     <div class="changelog">
       <header class="changelog__head">
-        <h2 mat-dialog-title id="changelog-title">What's new</h2>
-        <span class="changelog__current">Version {{ version }}</span>
+        <h2 mat-dialog-title id="changelog-title">{{ "What's new" | t }}</h2>
+        <span class="changelog__current">{{ 'Version {{version}}' | t: { version: version } }}</span>
       </header>
 
       <mat-dialog-content class="changelog__body">
@@ -50,7 +51,7 @@ interface ReleaseView {
             <div class="release__head">
               <h3 class="release__version" [id]="'release-' + release.version">{{ release.version }}</h3>
               @if (release.isNew) {
-                <span class="release__new">New</span>
+                <span class="release__new">{{ 'New' | t }}</span>
               }
               <time class="release__date" [attr.datetime]="release.date">{{ readableDate(release.date) }}</time>
             </div>
@@ -61,7 +62,7 @@ interface ReleaseView {
 
             @for (group of release.groups; track group.audience) {
               <div class="audience">
-                <h4 class="audience__title">{{ group.label }}</h4>
+                <h4 class="audience__title">{{ group.label | t }}</h4>
                 @for (section of group.sections; track section.kind) {
                   <div class="change-group">
                     <span class="change-group__label" [class]="'change-group__label--' + section.kind.toLowerCase()">
@@ -81,7 +82,7 @@ interface ReleaseView {
       </mat-dialog-content>
 
       <mat-dialog-actions class="changelog__actions">
-        <button class="btn btn--primary" type="button" mat-dialog-close>Close</button>
+        <button class="btn btn--primary" type="button" mat-dialog-close>{{ 'Close' | t }}</button>
       </mat-dialog-actions>
     </div>
   `,

@@ -10,6 +10,7 @@ import { UserRole, UserService, UserSummary } from '../../core/services/user-ser
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
 import { Person, PersonSearch } from '../shared/person-search/person-search';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SEARCH_LENGTH = 2;
@@ -25,7 +26,8 @@ const MIN_SEARCH_LENGTH = 2;
     MatIconButton,
     MatListModule,
     LoadingBar,
-    PersonSearch
+    PersonSearch,
+    TranslatePipe
   ],
   templateUrl: './course-teachers.html',
   styleUrl: './course-teachers.scss'

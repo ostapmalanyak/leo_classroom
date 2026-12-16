@@ -29,7 +29,8 @@ re-applies permissions.
 | `forgejo_db_password` | forgejo, forgejo-db, backup | `forgejo-db` Postgres password |
 | `Forgejo__AdminToken` | backend | Forgejo admin API token **and** git service token (HTTPS basic) |
 | `Forgejo__WebhookSecret` | backend | HMAC shared secret for Forgejo → backend webhooks |
-| `Keycloak__ForgejoClientSecret` | forgejo | Forgejo's confidential Keycloak OIDC client secret |
+| `Keycloak__ForgejoClientSecret` | forgejo, oauth2-proxy, caddy | Forgejo's confidential Keycloak OIDC client secret; caddy only checks whether it is still a placeholder |
+| `oauth2_proxy_config` | oauth2-proxy | oauth2-proxy's own config file, holding its cookie secret |
 | `Ldap__BindPassword` | backend | LDAP bind DN password (nightly sync) |
 | `Smtp__Password` (optional) | backend | SMTP system-account password (omit for anonymous relay) |
 | `DataProtection__MasterKey` | backend | Tier-2 AES-GCM master key (base64) for encrypted columns |
@@ -49,7 +50,10 @@ service(s) so the new file is read: `podman compose up -d --force-recreate <serv
   the secret file (and `ConnectionStrings__Postgres`), restart the DB + its consumers.
 - **`Forgejo__AdminToken`**: mint a new Forgejo admin token, update the secret, restart the backend.
 - **`Forgejo__WebhookSecret`**: update the secret and the webhook definitions in Forgejo together, restart backend.
-- **`Keycloak__ForgejoClientSecret`**: rotate in Keycloak, update the secret, restart Forgejo.
+- **`Keycloak__ForgejoClientSecret`**: rotate in Keycloak, update the secret, restart Forgejo and caddy (caddy
+  re-reads it to decide between Keycloak SSO and Forgejo's own login).
+- **`oauth2_proxy_config`**: replace the cookie secret, restart oauth2-proxy; every browser session is signed
+  out.
 - **`Ldap__BindPassword` / `Smtp__Password` / `backup_offsite_credentials` / `restic_password`**: update at
   the source, replace the secret, restart the consumer (backend or backup).
 - **`DataProtection__MasterKey`** (the only heavy rotation): generate a new key, **re-encrypt all Tier-2 rows**

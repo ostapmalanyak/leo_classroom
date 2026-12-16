@@ -21,9 +21,10 @@ REQUIRED=(
   backend_db_password
   forgejo_db_password
   oauth2_proxy_config
-  Keycloak__ForgejoClientSecret
 )
+# May be empty: without a real secret Caddy keeps Forgejo's own login form (see select-auth.sh).
 OPTIONAL=(
+  Keycloak__ForgejoClientSecret
   Ldap__BindPassword
   Smtp__Password
   restic_password
@@ -44,7 +45,8 @@ scaffold() {
   # oauth2-proxy needs exactly 16, 24 or 32 bytes: 32 hex characters is 32 bytes.
   # The file is oauth2-proxy's config (see compose.yaml), holding only that secret.
   [ -f "$SECRETS_DIR/oauth2_proxy_config" ] || write oauth2_proxy_config "cookie_secret = \"$(openssl rand -hex 16)\""
-  # Issued by the Keycloak administrator for the Forgejo login client - see DEPLOY.md step 7.
+  # Issued by the Keycloak administrator for the Forgejo login client. The placeholder keeps Forgejo's
+  # own login form; DEPLOY.md step 7 explains the SSO path.
   [ -f "$SECRETS_DIR/Keycloak__ForgejoClientSecret" ] || write Keycloak__ForgejoClientSecret "REPLACE_ME_FROM_KEYCLOAK"
   # A placeholder until Forgejo exists to mint a real one - see DEPLOY.md step 6. It is NOT a working token.
   [ -f "$SECRETS_DIR/Forgejo__AdminToken" ]       || write Forgejo__AdminToken "REPLACE_ME_AFTER_FORGEJO_STARTS"

@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { CourseIcon } from '../../../shared/course-icon/course-icon';
+import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 
 /** One course a new assignment could belong to. */
 export interface ChooseCourseEntry {
@@ -21,7 +22,7 @@ export interface ChooseCourseDialogData {
  */
 @Component({
   selector: 'app-choose-course-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatIcon, CourseIcon],
+  imports: [MatButtonModule, MatDialogModule, MatIcon, CourseIcon, TranslatePipe],
   templateUrl: './choose-course-dialog.html',
   styleUrl: './choose-course-dialog.scss'
 })

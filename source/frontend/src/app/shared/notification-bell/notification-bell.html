@@ -7,7 +7,7 @@
 
 <mat-menu #menu="matMenu" class="notification-menu">
   @if (listed().length === 0) {
-    <div class="notification-menu__empty">Nothing closes soon.</div>
+    <div class="notification-menu__empty">{{ 'Nothing closes soon.' | t }}</div>
   } @else {
     @for (item of listed(); track item.id) {
       <a mat-menu-item class="notification-menu__item" [routerLink]="item.route">

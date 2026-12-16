@@ -5,6 +5,8 @@ import { MatIcon } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { CourseIcon } from '../course-icon/course-icon';
 import { LoadingBar } from '../loading-bar/loading-bar';
+import { translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /**
  * Everything the delete dialog can be told. Only `message` is required; the rest falls back to a plain
@@ -42,12 +44,12 @@ export interface ConfirmDeleteDialogData {
  */
 @Component({
   selector: 'app-confirm-delete-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatIcon, LoadingBar, CourseIcon],
+  imports: [MatButtonModule, MatDialogModule, MatIcon, LoadingBar, CourseIcon, TranslatePipe],
   template: `
     <div class="confirm-delete loading-edge">
       <!-- A dialog covers the page and its bar, so its own wait runs along its top edge. -->
       @if (data.action) {
-        <app-loading-bar variant="edge" [loading]="busy()" [message]="data.busyMessage ?? 'Deleting'" />
+        <app-loading-bar variant="edge" [loading]="busy()" [message]="(data.busyMessage ?? 'Deleting') | t" />
       }
       <header class="confirm-delete__head">
         @if (data.course; as course) {
@@ -58,23 +60,23 @@ export interface ConfirmDeleteDialogData {
 
       <mat-dialog-content class="confirm-delete__body">
         @for (paragraph of paragraphs(); track $index) {
-          <p>{{ paragraph }}</p>
+          <p>{{ paragraph | t }}</p>
         }
         @if (error()) {
-          <p class="confirm-delete__error" role="alert">{{ error() }}</p>
+          <p class="confirm-delete__error" role="alert">{{ error() | t }}</p>
         }
       </mat-dialog-content>
 
       <mat-dialog-actions class="confirm-delete__actions">
         <button class="btn confirm-delete__cancel" type="button" [disabled]="busy()" (click)="cancel()">
-          {{ data.cancelLabel ?? 'Cancel' }}
+          {{ (data.cancelLabel ?? 'Cancel') | t }}
         </button>
         <button class="btn btn--danger confirm-delete__confirm" type="button"
                 [disabled]="busy()" (click)="confirm()">
           @if (icon(); as name) {
             <mat-icon aria-hidden="true">{{ name }}</mat-icon>
           }
-          <span>{{ busy() ? (data.busyLabel ?? 'Deleting…') : (data.confirmLabel ?? 'Delete') }}</span>
+          <span>{{ (busy() ? (data.busyLabel ?? 'Deleting…') : (data.confirmLabel ?? 'Delete')) | t }}</span>
         </button>
       </mat-dialog-actions>
     </div>
@@ -89,7 +91,7 @@ export class ConfirmDeleteDialog {
   protected readonly error = signal('');
 
   protected readonly heading = computed(() =>
-    this.data.heading ?? (this.data.name ? `Delete “${this.data.name}”` : 'Delete?'));
+    this.data.heading ? translate(this.data.heading) : (this.data.name ? translate('Delete “{{name}}”', { name: this.data.name }) : translate('Delete?')));
   protected readonly paragraphs = computed(() =>
     typeof this.data.message === 'string' ? [this.data.message] : this.data.message);
   protected readonly icon = computed(() => this.data.icon === undefined ? 'delete' : this.data.icon);
