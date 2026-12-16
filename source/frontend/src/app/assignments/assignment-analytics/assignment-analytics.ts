@@ -1,4 +1,4 @@
-import { Component, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { MatCardModule } from '@angular/material/card';
@@ -19,17 +19,23 @@ export class AssignmentAnalytics implements OnInit {
 
   protected readonly timestampLabel = timestampLabel;
 
-  public readonly acceptanceId: InputSignal<string> = input.required<string>();
+  public readonly id: InputSignal<string> = input.required<string>();
+  public readonly acceptanceId: InputSignal<string | undefined> = input<string>();
+
+  /** The student's own route names no acceptance; the backend looks theirs up. */
+  protected readonly own = computed(() => this.acceptanceId() === undefined);
 
   protected readonly analytics: WritableSignal<CommitAnalytics | null> = signal(null);
   protected readonly loading: WritableSignal<boolean> = signal(false);
 
   public async ngOnInit(): Promise<void> {
     this.loading.set(true);
-    const result = await this.service.getAnalytics(Number(this.acceptanceId()));
+    const result = this.own()
+      ? await this.service.getOwnCommits(Number(this.id()))
+      : await this.service.getAnalytics(Number(this.acceptanceId()));
     this.loading.set(false);
     if (result === 'forbidden' || result === null) {
-      this.snackbar.show('Could not load analytics');
+      this.snackbar.show(this.own() ? 'Could not load your commits' : 'Could not load analytics');
 
       return;
     }
