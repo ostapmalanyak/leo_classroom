@@ -134,8 +134,10 @@ export class Account implements OnInit {
     return base;
   });
 
-  /** The section the reader picked. The rail marks it until another is picked. */
+  /** The section in view, or the one just picked in the rail while the page scrolls to it. */
   protected readonly active = signal('profile');
+  /** While a picked section scrolls into view, the sections it passes must not take the mark. */
+  private followingPick = false;
 
   /** Everyone a teacher can punish, as the backend last reported them. */
   protected readonly targets = signal<PrankTarget[]>([]);
@@ -191,6 +193,7 @@ export class Account implements OnInit {
   });
 
   public async ngOnInit(): Promise<void> {
+    this.followScroll();
     this.loading.set(true);
     try {
       await this.meService.load();
@@ -336,7 +339,42 @@ export class Account implements OnInit {
 
   protected goTo(id: string): void {
     this.active.set(id);
+    this.followingPick = true;
+    // scrollend does not fire when nothing had to move, and not in every browser
+    setTimeout(() => this.followingPick = false, 1000);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** Marks the section in view while the reader scrolls: the last one whose top passed the upper third. */
+  private followScroll(): void {
+    const scroller = document.querySelector<HTMLElement>('.shell-content');
+    if (scroller === null) {
+      return;
+    }
+
+    const onScroll = (): void => {
+      if (this.followingPick) {
+        return;
+      }
+      const ids = this.sections().map(section => section.id);
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
+        this.active.set(ids[ids.length - 1]);
+
+        return;
+      }
+      const line = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
+      const passed = ids.filter(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line);
+      this.active.set(passed.at(-1) ?? ids[0]);
+    };
+    const onScrollEnd = (): void => {
+      this.followingPick = false;
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scrollend', onScrollEnd);
+    this.destroyRef.onDestroy(() => {
+      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scrollend', onScrollEnd);
+    });
   }
 
   protected async reset(): Promise<void> {
