@@ -5,12 +5,19 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
-## [1.5.0] - 2026-12-15
+## [1.5.0] - 2026-12-16
 
 ### Everyone
 
 #### Added
 - See assignment deadlines in monthly and dashboard calendars.
+
+## [1.4.1] - 2026-12-15
+
+### Teachers
+
+#### Changed
+- New assignments start with the title field focused.
 
 ## [1.4.0] - 2026-12-12
 
