@@ -103,6 +103,7 @@ export class AppShell {
     // Pages load lazily the first time they are opened, so the global bar covers that wait as well.
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
       if (event instanceof NavigationStart) {
+        this.loading.resetDelay();
         this.endNavigation?.();
         this.endNavigation = this.loading.begin();
       } else if (event instanceof NavigationEnd || event instanceof NavigationCancel
