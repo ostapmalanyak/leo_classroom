@@ -5,13 +5,6 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
-## [1.5.1] - 2026-12-16
-
-### Everyone
-
-#### Changed
-- Revised multiple-choice lists: each option shows a checkbox.
-
 ## [1.5.0] - 2026-12-16
 
 ### Everyone
