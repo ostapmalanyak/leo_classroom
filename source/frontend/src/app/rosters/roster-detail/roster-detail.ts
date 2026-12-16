@@ -10,6 +10,7 @@ import { UserRole, UserService, UserSummary } from '../../../core/services/user-
 import { Person, PersonSearch } from '../../shared/person-search/person-search';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { ConfirmDeleteService } from '../../shared/confirm-delete-dialog/confirm-delete-dialog';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SEARCH_LENGTH = 2;
@@ -24,7 +25,8 @@ const MIN_SEARCH_LENGTH = 2;
     MatInput,
     MatIcon,
     LoadingBar,
-    PersonSearch
+    PersonSearch,
+    TranslatePipe
   ],
   templateUrl: './roster-detail.html',
   styleUrl: './roster-detail.scss'

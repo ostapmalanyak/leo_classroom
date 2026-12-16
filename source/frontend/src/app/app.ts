@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, DestroyRef, effect, inject } from '@angular/core';
 import { AppShell } from './shell/app-shell/app-shell';
 import { PublicLanding } from './public/public-landing/public-landing';
 import { SessionService } from '../core/auth/session-service';
@@ -16,13 +16,36 @@ export class App {
 
   private readonly me = inject(MeService);
   private readonly prank = inject(PrankService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public constructor() {
-    // One class on <html> switches every rule of the deliberately broken interface on. It comes from the
-    // account row for a punished user, or from a teacher's local preview, which is never sent anywhere.
+    // Applies the server-delivered prank stylesheet when the account is punished (enforced & guarded)
+    // or when a teacher toggles their local preview.
     effect(() => {
-      const ugly = this.prank.preview() || this.me.value()?.uglyUi === true;
-      document.documentElement.classList.toggle('ugly-ui', ugly);
+      const account = this.me.value();
+      const enforced = account?.uglyUi === true;
+      const preview = account?.canPrank === true && this.prank.preview();
+      void this.prank.syncUi(enforced || preview, enforced);
+    });
+
+    // Periodically re-sync with /api/me so a teacher turning prank mode on or off takes effect
+    // without requiring a manual page reload.
+    const pollId = window.setInterval(() => {
+      if (this.me.value() !== null && document.visibilityState === 'visible') {
+        void this.me.reload();
+      }
+    }, 30_000);
+
+    const onVisibility = (): void => {
+      if (this.me.value() !== null && document.visibilityState === 'visible') {
+        void this.me.reload();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    this.destroyRef.onDestroy(() => {
+      window.clearInterval(pollId);
+      document.removeEventListener('visibilitychange', onVisibility);
     });
   }
 }

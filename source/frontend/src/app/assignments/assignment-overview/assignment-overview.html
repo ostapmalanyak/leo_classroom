@@ -1,28 +1,28 @@
 <div class="page-header overview-head">
   <div>
-    <h1>Assignments</h1>
-    <p class="overview-lead">Every assignment in your courses, by what needs you next.</p>
+    <h1>{{ 'Assignments' | t }}</h1>
+    <p class="overview-lead">{{ 'Every assignment in your courses, by what needs you next.' | t }}</p>
   </div>
 </div>
 
 <div class="overview-controls">
-  <nav class="tabs overview-tabs" aria-label="Assignment states">
+  <nav class="tabs overview-tabs" [attr.aria-label]="'Assignment states' | t">
     @for (tab of tabs; track tab.id) {
       <button type="button" class="tabs__item"
               [class.is-active]="filter() === tab.id"
               [attr.aria-pressed]="filter() === tab.id"
               (click)="select(tab.id)">
-        {{ tab.label }}
+        {{ tab.label | t }}
         <span class="overview-tabs__count">{{ count(tab.id) }}</span>
       </button>
     }
   </nav>
 
   @if (!loading() && courses().length > 1) {
-    <div class="overview-picker" role="group" aria-label="Filter by course">
+    <div class="overview-picker" role="group" [attr.aria-label]="'Filter by course' | t">
       @if (chosen().length > 0) {
         <button type="button" class="overview-picker__summary"
-                title="Show every course again"
+                [title]="'Show every course again' | t"
                 (click)="clearCourses()">
           {{ courseSummary() }}
         </button>
@@ -31,8 +31,8 @@
       <button type="button" class="overview-picker__more"
               [class.is-active]="chosen().length > 0"
               [matMenuTriggerFor]="courseMenu"
-              [attr.aria-label]="'Course filter: ' + courseSummary()"
-              [attr.title]="'Course filter: ' + courseSummary()">
+              [attr.aria-label]="'Course filter: {{summary}}' | t: { summary: courseSummary() }"
+              [attr.title]="'Course filter: {{summary}}' | t: { summary: courseSummary() }">
         <mat-icon>more_horiz</mat-icon>
       </button>
 
@@ -50,12 +50,10 @@
   }
 </div>
 
-@if (loading()) {
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-}
+<app-loading-bar [loading]="loading()" />
 
 @if (!loading() && sections().length === 0) {
-  <app-empty-state [message]="emptyMessage()" icon="task_alt" />
+  <app-empty-state [message]="emptyMessage() | t" icon="task_alt" />
 } @else {
   @for (section of sections(); track section.id) {
     <section class="overview-course">
@@ -71,7 +69,7 @@
             <span class="next-row__text">
               <strong>{{ row.title }}</strong>
               @if (row.waiting > 0) {
-                <span class="next-row__course">{{ row.waiting }} waiting for review</span>
+                <span class="next-row__course">{{ '{{count}} waiting for review' | t: { count: row.waiting } }}</span>
               }
             </span>
 
@@ -79,7 +77,7 @@
                   [class]="'pill pill--due due--' + row.urgency"
                   [attr.title]="row.due">{{ row.due }}</span>
 
-            <a class="btn btn--secondary" [routerLink]="target(row)">{{ action(row) }}</a>
+            <a class="btn btn--secondary" [routerLink]="target(row)">{{ action(row) | t }}</a>
           </li>
         }
       </ul>

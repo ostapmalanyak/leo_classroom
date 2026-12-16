@@ -3,51 +3,51 @@
 @if (course(); as c) {
   <div class="settings">
     <section class="settings-section">
-      <h2 class="section-heading">General</h2>
+      <h2 class="section-heading">{{ 'General' | t }}</h2>
       <mat-form-field class="full-width">
-        <mat-label>Course title</mat-label>
+        <mat-label>{{ 'Course title' | t }}</mat-label>
         <input matInput [ngModel]="title()" (ngModelChange)="title.set($event)">
       </mat-form-field>
     </section>
 
     <section class="settings-section">
-      <h2 class="section-heading">Access</h2>
+      <h2 class="section-heading">{{ 'Access' | t }}</h2>
 
       <div class="setting-row">
         <div class="setting-row__text">
-          <span class="setting-row__label">Read-only</span>
-          <span class="setting-row__hint">Lock the course against further changes.</span>
+          <span class="setting-row__label">{{ 'Read-only' | t }}</span>
+          <span class="setting-row__hint">{{ 'Lock the course against further changes.' | t }}</span>
         </div>
         <mat-slide-toggle [ngModel]="isReadOnly()" (ngModelChange)="isReadOnly.set($event)"
-                          aria-label="Read-only"></mat-slide-toggle>
+                          [attr.aria-label]="'Read-only' | t"></mat-slide-toggle>
       </div>
 
       <div class="setting-row">
         <div class="setting-row__text">
-          <span class="setting-row__label">Students retain access</span>
-          <span class="setting-row__hint">Students keep access to their work after the course ends.</span>
+          <span class="setting-row__label">{{ 'Students retain access' | t }}</span>
+          <span class="setting-row__hint">{{ 'Students keep access to their work after the course ends.' | t }}</span>
         </div>
         <mat-slide-toggle [ngModel]="studentsRetainAccess()" (ngModelChange)="studentsRetainAccess.set($event)"
-                          aria-label="Students retain access"></mat-slide-toggle>
+                          [attr.aria-label]="'Students retain access' | t"></mat-slide-toggle>
       </div>
     </section>
 
     <section class="settings-section">
-      <h2 class="section-heading">Details</h2>
+      <h2 class="section-heading">{{ 'Details' | t }}</h2>
       <dl class="settings-meta">
-        <dt>Roster ID</dt>
+        <dt>{{ 'Roster ID' | t }}</dt>
         <dd>{{ c.rosterId }}</dd>
-        <dt>Owner ID</dt>
+        <dt>{{ 'Owner ID' | t }}</dt>
         <dd>{{ c.ownerId }}</dd>
       </dl>
     </section>
 
     <div class="settings-actions">
-      <button mat-stroked-button color="warn" (click)="handleDeleteClicked()">Delete course</button>
+      <button mat-stroked-button color="warn" (click)="handleDeleteClicked()">{{ 'Delete course' | t }}</button>
       <button mat-flat-button color="primary" [disabled]="saving()" (click)="handleSaveClicked()">
-        {{ saving() ? 'Saving…' : 'Save changes' }}
+        {{ (saving() ? 'Saving…' : 'Save changes') | t }}
       </button>
-      <app-loading-bar [loading]="saving()" message="Saving the course" />
+      <app-loading-bar [loading]="saving()" [message]="'Saving the course' | t" />
     </div>
   </div>
 }

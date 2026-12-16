@@ -1,4 +1,4 @@
-<app-loading-bar [loading]="loading()" label="Loading the submissions" />
+<app-loading-bar [loading]="loading()" [label]="'Loading the submissions' | t" />
 
 <!-- Hidden, not removed, until the first load is done: the counts read "0 of 0 accepted" until the students
      are known, and everything appears at once instead. -->
@@ -15,22 +15,22 @@
     <div class="head__actions">
       <button type="button" class="btn btn--secondary" (click)="copyLink()">
         <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'link' }}</mat-icon>
-        {{ copied() ? 'Copied' : 'Copy student link' }}
+        {{ (copied() ? 'Copied' : 'Copy student link') | t }}
       </button>
 
-      <button type="button" class="btn btn--icon" [matMenuTriggerFor]="moreMenu" aria-label="More actions">
+      <button type="button" class="btn btn--icon" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'More actions' | t">
         <mat-icon aria-hidden="true">more_horiz</mat-icon>
       </button>
       <mat-menu #moreMenu="matMenu">
-        <button type="button" mat-menu-item (click)="handleDownloadAllClicked()">Download all</button>
-        <button type="button" mat-menu-item (click)="handleEditClicked()">Edit assignment</button>
+        <button type="button" mat-menu-item (click)="handleDownloadAllClicked()">{{ 'Download all' | t }}</button>
+        <button type="button" mat-menu-item (click)="handleEditClicked()">{{ 'Edit assignment' | t }}</button>
         <!-- a copy would be born expired, so the server refuses it -->
         <button type="button" mat-menu-item [disabled]="deadlinePassed() || sharing()" (click)="handleShareClicked()">
-          {{ deadlinePassed() ? 'Share (deadline has passed)' : sharing() ? 'Sharing…' : 'Share to other courses' }}
+          {{ (deadlinePassed() ? 'Share (deadline has passed)' : sharing() ? 'Sharing…' : 'Share to other courses') | t }}
         </button>
       </mat-menu>
     </div>
-    <app-loading-bar [loading]="sharing()" message="Sharing the assignment to other courses" />
+    <app-loading-bar [loading]="sharing()" [message]="'Sharing the assignment to other courses' | t" />
   </header>
 
   @if (deadline(); as due) {
@@ -44,23 +44,38 @@
       @if (nothingAccepted()) {
         <section class="empty">
           <mat-icon aria-hidden="true">group_off</mat-icon>
-          <p class="empty__text">No one has accepted yet</p>
+          <p class="empty__text">{{ 'No one has accepted yet' | t }}</p>
           <button type="button" class="btn btn--primary" (click)="copyLink()">
             <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'link' }}</mat-icon>
-            {{ copied() ? 'Copied' : 'Copy student link' }}
+            {{ (copied() ? 'Copied' : 'Copy student link') | t }}
           </button>
         </section>
       } @else {
-        <p class="summary">
-          <span class="summary__count">{{ acceptedCount() }} of {{ totalCount() }}</span>
-          <span class="summary__label">accepted</span>
-          <span class="summary__dot" aria-hidden="true">·</span>
-          <span class="summary__review">{{ toReviewCount() }} to review</span>
-          @if (lateCount() > 0) {
+        <div class="summary-bar">
+          <p class="summary">
+            <span class="summary__count">{{ '{{accepted}} of {{total}} accepted' | t: { accepted: acceptedCount(), total: totalCount() } }}</span>
             <span class="summary__dot" aria-hidden="true">·</span>
-            <span class="summary__late">{{ lateCount() }} late</span>
-          }
-        </p>
+            <span class="summary__review">{{ '{{count}} to review' | t: { count: toReviewCount() } }}</span>
+            @if (lateCount() > 0) {
+              <span class="summary__dot" aria-hidden="true">·</span>
+              <span class="summary__late">{{ '{{count}} late' | t: { count: lateCount() } }}</span>
+            }
+          </p>
+
+          <button type="button" class="btn btn--secondary sort-btn" [matMenuTriggerFor]="sortMenu"
+                  [attr.aria-label]="'Sort by' | t">
+            <mat-icon aria-hidden="true">sort</mat-icon>
+            {{ activeSortLabel() | t }}
+          </button>
+          <mat-menu #sortMenu="matMenu">
+            @for (option of sortOptions; track option.value) {
+              <button type="button" mat-menu-item (click)="setSort(option.value)">
+                <mat-icon aria-hidden="true">{{ sortBy() === option.value ? 'check' : '' }}</mat-icon>
+                <span>{{ option.label | t }}</span>
+              </button>
+            }
+          </mat-menu>
+        </div>
 
         <app-git-login-step audience="teacher" [collapsible]="true" />
 
@@ -83,7 +98,7 @@
               @if (row.lateCommits !== null && row.lateCommits > 0) {
                 <span class="pill pill--accent">
                   <mat-icon aria-hidden="true">hourglass_bottom</mat-icon>
-                  {{ row.lateCommits }} late
+                  {{ '{{count}} late' | t: { count: row.lateCommits } }}
                 </span>
               }
 
@@ -92,7 +107,7 @@
                   @if (badge.icon) {
                     <mat-icon aria-hidden="true">{{ badge.icon }}</mat-icon>
                   }
-                  {{ badge.label }}
+                  {{ badge.label | t }}
                 </span>
               }
 
@@ -100,22 +115,22 @@
                 <button type="button" class="btn btn--primary row__action"
                         [disabled]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
                         (click)="runAction(row)">
-                  {{ row.acceptanceId !== null && openingPr() === row.acceptanceId ? 'Opening…' : action.label }}
+                  {{ (row.acceptanceId !== null && openingPr() === row.acceptanceId ? 'Opening…' : action.label) | t }}
                 </button>
               }
               <app-loading-bar [loading]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
-                               message="Opening the review pull request" />
+                               [message]="'Opening the review pull request' | t" />
 
               <button type="button" class="btn btn--icon" [matMenuTriggerFor]="rowMenu"
-                      [attr.aria-label]="'More actions for ' + row.name">
+                      [attr.aria-label]="'More actions' | t">
                 <mat-icon aria-hidden="true">more_horiz</mat-icon>
               </button>
               <mat-menu #rowMenu="matMenu">
                 <button type="button" mat-menu-item [disabled]="row.repoUrl === null" (click)="openRepository(row)">
-                  Open repository
+                  {{ 'Open repository' | t }}
                 </button>
                 <button type="button" mat-menu-item [disabled]="row.acceptanceId === null" (click)="viewAnalytics(row)">
-                  Commits &amp; analytics
+                  {{ 'Commits & analytics' | t }}
                 </button>
               </mat-menu>
             </li>
@@ -124,7 +139,7 @@
 
         <section class="pending">
           @if (everyoneAccepted()) {
-            <p class="pending__done">Everyone has accepted the homework.</p>
+            <p class="pending__done">{{ 'Everyone has accepted the homework.' | t }}</p>
           } @else {
             <button type="button" class="pending__toggle" (click)="togglePending()"
                     [attr.aria-expanded]="pendingOpen()">
@@ -139,16 +154,16 @@
                 }
               </span>
 
-              <span class="pending__text">{{ pendingRows().length }} haven't accepted yet</span>
+              <span class="pending__text">{{ "{{count}} haven't accepted yet" | t: { count: pendingRows().length } }}</span>
             </button>
 
             @if (isHard() && deadlinePassed()) {
               <span class="chip chip--danger">
                 <mat-icon aria-hidden="true">lock</mat-icon>
-                Locked
+                {{ 'Locked' | t }}
               </span>
             } @else {
-              <button type="button" class="btn btn--secondary" (click)="remindAll()">Remind all</button>
+              <button type="button" class="btn btn--secondary" (click)="remindAll()">{{ 'Remind all' | t }}</button>
             }
 
             @if (pendingOpen()) {
@@ -172,19 +187,22 @@
       }
     </div>
 
-    <aside class="columns__side" aria-label="Submission chart">
+    <aside class="columns__side" [attr.aria-label]="'Submission chart' | t">
       @if (totalCount() > 0) {
         <figure class="chart">
           <!-- a circle as wide as its radius twice over: each dash is one wedge, with its own tooltip -->
-          <svg class="chart__pie" viewBox="0 0 100 100" role="img" aria-label="Submission status pie chart">
+          <svg class="chart__pie" viewBox="0 0 100 100" role="img" [attr.aria-label]="'Submission status pie chart' | t">
             @for (slice of slices(); track slice.label) {
               @if (slice.count > 0) {
-                <circle cx="50" cy="50" r="25" fill="none" stroke-width="50" pathLength="100"
-                        [style.stroke]="slice.color"
-                        [attr.stroke-dasharray]="slice.share + ' ' + (100 - slice.share)"
-                        [attr.stroke-dashoffset]="-slice.start">
-                  <title>{{ slice.label }}: {{ slice.percent }}%</title>
-                </circle>
+                @if (slice.isFull) {
+                  <circle cx="50" cy="50" r="50" [style.fill]="slice.color">
+                    <title>{{ slice.label | t }}: {{ slice.percent }}%</title>
+                  </circle>
+                } @else {
+                  <path [attr.d]="slice.path" [style.fill]="slice.color">
+                    <title>{{ slice.label | t }}: {{ slice.percent }}%</title>
+                  </path>
+                }
               }
             }
           </svg>
@@ -193,14 +211,14 @@
               @for (slice of slices(); track slice.label) {
                 <li>
                   <span class="chart__swatch" [style.background]="slice.color" aria-hidden="true"></span>
-                  {{ slice.label }}: <strong>{{ slice.count }}</strong>
+                  {{ slice.label | t }}: <strong>{{ slice.count }}</strong>
                 </li>
               }
             </ul>
           </figcaption>
         </figure>
       } @else if (!loading()) {
-        <p class="pending__done">No students to chart yet.</p>
+        <p class="pending__done">{{ 'No students to chart yet.' | t }}</p>
       }
     </aside>
   </div>

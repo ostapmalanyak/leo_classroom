@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MeService } from '../../../core/services/me-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /**
  * The key carries a version on purpose: bumping it makes the notice come back for every
@@ -16,7 +17,7 @@ const HIDDEN_KEY = 'git-credentials-notice-v1-hidden';
  */
 @Component({
   selector: 'app-git-credentials-notice',
-  imports: [RouterLink, MatIcon],
+  imports: [RouterLink, MatIcon, TranslatePipe],
   templateUrl: './git-credentials-notice.html',
   styleUrl: './git-credentials-notice.scss'
 })

@@ -16,11 +16,26 @@ public static class LdapSyncEndpoints
         public void MapLdapSyncEndpoints()
         {
             var ldapSync = app.MapGroup("/api/admin/ldap-sync")
-                              .WithTags("Admin")
-                              .RequireAuthorization(AuthPolicies.RequireAdmin);
+                              .WithTags("Admin");
 
-            ldapSync.MapPost("/", TriggerLdapSyncAsync);
+            ldapSync.MapPost("/", TriggerLdapSyncAsync)
+                    .RequireAuthorization(AuthPolicies.RequireAdmin);
+
+            ldapSync.MapPost("/reset", ResetLdapSyncStatus)
+                    .RequireAuthorization(AuthPolicies.RequireAdmin);
+
+            ldapSync.MapGet("/status", GetLdapSyncStatus)
+                    .RequireAuthorization(AuthPolicies.RequireTeacher);
         }
+    }
+
+    private static Ok<LdapSyncStatus> GetLdapSyncStatus([FromServices] ILdapSyncStatusTracker statusTracker) =>
+        TypedResults.Ok(statusTracker.Current);
+
+    private static Ok<LdapSyncStatus> ResetLdapSyncStatus([FromServices] ILdapSyncStatusTracker statusTracker)
+    {
+        statusTracker.Reset();
+        return TypedResults.Ok(statusTracker.Current);
     }
 
     /// <remarks>

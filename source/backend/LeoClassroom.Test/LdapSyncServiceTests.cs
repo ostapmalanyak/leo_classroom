@@ -58,6 +58,7 @@ public sealed class LdapSyncServiceTests
             }),
             _provisioningCache,
             Substitute.For<IAuditLog>(),
+            Substitute.For<ILdapSyncStatusTracker>(),
             Substitute.For<ILogger<LdapSyncService>>());
     }
 

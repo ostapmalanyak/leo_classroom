@@ -56,12 +56,24 @@ h1 {
 }
 
 /* 3 — one sentence, with the accepted number carrying the weight */
+.summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-2);
   margin: 0;
+}
+
+.sort-btn {
+  flex: 0 0 auto;
 }
 
 .summary__count {
@@ -284,10 +296,10 @@ h1 {
 .chart__pie {
   inline-size: 14rem;
   aspect-ratio: 1;
-  transform: rotate(-90deg); /* the first wedge starts at twelve o'clock */
 }
 
-.chart__pie circle:hover {
+.chart__pie circle:hover,
+.chart__pie path:hover {
   opacity: 0.8;
 }
 

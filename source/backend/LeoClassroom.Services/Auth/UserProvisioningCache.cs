@@ -76,6 +76,11 @@ public interface IUserProvisioningCache
     ///     Records the given users exactly as they are currently stored
     /// </summary>
     public void Refresh(IEnumerable<ProvisionedUser> users);
+
+    /// <summary>
+    ///     Number of currently active users known to the backend
+    /// </summary>
+    public int ActiveCount { get; }
 }
 
 internal sealed class UserProvisioningCache(IClock clock, ILogger<UserProvisioningCache> logger)
@@ -93,6 +98,8 @@ internal sealed class UserProvisioningCache(IClock clock, ILogger<UserProvisioni
     private const int MaxEntries = 100_000;
 
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+
+    public int ActiveCount => _entries.Values.Count(e => e.State == ProvisioningState.Active);
 
     public ProvisioningState Lookup(ClaimUserData data)
     {

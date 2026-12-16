@@ -1,6 +1,7 @@
 import { Component, input, model, output } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /**
  * One person a picker can offer. Only what a row needs: where the person comes from is the caller's business.
@@ -25,7 +26,7 @@ export interface Person {
  */
 @Component({
   selector: 'app-person-search',
-  imports: [MatButton, MatIcon, MatIconButton],
+  imports: [MatButton, MatIcon, MatIconButton, TranslatePipe],
   templateUrl: './person-search.html',
   styleUrl: './person-search.scss'
 })

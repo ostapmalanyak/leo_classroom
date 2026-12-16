@@ -19,6 +19,7 @@
     <Compile Include="../../backend/LeoClassroom.Shared/Enums.cs" Link="Source/Enums.cs" />
     <Compile Include="../../backend/LeoClassroom.Shared/LdapDistinguishedName.cs" Link="Source/LdapDistinguishedName.cs" />
     <Compile Include="../../backend/LeoClassroom/Auth/AuthClaims.cs" Link="Source/AuthClaims.cs" />
+    <Compile Include="../../backend/LeoClassroom/Auth/RoleOverrideStore.cs" Link="Source/RoleOverrideStore.cs" />
     <Compile Include="../../backend/LeoClassroom/Auth/LeoRoleClaimsTransformation.cs" Link="Source/LeoRoleClaimsTransformation.cs" />
     <Compile Include="../../backend/LeoClassroom.Services/Forgejo/RepositoryFilePath.cs" Link="Source/RepositoryFilePath.cs" />
   </ItemGroup>

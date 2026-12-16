@@ -33,6 +33,13 @@ changelog".
 #### Added
 - See your own commits on an assignment, with changed files and late commits marked.
 
+## [1.2.1] - 2026-12-09
+
+### Everyone
+
+#### Fixed
+- Forgejo login works without additional Keycloak setup.
+
 ## [1.2.0] - 2026-12-03
 
 ### Everyone

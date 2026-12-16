@@ -7,10 +7,11 @@ import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { MoodleService } from '../../../core/services/moodle-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-moodle-settings',
-  imports: [FormsModule, MatSlideToggle, MatFormField, MatLabel, MatInput, MatButton, LoadingBar],
+  imports: [FormsModule, MatSlideToggle, MatFormField, MatLabel, MatInput, MatButton, LoadingBar, TranslatePipe],
   templateUrl: './moodle-settings.html',
   styleUrl: './moodle-settings.scss'
 })

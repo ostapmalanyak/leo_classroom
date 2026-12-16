@@ -4,42 +4,42 @@
 <app-git-login-strip route="/cli" />
 
 @if (stripSettled()) {
-  <h1 class="home-head">Hi, {{ firstName() }}</h1>
+  <h1 class="home-head">{{ 'Hi,' | t }} {{ firstName() }}</h1>
 
   <div class="teacher-grid">
     <div class="teacher-grid__main">
       <section aria-label="What you can do">
         <div class="action-grid">
-          <app-action-card icon="school" label="Go to Courses" description="Open, create or delete a course"
+          <app-action-card icon="school" [label]="'Go to Courses' | t" [description]="'Open, create or delete a course' | t"
                            [route]="['/my-courses']" [primary]="true" />
-          <app-action-card icon="assignment" label="Create assignment" description="Give students a new task"
+          <app-action-card icon="assignment" [label]="'Create assignment' | t" [description]="'Give students a new task' | t"
                            (picked)="openChooseCourse()" />
-          <app-action-card icon="groups" label="My Rosters" description="Your class lists"
+          <app-action-card icon="groups" [label]="'My Rosters' | t" [description]="'Your class lists' | t"
                            (picked)="openMyRosters()" />
-          <app-action-card icon="terminal" label="Teacher CLI" description="Download the command line tool"
+          <app-action-card icon="terminal" [label]="'Teacher CLI' | t" [description]="'Download the command line tool' | t"
                            [route]="['/cli']" />
         </div>
       </section>
 
       <section class="teacher-tiles" aria-label="Overview">
-        <app-overview-tile [value]="courses().length" label="Courses" link="/my-courses" />
-        <app-overview-tile [value]="activeCount()" label="Active assignments" link="/assignments"
-                           hint="Assignments of your courses that have not closed yet" />
-        <app-overview-tile [value]="closingIn24h()" label="Close in 24 hours" link="/assignments"
+        <app-overview-tile [value]="courses().length" [label]="'Courses' | t" link="/my-courses" />
+        <app-overview-tile [value]="activeCount()" [label]="'Active assignments' | t" link="/assignments"
+                           [hint]="'Assignments of your courses that have not closed yet' | t" />
+        <app-overview-tile [value]="closingIn24h()" [label]="'Close in 24 hours' | t" link="/assignments"
                            [queryParams]="{ filter: 'closing' }" />
-        <app-overview-tile [value]="recentlyMissed()" label="To review" link="/assignments"
+        <app-overview-tile [value]="recentlyMissed()" [label]="'To review' | t" link="/assignments"
                            [queryParams]="{ filter: 'review' }"
-                           hint="Closed assignments with pushes nobody has read yet" />
+                           [hint]="'Closed assignments with pushes nobody has read yet' | t" />
       </section>
 
       <section>
-        <h2 class="teacher-section__head">Closing soon</h2>
+        <h2 class="teacher-section__head">{{ 'Closing soon' | t }}</h2>
         <app-closing-soon [items]="closing()" />
       </section>
 
       @if (pastDue().length > 0) {
         <section>
-          <h2 class="teacher-section__head">Past due</h2>
+          <h2 class="teacher-section__head">{{ 'Past due' | t }}</h2>
 
           <ul class="next-list">
             @for (entry of visiblePastDue(); track entry.id) {
@@ -58,17 +58,17 @@
                   {{ relative(entry.deadline) }}
                 </span>
 
-                <a class="btn btn--secondary" [routerLink]="['/assignments', entry.id, 'students']">Open</a>
+                <a class="btn btn--secondary" [routerLink]="['/assignments', entry.id, 'students']">{{ 'Open' | t }}</a>
               </li>
             }
           </ul>
 
           <div class="teacher-more-row">
             @if (pastDue().length > visiblePastDue().length) {
-              <button class="btn btn--secondary" type="button" (click)="showMorePastDue()">Load more</button>
+              <button class="btn btn--secondary" type="button" (click)="showMorePastDue()">{{ 'Load more' | t }}</button>
             }
             @if (visiblePastDue().length > 5) {
-              <button class="btn btn--secondary" type="button" (click)="showLessPastDue()">Load less</button>
+              <button class="btn btn--secondary" type="button" (click)="showLessPastDue()">{{ 'Load less' | t }}</button>
             }
           </div>
         </section>
@@ -85,11 +85,11 @@
             <h2>Forgejo</h2>
           </div>
 
-          <p class="panel__text">Student repos live here.</p>
+          <p class="panel__text">{{ 'Student repos live here.' | t }}</p>
 
           <div class="forgejo__actions">
             <a class="btn btn--primary" [href]="forgejoUrl" target="_blank" rel="noopener">
-              Open Forgejo<mat-icon aria-hidden="true">open_in_new</mat-icon>
+              {{ 'Open Forgejo' | t }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
             </a>
           </div>
         </mat-card-content>
