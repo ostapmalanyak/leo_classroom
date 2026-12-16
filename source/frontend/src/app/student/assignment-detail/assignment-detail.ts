@@ -4,6 +4,7 @@ import {
 import { Instant } from '@js-joda/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import {
   AssignmentInfo, AssignmentService, DeadlineKind, FeedbackState, Submission, SubmissionStatus
 } from '../../../core/services/assignment-service';
@@ -28,7 +29,7 @@ type CloneProtocol = 'https' | 'ssh';
  */
 @Component({
   selector: 'app-assignment-detail',
-  imports: [MatButton, MatIcon, LoadingBar, DeadlineTimeline, GitLoginStep, MarkdownView, TranslatePipe],
+  imports: [MatButton, MatIcon, RouterLink, LoadingBar, DeadlineTimeline, GitLoginStep, MarkdownView, TranslatePipe],
   templateUrl: './assignment-detail.html',
   styleUrl: './assignment-detail.scss'
 })
