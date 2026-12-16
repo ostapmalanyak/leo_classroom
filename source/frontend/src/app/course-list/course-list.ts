@@ -14,6 +14,7 @@ import { CourseTeacherService } from '../../core/services/course-teacher-service
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
 import { RosterOverview, RosterService } from '../../core/services/roster-service';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-course-list',
@@ -28,7 +29,8 @@ import { RosterOverview, RosterService } from '../../core/services/roster-servic
     MatSelect,
     MatOption,
     LoadingBar,
-    MatIcon
+    MatIcon,
+    TranslatePipe
   ],
   templateUrl: './course-list.html',
   styleUrl: './course-list.scss'

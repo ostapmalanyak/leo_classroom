@@ -28,6 +28,7 @@ import { NowService } from '../../../core/services/now-service';
 import { UserRole, UserService, UserSummary } from '../../../core/services/user-service';
 import { Role } from '../../../core/auth/roles';
 import { LessonManager } from './lesson-manager/lesson-manager';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import {
   AssignmentView,
   assignmentViewOf,
@@ -106,7 +107,7 @@ interface AssignmentSections {
   imports: [
     DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
     MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatTabsModule,
-    CourseDetail, CourseIcon, LoadingBar, LessonManager
+    CourseDetail, CourseIcon, LoadingBar, LessonManager, TranslatePipe
   ],
   templateUrl: './course-assignments.html',
   styleUrls: ['./course-assignments.scss', '../../my-courses/my-courses.scss']

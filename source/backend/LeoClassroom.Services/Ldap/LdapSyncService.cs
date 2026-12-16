@@ -30,6 +30,7 @@ internal sealed class LdapSyncService(
     IOptions<ForgejoSettings> forgejoSettings,
     IUserProvisioningCache provisioningCache,
     IAuditLog audit,
+    ILdapSyncStatusTracker statusTracker,
     ILogger<LdapSyncService> logger) : ILdapSyncService
 {
     private const string StudentRosterKey = "@role:Student";
@@ -37,21 +38,33 @@ internal sealed class LdapSyncService(
 
     public async ValueTask<SyncOutcome> RunAsync()
     {
-        OneOf<IReadOnlyCollection<LdapPerson>, LdapError> read = await directory.SearchPeopleAsync();
+        statusTracker.MarkStarted();
+        try
+        {
+            OneOf<IReadOnlyCollection<LdapPerson>, LdapError> read = await directory.SearchPeopleAsync();
 
-        return await read.Match(
-            people => SyncAsync(people),
-            error =>
-            {
-                logger.LogWarning(
-                    "LDAP read failed with ldapsearch exit code {ExitCode} and LDAP result code {ResultCode} " +
-                    "for {BaseDn} ({Reason}); skipping the entire sync",
-                    error.ExitCode, error.ResultCode, error.BaseDn, error.Reason);
+            SyncOutcome outcome = await read.Match(
+                people => SyncAsync(people),
+                error =>
+                {
+                    logger.LogWarning(
+                        "LDAP read failed with ldapsearch exit code {ExitCode} and LDAP result code {ResultCode} " +
+                        "for {BaseDn} ({Reason}); skipping the entire sync",
+                        error.ExitCode, error.ResultCode, error.BaseDn, error.Reason);
 
-                return ValueTask.FromResult(new SyncOutcome(
-                    0, 0, 0, 0, DestructivePassSkipped: true,
-                    LdapExitCode: error.ExitCode, LdapResultCode: error.ResultCode, LdapError: error.Reason));
-            });
+                    return ValueTask.FromResult(new SyncOutcome(
+                        0, 0, 0, 0, DestructivePassSkipped: true,
+                        LdapExitCode: error.ExitCode, LdapResultCode: error.ResultCode, LdapError: error.Reason));
+                });
+
+            statusTracker.MarkCompleted(outcome);
+            return outcome;
+        }
+        catch
+        {
+            statusTracker.MarkFailed();
+            throw;
+        }
     }
 
     private async ValueTask<SyncOutcome> SyncAsync(IReadOnlyCollection<LdapPerson> people)
@@ -66,6 +79,8 @@ internal sealed class LdapSyncService(
         int created = 0;
         int updated = 0;
         int reactivated = 0;
+        int processed = 0;
+        statusTracker.SetProgress(0, people.Count);
 
         foreach (LdapPerson person in people)
         {
@@ -93,6 +108,8 @@ internal sealed class LdapSyncService(
 
             ApplyPerson(user, person, now);
             await EnsureForgejoUserAsync(person);
+            processed++;
+            statusTracker.SetProgress(processed, people.Count);
         }
 
         (int softDeleted, bool skipped) = await ApplyGuardedSoftDeleteAsync(healthy, activeBefore, people, usersByStudentId);

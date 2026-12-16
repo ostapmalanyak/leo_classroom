@@ -1,12 +1,12 @@
 <div class="edit-shell">
   <header class="edit-head">
     <div class="edit-head__text">
-      <h1>{{ isEditMode() ? 'Edit assignment' : 'New assignment' }}</h1>
-      <p class="edit-head__sub">Four short steps, then the work is out.</p>
+      <h1>{{ (isEditMode() ? 'Edit assignment' : 'New assignment') | t }}</h1>
+      <p class="edit-head__sub">{{ 'Four short steps, then the work is out.' | t }}</p>
     </div>
 
     <div class="edit-head__actions">
-      <a class="btn btn--secondary" [routerLink]="backRoute">Cancel</a>
+      <a class="btn btn--secondary" [routerLink]="backRoute">{{ 'Cancel' | t }}</a>
     </div>
   </header>
 
@@ -23,30 +23,30 @@
               {{ index + 1 }}
             }
           </span>
-          <span class="stepper__name">{{ name }}</span>
+          <span class="stepper__name">{{ name | t }}</span>
         </button>
       </li>
     }
   </ol>
 
-  <app-loading-bar [loading]="loading()" label="Loading the assignment" />
+  <app-loading-bar [loading]="loading()" [label]="'Loading the assignment' | t" />
 
   <!-- hidden, not removed, while loading: the course picker and the filled-in fields arrive together -->
   <div class="edit-grid" [style.visibility]="loading() ? 'hidden' : null">
     <div class="edit-main">
       @if (step() === 0) {
         <section class="card-surface edit-card">
-          <h2 class="edit-card__title">Basics</h2>
+          <h2 class="edit-card__title">{{ 'Basics' | t }}</h2>
           <div class="help">
-            <button class="help__button" type="button" aria-label="Help: Basics" aria-describedby="help-basics">?</button>
-            <span class="help__tip" id="help-basics" role="tooltip">Give the assignment a clear title. Students see the description and hints on their assignment page; Markdown is supported.</span>
+            <button class="help__button" type="button" [attr.aria-label]="'Help: Basics' | t" aria-describedby="help-basics">?</button>
+            <span class="help__tip" id="help-basics" role="tooltip">{{ 'Give the assignment a clear title. Students see the description and hints on their assignment page; Markdown is supported.' | t }}</span>
           </div>
 
           <div class="field">
-            <label class="field__label" for="field-title">Title</label>
+            <label class="field__label" for="field-title">{{ 'Title' | t }}</label>
             <input id="field-title" class="input" type="text" [class.input--invalid]="titleError() !== null"
                    [attr.aria-invalid]="titleError() !== null" attr.maxlength="{{ maxTitleLength }}"
-                   placeholder="Week 3: Build a REST API" [value]="title()"
+                   [placeholder]="'Week 3: Build a REST API' | t" [value]="title()"
                    (input)="title.set($any($event.target).value)">
             <div class="field__foot">
               @if (titleError(); as error) {
@@ -70,35 +70,35 @@
       @if (step() === 1) {
         <section class="card-surface edit-card"
                  [class.edit-card--invalid]="repoError() !== null || archiveError() !== null">
-          <h2 class="edit-card__title">Starter</h2>
+          <h2 class="edit-card__title">{{ 'Starter' | t }}</h2>
           <div class="help">
-            <button class="help__button" type="button" aria-label="Help: Starter" aria-describedby="help-starter">?</button>
+            <button class="help__button" type="button" [attr.aria-label]="'Help: Starter' | t" aria-describedby="help-starter">?</button>
             <span class="help__tip" id="help-starter" role="tooltip">Where the students' starting code comes from. Download-only ZIP: the students get the file and no repository is made. Copy the starter: each student gets a private copy. Fork the starter: each student forks it. The two repository options take an existing repository link or a ZIP, and a ZIP builds a new starter repository first.</span>
           </div>
 
-          <div class="starter-grid" role="group" aria-label="Starter source">
+          <div class="starter-grid" role="group" [attr.aria-label]="'Starter source' | t">
             <button class="starter" type="button"
                     [class.is-active]="starterSource() === StarterSourceKind.DescriptionOnly"
                     (click)="setStarterSource(StarterSourceKind.DescriptionOnly)">
               <mat-icon aria-hidden="true">description</mat-icon>
-              <span>Description only</span>
+              <span>{{ 'Description only' | t }}</span>
             </button>
             <button class="starter" type="button" [class.is-active]="isCopyRepo()"
                     (click)="setStarterSource(StarterSourceKind.CopyRepo)">
               <mat-icon aria-hidden="true">content_copy</mat-icon>
-              <span>Copy the starter</span>
+              <span>{{ 'Copy the starter' | t }}</span>
             </button>
             <button class="starter" type="button" [class.is-active]="isArchive()"
                     [disabled]="isEditMode() && !archiveConfigured()"
                     [attr.title]="isEditMode() && !archiveConfigured() ? 'Choose an archive when creating the assignment' : null"
                     (click)="setStarterSource(StarterSourceKind.Archive)">
               <mat-icon aria-hidden="true">inventory_2</mat-icon>
-              <span>Download-only ZIP</span>
+              <span>{{ 'Download-only ZIP' | t }}</span>
             </button>
             <button class="starter" type="button" [class.is-active]="isForkRepo()"
                     (click)="setStarterSource(StarterSourceKind.ForkOwnRepo)">
               <mat-icon aria-hidden="true">fork_right</mat-icon>
-              <span>Fork the starter</span>
+              <span>{{ 'Fork the starter' | t }}</span>
             </button>
           </div>
 
@@ -136,10 +136,10 @@
                     </div>
                     <div class="slot__actions">
                       <button type="button" class="btn btn--secondary" (click)="fileInput.click()">
-                        {{ isArchive() ? 'Replace' : 'Change' }}
+                        {{ (isArchive() ? 'Replace' : 'Change') | t }}
                       </button>
                       <button type="button" class="btn btn--icon" (click)="removeStarter()"
-                              aria-label="Remove starter">
+                              [attr.aria-label]="'Remove starter' | t">
                         <mat-icon aria-hidden="true">close</mat-icon>
                       </button>
                     </div>
@@ -148,34 +148,34 @@
                   <div class="dropbar__row">
                     <mat-icon class="dropbar__icon" aria-hidden="true">{{ isArchive() ? 'folder_zip' : 'link' }}</mat-icon>
                     <input #linkInput class="dropbar__input" type="text" [readonly]="isArchive()"
-                           [placeholder]="starterPlaceholder()" [value]="starterRepoUrl()"
-                           [attr.aria-label]="starterPlaceholder()"
+                           [placeholder]="starterPlaceholder() | t" [value]="starterRepoUrl()"
+                           [attr.aria-label]="starterPlaceholder() | t"
                            (input)="onLinkInput($any($event.target).value)"
                            (keydown.enter)="resolveLink()">
-                    <button type="button" class="btn btn--secondary dropbar__browse" (click)="fileInput.click()">Browse</button>
+                    <button type="button" class="btn btn--secondary dropbar__browse" (click)="fileInput.click()">{{ 'Browse' | t }}</button>
                   </div>
                   <p class="dropbar__hint">
-                    {{ archiveUploading() ? 'Uploading and checking the ZIP…'
+                    {{ (archiveUploading() ? 'Uploading and checking the ZIP…'
                        : resolvingLink() ? 'Looking up the repository…'
                        : isArchive()
                        ? 'Drop the ZIP students will download. Up to 50 MB.'
                        : isForkRepo()
                        ? 'Paste the repository students fork, or drop a ZIP to build a new starter. Up to 50 MB.'
-                       : 'Paste the repository students copy, or drop a ZIP to build a new starter. Up to 50 MB.' }}
+                       : 'Paste the repository students copy, or drop a ZIP to build a new starter. Up to 50 MB.') | t }}
                   </p>
                 }
 
                 @if (dragging()) {
-                  <p class="dropbar__drop">Drop to upload</p>
+                  <p class="dropbar__drop">{{ 'Drop to upload' | t }}</p>
                 }
 
                 <app-loading-bar [loading]="archiveUploading() || resolvingLink()"
-                                 [message]="archiveUploading() ? 'Uploading and checking the ZIP' : 'Looking up the repository'" />
+                                 [message]="(archiveUploading() ? 'Uploading and checking the ZIP' : 'Looking up the repository') | t" />
 
                 @if (starterMessage(); as message) {
                   <p class="dropbar__error" role="status" aria-live="polite">
                     <span>{{ message }}</span>
-                    <button type="button" class="dropbar__retry" (click)="fileInput.click()">Try another file</button>
+                    <button type="button" class="dropbar__retry" (click)="fileInput.click()">{{ 'Try another file' | t }}</button>
                   </p>
                 }
               </div>
@@ -194,7 +194,7 @@
                     }
                   </div>
                   <button type="button" class="btn btn--secondary zip-preview__replace" (click)="fileInput.click()">
-                    Replace file
+                    {{ 'Replace file' | t }}
                   </button>
                 </header>
 
@@ -203,14 +203,14 @@
                   <span>{{ archiveChecks().join('. ') }}.</span>
                   <mat-slide-toggle class="zip-preview__icons compact-switch" labelPosition="before"
                                     [checked]="useDefaultIcons()"
-                                    (change)="setDefaultIcons($event.checked)">Use default icons</mat-slide-toggle>
+                                    (change)="setDefaultIcons($event.checked)">{{ 'Use default icons' | t }}</mat-slide-toggle>
                 </div>
 
                 <div class="zip-box">
                   <div class="zip-box__top">
-                    <span>Contents</span>
+                    <span>{{ 'Contents' | t }}</span>
                     <button type="button" class="zip-box__action" (click)="toggleAllFolders()">
-                      {{ everythingCollapsed() ? 'Expand all' : 'Collapse all' }}
+                      {{ (everythingCollapsed() ? 'Expand all' : 'Collapse all') | t }}
                     </button>
                   </div>
 
@@ -268,7 +268,7 @@
                 <label class="zip-preview__confirm">
                   <input type="checkbox" [checked]="archiveConfirmed()"
                          (change)="archiveConfirmed.set($any($event.target).checked)">
-                  <span>I checked the contents and this is the correct starter</span>
+                  <span>{{ 'I checked the contents and this is the correct starter' | t }}</span>
                 </label>
               </section>
             }
@@ -282,19 +282,19 @@
 
       @if (step() === 2) {
         <section class="card-surface edit-card" [class.edit-card--invalid]="deadlineError() !== null">
-          <h2 class="edit-card__title">Deadline</h2>
+          <h2 class="edit-card__title">{{ 'Deadline' | t }}</h2>
           <div class="help">
-            <button class="help__button" type="button" aria-label="Help: Deadline" aria-describedby="help-deadline">?</button>
-            <span class="help__tip" id="help-deadline" role="tooltip">A soft deadline is informational only. A hard deadline takes away students' write access when it passes. Times are in your local time zone.</span>
+            <button class="help__button" type="button" [attr.aria-label]="'Help: Deadline' | t" aria-describedby="help-deadline">?</button>
+            <span class="help__tip" id="help-deadline" role="tooltip">{{ "A soft deadline is informational only. A hard deadline takes away students' write access when it passes. Times are in your local time zone." | t }}</span>
           </div>
 
-          <div class="deadline-cards" role="radiogroup" aria-label="Deadline kind">
+          <div class="deadline-cards" role="radiogroup" [attr.aria-label]="'Deadline kind' | t">
             <button type="button" class="deadline-card" role="radio"
                     [attr.aria-checked]="deadlineKind() === DeadlineKind.None"
                     [class.is-active]="deadlineKind() === DeadlineKind.None"
                     (click)="setDeadlineKind(DeadlineKind.None)">
-              <span class="deadline-card__title">No deadline</span>
-              <span class="deadline-card__text">Work is accepted at any time.</span>
+              <span class="deadline-card__title">{{ 'No deadline' | t }}</span>
+              <span class="deadline-card__text">{{ 'Work is accepted at any time.' | t }}</span>
             </button>
 
             <button type="button" class="deadline-card" role="radio"
@@ -303,9 +303,9 @@
                     (click)="setDeadlineKind(DeadlineKind.Soft)">
               <span class="deadline-card__title">
                 <mat-icon aria-hidden="true">hourglass_bottom</mat-icon>
-                Soft deadline
+                {{ 'Soft deadline' | t }}
               </span>
-              <span class="deadline-card__text">Pushes after it still count, marked late.</span>
+              <span class="deadline-card__text">{{ 'Pushes after it still count, marked late.' | t }}</span>
             </button>
 
             <button type="button" class="deadline-card" role="radio"
@@ -317,9 +317,9 @@
                     (click)="setDeadlineKind(DeadlineKind.Hard)">
               <span class="deadline-card__title">
                 <mat-icon aria-hidden="true">lock</mat-icon>
-                Hard deadline
+                {{ 'Hard deadline' | t }}
               </span>
-              <span class="deadline-card__text">Nothing can be pushed after it.</span>
+              <span class="deadline-card__text">{{ 'Nothing can be pushed after it.' | t }}</span>
             </button>
           </div>
 
@@ -333,14 +333,14 @@
           @if (hasDeadline()) {
             <div class="field-row">
               <div class="field">
-                <label class="field__label" for="field-date">Date</label>
+                <label class="field__label" for="field-date">{{ 'Date' | t }}</label>
                 <input id="field-date" class="input" type="date" [class.input--invalid]="deadlineError() !== null"
                        [min]="minDate()" [max]="maxDate()" [value]="deadlineDate()"
                        (input)="deadlineDate.set($any($event.target).value)">
               </div>
 
               <div class="field">
-                <label class="field__label" for="field-time">Time (local)</label>
+                <label class="field__label" for="field-time">{{ 'Time (local)' | t }}</label>
                 <input id="field-time" class="input" type="time" [class.input--invalid]="deadlineError() !== null"
                        [value]="deadlineTime()" (input)="deadlineTime.set($any($event.target).value)">
               </div>
@@ -354,44 +354,44 @@
             }
 
             <div class="chips">
-              <button class="btn btn--secondary" type="button" (click)="quickPick(0, true)">Tomorrow 23:59</button>
-              <button class="btn btn--secondary" type="button" (click)="quickPick(7, false)">In 1 week</button>
-              <button class="btn btn--secondary" type="button" (click)="quickPick(14, false)">In 2 weeks</button>
+              <button class="btn btn--secondary" type="button" (click)="quickPick(0, true)">{{ 'Tomorrow 23:59' | t }}</button>
+              <button class="btn btn--secondary" type="button" (click)="quickPick(7, false)">{{ 'In 1 week' | t }}</button>
+              <button class="btn btn--secondary" type="button" (click)="quickPick(14, false)">{{ 'In 2 weeks' | t }}</button>
             </div>
           } @else {
-            <p class="edit-hint">Without a deadline the assignment never closes.</p>
+            <p class="edit-hint">{{ 'Without a deadline the assignment never closes.' | t }}</p>
           }
         </section>
 
         <!-- A published assignment cannot be hidden again, so the choice only exists until it is published. -->
         @if (!alreadyPublished()) {
           <section class="card-surface edit-card" [class.edit-card--invalid]="publishError() !== null">
-            <h2 class="edit-card__title">Visibility</h2>
+            <h2 class="edit-card__title">{{ 'Visibility' | t }}</h2>
             <div class="help">
-              <button class="help__button" type="button" aria-label="Help: Visibility" aria-describedby="help-visibility">?</button>
-              <span class="help__tip" id="help-visibility" role="tooltip">Hide the assignment while you prepare it. Students cannot see it, and are not emailed, until it is published.</span>
+              <button class="help__button" type="button" [attr.aria-label]="'Help: Visibility' | t" aria-describedby="help-visibility">?</button>
+              <span class="help__tip" id="help-visibility" role="tooltip">{{ 'Hide the assignment while you prepare it. Students cannot see it, and are not emailed, until it is published.' | t }}</span>
             </div>
 
-            <div class="segmented" role="group" aria-label="When students see the assignment">
+            <div class="segmented" role="group" [attr.aria-label]="'When students see the assignment' | t">
               <button type="button" [class.is-active]="visibility() === 'now'"
-                      (click)="setVisibility('now')">Visible now</button>
+                      (click)="setVisibility('now')">{{ 'Visible now' | t }}</button>
               <button type="button" [class.is-active]="visibility() === 'date'"
-                      (click)="setVisibility('date')">Appear on a date</button>
+                      (click)="setVisibility('date')">{{ 'Appear on a date' | t }}</button>
               <button type="button" [class.is-active]="visibility() === 'manual'"
-                      (click)="setVisibility('manual')">I publish it</button>
+                      (click)="setVisibility('manual')">{{ 'I publish it' | t }}</button>
             </div>
 
             @if (visibility() === 'date') {
               <div class="field-row">
                 <div class="field">
-                  <label class="field__label" for="field-publish">Appears on</label>
+                  <label class="field__label" for="field-publish">{{ 'Appears on' | t }}</label>
                   <input id="field-publish" class="input" type="date" [class.input--invalid]="publishError() !== null"
                          [min]="minDate()" [max]="maxDate()" [value]="publishDate()"
                          (input)="publishDate.set($any($event.target).value)">
                 </div>
 
                 <div class="field">
-                  <label class="field__label" for="field-publish-time">Time (local)</label>
+                  <label class="field__label" for="field-publish-time">{{ 'Time (local)' | t }}</label>
                   <input id="field-publish-time" class="input" type="time" [class.input--invalid]="publishError() !== null"
                          [value]="publishTime()" (input)="publishTime.set($any($event.target).value)">
                 </div>
@@ -403,9 +403,9 @@
                   <span>{{ error }}</span>
                 </p>
               }
-              <p class="edit-hint">Students see it from exactly this time.</p>
+              <p class="edit-hint">{{ 'Students see it from exactly this time.' | t }}</p>
             } @else if (visibility() === 'manual') {
-              <p class="edit-hint">It stays hidden until you press Publish on the assignment page.</p>
+              <p class="edit-hint">{{ 'It stays hidden until you press Publish on the assignment page.' | t }}</p>
             }
           </section>
         }
@@ -413,23 +413,23 @@
 
       @if (step() === 3) {
         <section class="card-surface edit-card">
-          <h2 class="edit-card__title">Lifecycle</h2>
+          <h2 class="edit-card__title">{{ 'Lifecycle' | t }}</h2>
           <div class="help">
-            <button class="help__button" type="button" aria-label="Help: Lifecycle" aria-describedby="help-lifecycle">?</button>
-            <span class="help__tip" id="help-lifecycle" role="tooltip">Decide which version of the work you download: as of the deadline, or the latest (head).</span>
+            <button class="help__button" type="button" [attr.aria-label]="'Help: Lifecycle' | t" aria-describedby="help-lifecycle">?</button>
+            <span class="help__tip" id="help-lifecycle" role="tooltip">{{ 'Decide which version of the work you download: as of the deadline, or the latest (head).' | t }}</span>
           </div>
 
           <div class="field">
-            <label class="field__label" for="field-mode">Download snapshot</label>
-            <div class="segmented" role="group" aria-label="Download snapshot">
+            <label class="field__label" for="field-mode">{{ 'Download snapshot' | t }}</label>
+            <div class="segmented" role="group" [attr.aria-label]="'Download snapshot' | t">
               <button type="button" [class.is-active]="effectiveSnapshot() === DownloadSnapshotMode.Deadline"
                       [disabled]="isSnapshotDisabled(DownloadSnapshotMode.Deadline)"
-                      (click)="setSnapshotMode(DownloadSnapshotMode.Deadline)">Deadline</button>
+                      (click)="setSnapshotMode(DownloadSnapshotMode.Deadline)">{{ 'Deadline' | t }}</button>
               <button type="button" [class.is-active]="effectiveSnapshot() === DownloadSnapshotMode.Head"
-                      (click)="setSnapshotMode(DownloadSnapshotMode.Head)">Head</button>
+                      (click)="setSnapshotMode(DownloadSnapshotMode.Head)">{{ 'Head' | t }}</button>
             </div>
             @if (!hasDeadline()) {
-              <p class="edit-hint">The deadline snapshot needs a deadline. Pick one in the Deadline step.</p>
+              <p class="edit-hint">{{ 'The deadline snapshot needs a deadline. Pick one in the Deadline step.' | t }}</p>
             }
           </div>
 
@@ -437,22 +437,22 @@
             <section class="share" aria-labelledby="share-title">
               <header class="share__head">
                 <div class="share__intro">
-                  <h3 class="share__title" id="share-title">Also create in</h3>
-                  <p class="share__hint">Each course gets its own copy. Editing one later does not change the others.</p>
+                  <h3 class="share__title" id="share-title">{{ 'Also create in' | t }}</h3>
+                  <p class="share__hint">{{ 'Each course gets its own copy. Editing one later does not change the others.' | t }}</p>
                 </div>
-                <span class="share__count">{{ alsoIn().length }} chosen</span>
+                <span class="share__count">{{ '{{count}} chosen' | t: { count: alsoIn().length } }}</span>
               </header>
 
               <div class="share__search">
                 <mat-icon class="share__search-icon" aria-hidden="true">search</mat-icon>
                 <input class="share__query" type="text" autocomplete="off"
-                       placeholder="Search courses by name or code"
-                       aria-label="Search courses by name or code"
+                       [placeholder]="'Search courses by name or code' | t"
+                       [attr.aria-label]="'Search courses by name or code' | t"
                        [value]="shareQuery()"
                        (input)="shareQuery.set($any($event.target).value)">
                 @if (shareQuery() !== '') {
                   <button class="share__clear" type="button" (click)="clearShareQuery()"
-                          aria-label="Clear the search">
+                          [attr.aria-label]="'Clear the search' | t">
                     <mat-icon aria-hidden="true">close</mat-icon>
                   </button>
                 }
@@ -480,7 +480,7 @@
                         @if (alsoIn().includes(course.id)) {
                           <span class="share__role">
                             <mat-icon aria-hidden="true">content_copy</mat-icon>
-                            Gets its own copy
+                            {{ 'Gets its own copy' | t }}
                           </span>
                         }
                       </div>
@@ -488,13 +488,13 @@
                   }
                 </ul>
               } @else {
-                <p class="share__empty">No course matches.</p>
+                <p class="share__empty">{{ 'No course matches.' | t }}</p>
               }
 
               <footer class="share__foot">
                 <span class="share__footnote">{{ shareFootnote() }}</span>
                 @if (alsoIn().length > 0) {
-                  <button class="link" type="button" (click)="clearAlsoIn()">Clear selection</button>
+                  <button class="link" type="button" (click)="clearAlsoIn()">{{ 'Clear selection' | t }}</button>
                 }
               </footer>
             </section>
@@ -505,46 +505,46 @@
 
       <div class="edit-nav">
         <button class="btn btn--secondary" type="button" [disabled]="step() === 0" (click)="goTo(step() - 1)">
-          Back
+          {{ 'Back' | t }}
         </button>
         @if (step() < steps.length - 1) {
-          <button class="btn btn--secondary" type="button" (click)="next()">Next</button>
+          <button class="btn btn--secondary" type="button" (click)="next()">{{ 'Next' | t }}</button>
         } @else {
           <button class="btn btn--primary" type="button" [disabled]="saving()" (click)="handleSaveClicked()">
-            {{ saving() ? savingLabel() : 'Save' }}
+            {{ saving() ? savingLabel() : ('Save' | t) }}
           </button>
         }
-        <app-loading-bar [loading]="saving()" label="Saving the assignment" />
+        <app-loading-bar [loading]="saving()" [label]="'Saving the assignment' | t" />
       </div>
     </div>
 
     <!-- The summary follows the form and says the same thing the fields say. -->
     <aside class="edit-side">
       <section class="card-surface edit-card edit-summary">
-        <h2 class="edit-card__title">Summary</h2>
+        <h2 class="edit-card__title">{{ 'Summary' | t }}</h2>
 
         <dl class="summary">
           <div class="summary__row">
-            <dt>Title</dt>
+            <dt>{{ 'Title' | t }}</dt>
             <dd>{{ title().trim() === '' ? '—' : title().trim() }}</dd>
           </div>
           @if (alsoIn().length > 0) {
             <div class="summary__row">
-              <dt>Courses</dt>
+              <dt>{{ 'Courses' | t }}</dt>
               <dd>{{ alsoIn().length + 1 }}</dd>
             </div>
           }
           <div class="summary__row">
-            <dt>Deadline</dt>
-            <dd [class.is-invalid]="deadlineError() !== null">{{ deadlineSummary() }}</dd>
+            <dt>{{ 'Deadline' | t }}</dt>
+            <dd [class.is-invalid]="deadlineError() !== null">{{ deadlineSummary() | t }}</dd>
           </div>
           <div class="summary__row">
-            <dt>Visibility</dt>
-            <dd [class.is-invalid]="publishError() !== null">{{ visibilitySummary() }}</dd>
+            <dt>{{ 'Visibility' | t }}</dt>
+            <dd [class.is-invalid]="publishError() !== null">{{ visibilitySummary() | t }}</dd>
           </div>
           <div class="summary__row">
-            <dt>Starter</dt>
-            <dd>{{ starterSummary() }}</dd>
+            <dt>{{ 'Starter' | t }}</dt>
+            <dd>{{ starterSummary() | t }}</dd>
           </div>
         </dl>
 

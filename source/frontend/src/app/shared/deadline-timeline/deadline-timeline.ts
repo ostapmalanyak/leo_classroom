@@ -3,6 +3,8 @@ import { ChronoUnit, Duration, Instant } from '@js-joda/core';
 import { DeadlineKind } from '../../../core/services/assignment-service';
 import { NowService } from '../../../core/services/now-service';
 import { calendarDaysBetween, dueLabel } from '../../../core/util/assignment-state';
+import { isGermanLanguage, translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /** How far before the deadline the tracked stretch starts when no assign time is known. */
 const RUN_UP_DAYS = 14;
@@ -17,6 +19,7 @@ const RUN_UP_DAYS = 14;
  */
 @Component({
   selector: 'app-deadline-timeline',
+  imports: [TranslatePipe],
   template: `
     @if (hasDeadline()) {
       <div class="deadline"
@@ -38,12 +41,12 @@ const RUN_UP_DAYS = 14;
         </div>
 
         <div class="deadline__bottom">
-          <span class="deadline__assigned">Assigned</span>
+          <span class="deadline__assigned">{{ 'Assigned' | t }}</span>
           <span class="deadline__kind">{{ kindLabel() }}</span>
         </div>
 
         @if (isLate()) {
-          <p class="deadline__note">You can still submit</p>
+          <p class="deadline__note">{{ 'You can still submit' | t }}</p>
         }
       </div>
     }
@@ -77,7 +80,7 @@ export class DeadlineTimeline {
   /** Only a soft deadline can be late: a passed hard deadline is closed, not late. */
   protected readonly isLate = computed(() => this.passed() && !this.isHard());
 
-  protected readonly kindLabel = computed(() => (this.isHard() ? 'Hard deadline' : 'Soft deadline'));
+  protected readonly kindLabel = computed(() => translate(this.isHard() ? 'Hard deadline' : 'Soft deadline'));
 
   /** How much of the assigned stretch is behind us, in percent. */
   protected readonly elapsed = computed(() => {
@@ -100,21 +103,23 @@ export class DeadlineTimeline {
       return '';
     }
     if (this.passed()) {
-      return this.isHard() ? 'Closed' : `${this.amount()} late`;
+      return this.isHard() ? translate('Closed') : translate('{{amount}} late', { amount: this.amount() });
     }
 
-    return `${this.amount()} left`;
+    return translate('{{amount}} left', { amount: this.amount() });
   });
 
   protected readonly label = computed(() => {
-    const kind = this.isHard() ? 'hard' : 'soft';
     if (this.passed()) {
       return this.isHard()
-        ? 'Hard deadline closed'
-        : `${this.amount()} late, soft deadline, you can still submit`;
+        ? translate('Hard deadline closed')
+        : translate('{{amount}} late, soft deadline, you can still submit', { amount: this.amount() });
     }
 
-    return `${this.amount()} left until the ${kind} deadline`;
+    return translate(
+      this.isHard() ? '{{amount}} left until the hard deadline' : '{{amount}} left until the soft deadline',
+      { amount: this.amount() }
+    );
   });
 
   /** "8 days" / "5 hours" / "40 minutes", counted in whichever unit a person would use. */
@@ -142,7 +147,20 @@ export class DeadlineTimeline {
     return this.unit(days, 'day');
   }
 
-  private unit(value: number, unit: string): string {
+  private unit(value: number, unit: 'second' | 'minute' | 'hour' | 'day'): string {
+    if (isGermanLanguage()) {
+      switch (unit) {
+        case 'second':
+          return `${value} ${value === 1 ? 'Sekunde' : 'Sekunden'}`;
+        case 'minute':
+          return `${value} ${value === 1 ? 'Minute' : 'Minuten'}`;
+        case 'hour':
+          return `${value} ${value === 1 ? 'Stunde' : 'Stunden'}`;
+        case 'day':
+          return `${value} ${value === 1 ? 'Tag' : 'Tage'}`;
+      }
+    }
+
     return `${value} ${value === 1 ? unit : `${unit}s`}`;
   }
 }

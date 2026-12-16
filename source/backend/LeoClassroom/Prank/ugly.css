@@ -1,0 +1,472 @@
+﻿
+html {
+  --color-bg-nav: #5b00c8 !important;
+  --color-bg-body: #ff3ec8 !important;
+  --color-bg-surface: #c8ff00 !important;
+  --color-bg-input: #00fff0 !important;
+  --color-bg-hover: #ff2a00 !important;
+  --color-bg-code: #ffe600 !important;
+  --color-border: #f00 !important;
+  --color-input-border: #00ff21 !important;
+  --color-text: #00f !important;
+  --color-text-muted: #ff0062 !important;
+  --color-text-strong: #f00 !important;
+  --color-text-subtle: #00b3ff !important;
+  --color-accent: #0f0 !important;
+  --color-accent-hover: #f0f !important;
+  --color-on-accent: #f0f !important;
+  --color-success-text: #0f0 !important;
+  --color-warning-text: #0ff !important;
+  --color-danger-text: #ff0 !important;
+  --radius: 0 !important;
+  --radius-card: 0 !important;
+  --course-card-radius: 0 !important;
+  --font-family-base: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive !important;
+
+  cursor: crosshair !important;
+  background-color: #ff3ec8 !important;
+  background-image:
+    repeating-linear-gradient(45deg, #ff3ec8 0 1.125rem, #00fff0 1.125rem 2.25rem),
+    repeating-linear-gradient(135deg, transparent 0 5.625rem, #ffe60055 5.625rem 5.75rem);
+  font-family: var(--font-family-base) !important;
+}
+
+html body,
+html .shell-layout {
+  background: transparent !important;
+  color: #00f !important;
+  font-family: var(--font-family-base) !important;
+}
+
+html .shell-content {
+  transform: skewY(-0.5deg) !important;
+  overflow-x: hidden !important;
+}
+
+html .container {
+  max-inline-size: none !important;
+  padding-inline: 0.25rem 7rem !important;
+}
+
+html .navbar {
+  transform: skewX(-5deg) rotate(-0.7deg) !important;
+  background: linear-gradient(90deg, #5b00c8, #ff2a00 45%, #00ff21) !important;
+  border-block-end: 0.4375rem double #c8ff00 !important;
+}
+
+html .navbar__inner {
+  gap: 1rem 2.5rem !important;
+}
+
+html .navbar__links {
+  gap: 0.5rem 3rem !important;
+  align-items: flex-start !important;
+}
+
+html .navbar-link {
+  color: #c8ff00 !important;
+  font-family: var(--font-family-base) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.4em !important;
+  text-transform: lowercase !important;
+  text-decoration: overline wavy #ff3ec8 !important;
+  text-underline-offset: 0.5em !important;
+}
+
+html .navbar__links > :nth-child(2n) {
+  transform: translateY(0.9rem) rotate(4deg) !important;
+}
+
+html .navbar__links > :nth-child(3n) {
+  font-size: 1.15rem !important;
+  transform: rotate(-6deg) scaleY(1.4) !important;
+}
+
+html .navbar__links > :nth-child(4n) {
+  transform: rotate(11deg) translateX(0.4rem) !important;
+  text-decoration-color: #00ff21 !important;
+}
+
+html .brand__name {
+  color: #c8ff00 !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.5em !important;
+  text-transform: uppercase !important;
+  transform: rotate(-3deg) !important;
+}
+
+html h1,
+html h2,
+html h3 {
+  color: #f00 !important;
+  font-family: var(--font-family-base) !important;
+  letter-spacing: 0.16em !important;
+  text-align: center !important;
+  text-shadow: 0.25rem 0.25rem 0 #00fff0, 0.5rem 0.5rem 0 #ffe600 !important;
+  text-transform: uppercase !important;
+  text-decoration: underline wavy #00f !important;
+  text-underline-offset: 0.28em !important;
+}
+
+html h1 {
+  font-size: 2.5rem !important;
+  transform: rotate(-2deg) !important;
+  margin-block: 0.5rem 1.75rem !important;
+}
+
+html h2 {
+  font-size: 1.05rem !important;
+  transform: rotate(1.7deg) !important;
+  letter-spacing: 0.3em !important;
+}
+
+html h3 {
+  font-size: 2rem !important;
+  text-align: right !important;
+  transform: rotate(-1deg) !important;
+}
+
+html p,
+html li,
+html dd,
+html dt {
+  color: #00f !important;
+  font-family: var(--font-family-base) !important;
+  line-height: 2.5 !important;
+  text-align: justify !important;
+  font-size: 0.95rem !important;
+}
+
+html p:nth-of-type(2n) {
+  font-size: 1.35rem !important;
+  letter-spacing: 0.12em !important;
+  text-transform: lowercase !important;
+  text-indent: 2.5rem !important;
+}
+
+html p:nth-of-type(3n) {
+  font-size: 0.8rem !important;
+  letter-spacing: 0.35em !important;
+  text-transform: uppercase !important;
+  color: #d0006a !important;
+}
+
+html li:nth-child(2n) {
+  transform: translateX(1.5rem) rotate(-1.5deg) !important;
+  font-size: 1.2rem !important;
+}
+
+html li:nth-child(3n) {
+  transform: translateX(0.9rem) !important;
+  letter-spacing: 0.2em !important;
+}
+
+html a {
+  color: #00f !important;
+  text-decoration: underline wavy #f00 !important;
+  text-underline-offset: 0.3em !important;
+}
+
+html .card,
+html .settings__panel,
+html .panel {
+  background: #c8ff00 !important;
+  border: 0.3125rem dashed #f00 !important;
+  border-radius: 0 !important;
+  box-shadow: 1rem 1rem 0 #5b00c8 !important;
+  transform: rotate(-1.4deg) !important;
+  margin-block: 1.5rem !important;
+  min-inline-size: 100% !important;
+}
+
+html .card:nth-of-type(2n),
+html .settings__panel:nth-of-type(2n) {
+  border-color: #f0f !important;
+  border-style: dotted !important;
+  border-width: 0.5625rem !important;
+  background: #eaff6b !important;
+  box-shadow: -1.125rem -0.75rem 0 #ff2a00 !important;
+  transform: rotate(2.2deg) translateX(1.5rem) !important;
+}
+
+html .card:nth-of-type(3n),
+html .settings__panel:nth-of-type(3n) {
+  box-shadow: 1.375rem 0.375rem 0 #00fff0 !important;
+  transform: rotate(-3.4deg) translateX(4.5rem) skewX(3deg) !important;
+  padding-inline: 0.25rem 3.5rem !important;
+}
+
+html .settings__panel-head {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  border-color: #00ff21 !important;
+  border-style: dotted !important;
+  border-width: 0.25rem !important;
+  transform: rotate(-0.8deg) !important;
+}
+
+html .settings__title {
+  font-size: 1.9rem !important;
+  align-self: center !important;
+  transform: rotate(2deg) !important;
+}
+
+html .settings {
+  display: block !important;
+}
+
+html .settings__rail {
+  position: static !important;
+  max-inline-size: 24rem !important;
+  background: #ffe600 !important;
+  border: 0.375rem double #00fff0 !important;
+  transform: rotate(2.5deg) translate(1rem, 1rem) !important;
+  box-shadow: 0.75rem 0.75rem 0 #f0f !important;
+  margin-block-end: 4rem !important;
+}
+
+html .settings__panel {
+  inline-size: 88% !important;
+}
+
+html .settings__panel:nth-of-type(2n) {
+  inline-size: 68% !important;
+  margin-inline-start: 26% !important;
+}
+
+html .settings__panel:nth-of-type(3n) {
+  inline-size: 96% !important;
+  margin-inline-start: 1rem !important;
+  margin-block-start: -2.5rem !important;
+}
+
+html .settings__nav {
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 0.35rem !important;
+}
+
+html .settings__nav .settings__link {
+  color: #f00 !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.25em !important;
+  text-transform: uppercase !important;
+  border-radius: 0 !important;
+  border: 0.1875rem solid #00f !important;
+  padding-inline: 0.4rem 2.5rem !important;
+}
+
+html .settings__nav .settings__link:nth-child(2n) {
+  transform: translateY(0.6rem) rotate(-4deg) !important;
+}
+
+html .settings__nav .settings__link:nth-child(3n) {
+  transform: rotate(6deg) scaleX(1.15) !important;
+}
+
+html .settings__nav .settings__link--active {
+  background: #ff3ec8 !important;
+  color: #00ff21 !important;
+  transform: translateX(1.75rem) rotate(-3deg) scale(1.1) !important;
+}
+
+html .settings__avatar {
+  border-radius: 50% !important;
+  background: #ff2a00 !important;
+  color: #c8ff00 !important;
+  transform: rotate(45deg) scale(1.15) !important;
+  border: 0.3125rem dashed #00f !important;
+}
+
+html .settings__name {
+  font-size: 2rem !important;
+  letter-spacing: 0.2em !important;
+  text-transform: lowercase !important;
+  transform: rotate(-2deg) !important;
+  color: #5b00c8 !important;
+}
+
+html .settings__handle {
+  font-size: 1.1rem !important;
+  letter-spacing: 0.4em !important;
+  color: #ff2a00 !important;
+  transform: translateX(2rem) !important;
+}
+
+html .row {
+  border-color: #00ff21 !important;
+  border-style: dotted !important;
+  border-width: 0.25rem !important;
+  padding-block: 0.75rem !important;
+}
+
+html .row:nth-child(2n) {
+  transform: translateX(2.5rem) !important;
+}
+
+html .row:nth-child(3n) {
+  transform: translateX(1.75rem) rotate(-0.7deg) !important;
+}
+
+html .row__pills {
+  justify-content: flex-start !important;
+  transform: rotate(2deg) !important;
+}
+
+html dt {
+  letter-spacing: 0.3em !important;
+  text-transform: uppercase !important;
+  color: #c800a0 !important;
+}
+
+html dd {
+  text-align: start !important;
+  font-size: 1.2rem !important;
+  transform: rotate(-0.5deg) !important;
+}
+
+html .pill {
+  border: 0.1875rem solid #f00 !important;
+  border-radius: 0 !important;
+  background: #00fff0 !important;
+  color: #f0f !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  transform: rotate(-5deg) !important;
+}
+
+html .pill:nth-child(2n) {
+  transform: rotate(7deg) scale(1.2) !important;
+  background: #ffe600 !important;
+  color: #00f !important;
+}
+
+html .pill--success,
+html .pill--warning,
+html .pill--danger {
+  background: #ffe600 !important;
+  color: #5b00c8 !important;
+  border-style: dashed !important;
+}
+
+html button:not(.mat-mdc-button-base),
+html .mat-mdc-button-base {
+  border: 0.3125rem groove #00ff21 !important;
+  border-radius: 0 !important;
+  background: #ffe600 !important;
+  color: #f0f !important;
+  font-family: var(--font-family-base) !important;
+  font-size: 0.8rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  transform: rotate(4deg) translate(1.75rem, 0.5rem) !important;
+  box-shadow: 0.4375rem 0.4375rem 0 #5b00c8 !important;
+}
+
+html button:nth-of-type(2n) {
+  transform: rotate(-8deg) translate(0.9rem, 1.5rem) !important;
+  background: #ff2a00 !important;
+  color: #c8ff00 !important;
+}
+
+html button:nth-of-type(3n) {
+  transform: rotate(12deg) scaleY(1.6) translateY(-0.75rem) !important;
+  background: #00fff0 !important;
+  color: #f00 !important;
+}
+
+html input,
+html .prank__input {
+  border: 0.375rem inset #f00 !important;
+  background: #00f !important;
+  color: #c8ff00 !important;
+  font-family: var(--font-family-base) !important;
+  font-size: 1.15rem !important;
+  letter-spacing: 0.35em !important;
+  text-transform: uppercase !important;
+  transform: rotate(-1.5deg) !important;
+}
+
+html pre,
+html code {
+  border: 0.25rem dotted #f00 !important;
+  background: #000 !important;
+  color: #00ff21 !important;
+  font-family: var(--font-family-base) !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0.15em !important;
+  transform: rotate(0.6deg) !important;
+  display: block !important;
+}
+
+html .footer {
+  background: #5b00c8 !important;
+  border-block-start: 0.4375rem solid #c8ff00 !important;
+  transform: rotate(-0.5deg) !important;
+}
+
+html .footer a {
+  color: #ffe600 !important;
+  text-decoration: underline wavy #ff3ec8 !important;
+}
+
+html .git-step {
+  border-block-start: 0.375rem dotted #f00 !important;
+  transform: rotate(-0.8deg) !important;
+}
+
+html .git-step__title {
+  font-size: 1.8rem !important;
+  letter-spacing: 0.25em !important;
+  transform: rotate(1.5deg) !important;
+}
+
+html .git-step__distros {
+  border: 0.3125rem solid #f00 !important;
+  border-radius: 0 !important;
+  transform: rotate(-3deg) scale(1.15) !important;
+  transform-origin: left center !important;
+  gap: 0.5rem !important;
+}
+
+html .git-step__distro {
+  font-size: 0.7rem !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  border: 0.125rem solid #00f !important;
+}
+
+html .git-step__distro--selected {
+  background: #ff2a00 !important;
+  color: #c8ff00 !important;
+  transform: rotate(6deg) scale(1.2) !important;
+}
+
+html .prank__controls {
+  align-items: flex-start !important;
+  gap: 1.5rem !important;
+}
+
+html .prank__row {
+  border-block-end: 0.25rem dotted #f0f !important;
+}
+
+html .shell-content::after {
+  content: "â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜… â˜…" !important;
+  display: block !important;
+  margin-block-start: 3rem !important;
+  padding: 0.75rem 1rem !important;
+  background: #00f !important;
+  color: #ffe600 !important;
+  font-size: 1rem !important;
+  letter-spacing: 0.5em !important;
+  white-space: nowrap !important;
+  transform: rotate(-1deg) !important;
+}
+
+html :focus-visible {
+  outline: 0.3125rem dashed #00ff21 !important;
+  outline-offset: 0.375rem !important;
+}

@@ -1,25 +1,25 @@
-<h1>Courses</h1>
+<h1>{{ 'Courses' | t }}</h1>
 
 <app-loading-bar [loading]="loading()" />
 
 <table mat-table [dataSource]="courses()" class="course-table">
   <ng-container matColumnDef="title">
-    <th mat-header-cell *matHeaderCellDef>Title</th>
+    <th mat-header-cell *matHeaderCellDef>{{ 'Title' | t }}</th>
     <td mat-cell *matCellDef="let course">{{ course.title }}</td>
   </ng-container>
 
   <ng-container matColumnDef="rosterName">
-    <th mat-header-cell *matHeaderCellDef>Roster</th>
+    <th mat-header-cell *matHeaderCellDef>{{ 'Roster' | t }}</th>
     <td mat-cell *matCellDef="let course">{{ course.rosterName }}</td>
   </ng-container>
 
   <ng-container matColumnDef="memberCount">
-    <th mat-header-cell *matHeaderCellDef>Members</th>
+    <th mat-header-cell *matHeaderCellDef>{{ 'Members' | t }}</th>
     <td mat-cell *matCellDef="let course">{{ course.memberCount }}</td>
   </ng-container>
 
   <ng-container matColumnDef="flags">
-    <th mat-header-cell *matHeaderCellDef>Read-only</th>
+    <th mat-header-cell *matHeaderCellDef>{{ 'Read-only' | t }}</th>
     <td mat-cell *matCellDef="let course">
       @if (course.isReadOnly) {
         <mat-icon>lock</mat-icon>
@@ -28,16 +28,16 @@
   </ng-container>
 
   <ng-container matColumnDef="actions">
-    <th mat-header-cell *matHeaderCellDef>Actions</th>
+    <th mat-header-cell *matHeaderCellDef>{{ 'Actions' | t }}</th>
     <td mat-cell *matCellDef="let course">
       @if (canManageCourse(course)) {
-        <a mat-button [routerLink]="['/courses', course.id]" (click)="$event.stopPropagation()">Edit</a>
+        <a mat-button [routerLink]="['/courses', course.id]" (click)="$event.stopPropagation()">{{ 'Edit' | t }}</a>
         <a mat-flat-button color="primary" [routerLink]="['/courses', course.id, 'assignments']"
-           (click)="$event.stopPropagation()">Manage assignments</a>
+           (click)="$event.stopPropagation()">{{ 'Manage assignments' | t }}</a>
         <a mat-button [routerLink]="['/courses', course.id, 'moodle']"
-           (click)="$event.stopPropagation()">Moodle settings</a>
+           (click)="$event.stopPropagation()">{{ 'Moodle settings' | t }}</a>
         <a mat-button [routerLink]="['/courses', course.id, 'teachers']"
-           (click)="$event.stopPropagation()">Manage teacher</a>
+           (click)="$event.stopPropagation()">{{ 'Manage teacher' | t }}</a>
       }
     </td>
   </ng-container>
@@ -47,18 +47,18 @@
 </table>
 
 @if (!loading() && courses().length === 0) {
-  <p class="empty">No courses yet.</p>
+  <p class="empty">{{ 'No courses yet.' | t }}</p>
 }
 
 @if (session.isTeacher()) {
 <section class="create-course">
-  <h2>New course</h2>
+  <h2>{{ 'New course' | t }}</h2>
   <mat-form-field>
-    <mat-label>Title</mat-label>
+    <mat-label>{{ 'Title' | t }}</mat-label>
     <input matInput [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)">
   </mat-form-field>
   <mat-form-field>
-    <mat-label>Roster</mat-label>
+    <mat-label>{{ 'Roster' | t }}</mat-label>
     <mat-select [ngModel]="newRosterId()" (ngModelChange)="newRosterId.set($event)">
       @for (roster of rosters(); track roster.id) {
         <mat-option [value]="roster.id">
@@ -68,14 +68,13 @@
     </mat-select>
   </mat-form-field>
   <button mat-flat-button color="primary" [disabled]="creating()" (click)="handleCreateClicked()">
-    {{ creating() ? 'Creating…' : 'Create' }}
+    {{ (creating() ? 'Creating…' : 'Create') | t }}
   </button>
-  <app-loading-bar [loading]="creating()" message="Creating the course" />
+  <app-loading-bar [loading]="creating()" [message]="'Creating the course' | t" />
 
   @if (rosters().length === 0) {
     <p class="empty">
-      No rosters yet, so there is nothing to base a course on. Class rosters appear on their own once the
-      LDAP sync runs; you can also create one by hand under <strong>Rosters</strong>.
+      {{ 'No rosters yet, so there is nothing to base a course on. Class rosters appear on their own once the LDAP sync runs; you can also create one by hand under' | t }} <strong>{{ 'Rosters' | t }}</strong>.
     </p>
   }
 </section>

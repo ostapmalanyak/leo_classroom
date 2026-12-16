@@ -1,14 +1,14 @@
 <div class="choose-dialog">
   <header class="choose-dialog__head">
-    <h2 mat-dialog-title id="choose-course-title">Choose Course</h2>
-    <button mat-icon-button type="button" aria-label="Close dialog" mat-dialog-close>
+    <h2 mat-dialog-title id="choose-course-title">{{ 'Choose Course' | t }}</h2>
+    <button mat-icon-button type="button" [attr.aria-label]="'Close dialog' | t" mat-dialog-close>
       <mat-icon>close</mat-icon>
     </button>
   </header>
 
   <mat-dialog-content>
     @if (data.courses.length === 0) {
-      <p class="choose-dialog__empty">You have no courses yet. Create one first, then add the assignment.</p>
+      <p class="choose-dialog__empty">{{ 'You have no courses yet. Create one first, then add the assignment.' | t }}</p>
     } @else {
       <ul class="choose-dialog__courses">
         @for (course of data.courses; track course.id) {
@@ -30,9 +30,9 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-button type="button" mat-dialog-close>{{ 'Cancel' | t }}</button>
     <button class="btn btn--primary" type="button" [disabled]="selected() === null" [mat-dialog-close]="selected()">
-      Create Assignment<mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      {{ 'Create Assignment' | t }}<mat-icon aria-hidden="true">arrow_forward</mat-icon>
     </button>
   </mat-dialog-actions>
 </div>

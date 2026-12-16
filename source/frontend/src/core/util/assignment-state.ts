@@ -1,5 +1,6 @@
 import { ChronoUnit, DateTimeFormatter, Instant, LocalDate, ZoneId } from '@js-joda/core';
 import { DeadlineKind, FeedbackState, SubmissionStatus } from '../services/assignment-service';
+import { isGermanLanguage } from '../services/language-service';
 
 export type AssignmentView = 'todo' | 'pushed' | 'past-due';
 
@@ -112,22 +113,23 @@ export function studentAssignmentState(
 }
 
 export function statePresentation(state: StudentAssignmentState): StatePresentation {
+  const de = isGermanLanguage();
   switch (state) {
     case 'pushed':
-      return { label: 'Pushed', tone: 'success' };
+      return { label: de ? 'Gepusht' : 'Pushed', tone: 'success' };
     case 'pushed-late':
-      return { label: 'Pushed late', tone: 'late' };
+      return { label: de ? 'Verspätet gepusht' : 'Pushed late', tone: 'late' };
     case 'past-due':
-      return { label: 'Past due', tone: 'danger' };
+      return { label: de ? 'Überfällig' : 'Past due', tone: 'danger' };
     case 'failed':
-      return { label: 'Setup failed', tone: 'danger' };
+      return { label: de ? 'Einrichtung fehlgeschlagen' : 'Setup failed', tone: 'danger' };
     case 'setting-up':
-      return { label: 'Setting up', tone: 'info' };
+      return { label: de ? 'Wird eingerichtet' : 'Setting up', tone: 'info' };
     case 'in-progress':
       // "In progress" claimed work that had not started: nothing was pushed yet.
-      return { label: 'Accepted', tone: 'info' };
+      return { label: de ? 'Angenommen' : 'Accepted', tone: 'info' };
     default:
-      return { label: 'Not started', tone: 'neutral' };
+      return { label: de ? 'Nicht begonnen' : 'Not started', tone: 'neutral' };
   }
 }
 
@@ -150,25 +152,27 @@ export function isStillEditable(deadline: Instant | null, now: Instant): boolean
  * because a notification is more useful than a rule the student already knows.
  */
 export function submissionNote(facts: StudentAssignmentFacts, now: Instant): string {
+  const de = isGermanLanguage();
   if (facts.feedbackState === FeedbackState.Unread) {
-    return 'Feedback available';
+    return de ? 'Feedback verfügbar' : 'Feedback available';
   }
   if (facts.feedbackState === FeedbackState.Read) {
-    return 'Feedback read';
+    return de ? 'Feedback gelesen' : 'Feedback read';
   }
 
   // The pill already says "Pushed late"; repeating it in prose is noise. What the student needs
   // from this line is whether the submission can still change, and how long for.
   return isStillEditable(facts.deadline, now)
-    ? `Editable · ${relativeDue(facts.deadline, now)}`
-    : 'Final — the deadline has passed';
+    ? `${de ? 'Bearbeitbar' : 'Editable'} · ${relativeDue(facts.deadline, now)}`
+    : de ? 'Abgeschlossen — die Deadline ist abgelaufen' : 'Final — the deadline has passed';
 }
 
 /** What a missed deadline means: a soft one can still be handed in, a hard one cannot. */
 export function missedPolicy(deadlineKind: DeadlineKind | null | undefined): string {
+  const de = isGermanLanguage();
   return deadlineKind === DeadlineKind.Hard
-    ? 'The hard deadline has passed — this can no longer be handed in.'
-    : 'The deadline has passed — a late push is still accepted.';
+    ? (de ? 'Die Hard Deadline ist abgelaufen — eine Abgabe ist nicht mehr möglich.' : 'The hard deadline has passed — this can no longer be handed in.')
+    : (de ? 'Die Deadline ist abgelaufen — eine verspätete Abgabe ist noch möglich.' : 'The deadline has passed — a late push is still accepted.');
 }
 
 export type DueUrgency = 'none' | 'later' | 'soon' | 'warm' | 'imminent' | 'urgent' | 'critical' | 'overdue';
@@ -198,7 +202,7 @@ export function shortRemaining(deadline: Instant | null, now: Instant = Instant.
   if (minutes < 120) {
     const rest = minutes % 60;
 
-    return rest === 0 ? '1 hour' : `1 hour ${count(rest, 'minute')}`;
+    return rest === 0 ? count(1, 'hour') : `${count(1, 'hour')} ${count(rest, 'minute')}`;
   }
 
   if (minutes < 24 * 60) {
@@ -254,13 +258,16 @@ const zone = ZoneId.systemDefault();
 
 // js-joda core cannot format localized text ("EEE"/"MMM") without the locale plugin, so the
 // names come from these tables instead of adding a dependency for two words.
-const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const weekdaysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const weekdaysDe = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const monthsDe = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
 /** "Today, 15:48" / "Tomorrow, 09:00" / "Mon 24 Nov, 09:00" - the day is what people plan by. */
 export function dueLabel(deadline: Instant | null): string {
+  const de = isGermanLanguage();
   if (deadline === null) {
-    return 'No due date';
+    return de ? 'Keine Deadline' : 'No due date';
   }
 
   const due = deadline.atZone(zone).toLocalDateTime();
@@ -269,16 +276,19 @@ export function dueLabel(deadline: Instant | null): string {
   const time = due.format(timeFormat);
 
   if (day.equals(today)) {
-    return `Today, ${time}`;
+    return `${de ? 'Heute' : 'Today'}, ${time}`;
   }
   if (day.equals(today.plusDays(1))) {
-    return `Tomorrow, ${time}`;
+    return `${de ? 'Morgen' : 'Tomorrow'}, ${time}`;
   }
   if (day.equals(today.minusDays(1))) {
-    return `Yesterday, ${time}`;
+    return `${de ? 'Gestern' : 'Yesterday'}, ${time}`;
   }
 
-  return `${weekdays[day.dayOfWeek().value() - 1]} ${day.dayOfMonth()} ${months[day.monthValue() - 1]}, ${time}`;
+  const w = de ? weekdaysDe : weekdaysEn;
+  const m = de ? monthsDe : monthsEn;
+
+  return `${w[day.dayOfWeek().value() - 1]} ${day.dayOfMonth()} ${m[day.monthValue() - 1]}, ${time}`;
 }
 
 /**
@@ -292,15 +302,31 @@ export function timestampLabel(instant: Instant | null): string {
     return '';
   }
 
+  const de = isGermanLanguage();
+  const w = de ? weekdaysDe : weekdaysEn;
+  const m = de ? monthsDe : monthsEn;
   const local = instant.atZone(zone);
   const [hour, minute] = [local.hour(), local.minute()].map(part => String(part).padStart(2, '0'));
 
-  return `${weekdays[local.dayOfWeek().value() - 1]} ${local.dayOfMonth()} ` +
-    `${months[local.monthValue() - 1]}, ${hour}:${minute}`;
+  return `${w[local.dayOfWeek().value() - 1]} ${local.dayOfMonth()} ` +
+    `${m[local.monthValue() - 1]}, ${hour}:${minute}`;
 }
 
 /** "1 hour", "3 hours": a unit name never appears on its own. */
-function count(value: number, unit: string): string {
+function count(value: number, unit: 'second' | 'minute' | 'hour' | 'day', dativeDe = false): string {
+  if (isGermanLanguage()) {
+    switch (unit) {
+      case 'second':
+        return `${value} ${value === 1 ? 'Sekunde' : 'Sekunden'}`;
+      case 'minute':
+        return `${value} ${value === 1 ? 'Minute' : 'Minuten'}`;
+      case 'hour':
+        return `${value} ${value === 1 ? 'Stunde' : 'Stunden'}`;
+      case 'day':
+        return `${value} ${value === 1 ? 'Tag' : (dativeDe ? 'Tagen' : 'Tage')}`;
+    }
+  }
+
   return `${value} ${value === 1 ? unit : `${unit}s`}`;
 }
 
@@ -315,72 +341,49 @@ export function relativeDue(deadline: Instant | null, now: Instant = Instant.now
     return '';
   }
 
+  const de = isGermanLanguage();
   const minutes = now.until(deadline, ChronoUnit.MINUTES);
   const magnitude = Math.abs(minutes);
 
   if (magnitude < 1) {
     if (minutes < 0) {
-      return 'just now';
+      return de ? 'gerade eben' : 'just now';
     }
     const seconds = Math.max(1, Math.abs(now.until(deadline, ChronoUnit.SECONDS)));
 
-    return `in ${count(seconds, 'second')}`;
+    return `in ${count(seconds, 'second', true)}`;
   }
 
   if (magnitude < 60) {
     const count_ = Math.max(1, magnitude);
 
-    return minutes < 0 ? `${count(count_, 'minute')} ago` : `in ${count(count_, 'minute')}`;
+    return minutes < 0
+      ? (de ? `vor ${count(count_, 'minute', true)}` : `${count(count_, 'minute')} ago`)
+      : `in ${count(count_, 'minute', true)}`;
   }
 
   if (magnitude < 24 * 60) {
     const hours = Math.floor(magnitude / 60);
 
-    return minutes < 0 ? `${count(hours, 'hour')} ago` : `in ${count(hours, 'hour')}`;
+    return minutes < 0
+      ? (de ? `vor ${count(hours, 'hour', true)}` : `${count(hours, 'hour')} ago`)
+      : `in ${count(hours, 'hour', true)}`;
   }
 
   const days = calendarDaysBetween(now, deadline);
 
   if (days === 0) {
     // Only reachable through a clock skew; treating it as "today" beats "in 0 days".
-    return minutes < 0 ? 'today' : 'in 24 hours';
+    return minutes < 0 ? (de ? 'heute' : 'today') : (de ? 'in 24 Stunden' : 'in 24 hours');
   }
 
-  const label = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
+  const label = count(Math.abs(days), 'day', true);
 
-  return days < 0 ? `${label} ago` : `in ${label}`;
+  return days < 0 ? (de ? `vor ${label}` : `${label} ago`) : `in ${label}`;
 }
 
-/**
- * How many exclamation marks a deadline carries. The closer it gets, the louder the row: a
- * deadline days away stays quiet, one inside three days says "!", one inside a day says "!!",
- * inside twelve hours "!!!", inside six hours "!!!!" and inside the last hour "!!!!!". A
- * deadline that has passed shouts loudest of all - that is the state a student has to act on,
- * and the marks make it impossible to scroll past. The missed state stops at ten marks, so a
- * deadline that is years old does not turn the row into a wall of punctuation.
- */
-/** The most exclamation marks a missed deadline may carry. */
-const OVERDUE_MARKS = 10;
-
-export function urgencyMarks(urgency: DueUrgency): string {
-  switch (urgency) {
-    case 'soon':
-      return '!';
-    case 'warm':
-      return '!!';
-    case 'imminent':
-      return '!!!';
-    case 'urgent':
-      return '!!!!';
-    case 'critical':
-      return '!!!!!';
-    // A deadline that has passed is the one state that has to shout the loudest - but the
-    // marks never grow past ten, however long ago it was.
-    case 'overdue':
-      return '!'.repeat(OVERDUE_MARKS);
-    default:
-      return '';
-  }
+export function urgencyMarks(_urgency: DueUrgency): string {
+  return '';
 }
 
 /** Whole calendar days, so month lengths and DST never leak into a "days left" label. */
@@ -423,11 +426,12 @@ export const dueBucketLabels: Record<DueBucket, string> = {
 
 /** "in 2 hours" style text for the last push, so "already handed in" is visible at a glance. */
 export function lastPushLabel(lastPushAt: Instant | null, now: Instant): string {
+  const de = isGermanLanguage();
   if (lastPushAt === null) {
-    return 'No commits yet';
+    return de ? 'Noch keine Commits' : 'No commits yet';
   }
 
-  return `Last push ${relativeDue(lastPushAt, now)}`;
+  return `${de ? 'Letzter Push' : 'Last push'} ${relativeDue(lastPushAt, now)}`;
 }
 
 /**

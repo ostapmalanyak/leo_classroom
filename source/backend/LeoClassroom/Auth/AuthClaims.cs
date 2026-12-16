@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using LeoClassroom.Shared;
 
 namespace LeoClassroom.Auth;
@@ -12,7 +13,7 @@ namespace LeoClassroom.Auth;
 ///     <c>LeoAuth</c> samples key on. Administrators and teacher overrides are configured by username when
 ///     the LDAP group cannot express them (<c>Keycloak:AdminUsers</c> and <c>Keycloak:TeacherUsers</c>).
 /// </remarks>
-public static class AuthClaims
+public static partial class AuthClaims
 {
     /// <summary>
     ///     The Keycloak claim carrying the IF number, which is this application's user identity
@@ -49,13 +50,43 @@ public static class AuthClaims
     }
 
     /// <summary>
+    ///     Reads the caller's school class from the dedicated <see cref="ClassClaim" /> claim,
+    ///     falling back to the matching organisational unit in <see cref="LdapEntryDnClaim" /> (e.g. <c>OU=4AHIF</c>)
+    /// </summary>
+    public static string? ReadClass(ClaimsPrincipal principal)
+    {
+        string? direct = principal.FindFirstValue(ClassClaim);
+        if (!string.IsNullOrWhiteSpace(direct))
+        {
+            return direct;
+        }
+
+        string? dn = principal.FindFirstValue(LdapEntryDnClaim);
+        if (string.IsNullOrWhiteSpace(dn))
+        {
+            return null;
+        }
+
+        return dn.Split(',')
+                 .Select(part => part.Trim())
+                 .Where(part => part.StartsWith("OU=", StringComparison.OrdinalIgnoreCase))
+                 .Select(part => part[3..].Trim())
+                 .FirstOrDefault(part => ClassPattern().IsMatch(part))
+                 ?.ToUpperInvariant();
+    }
+
+    [GeneratedRegex(@"^\d+[A-Z]{2,6}$", RegexOptions.IgnoreCase)]
+    private static partial Regex ClassPattern();
+
+    /// <summary>
     ///     Reads the caller's roles
     /// </summary>
     /// <param name="principal">The authenticated caller</param>
     /// <param name="adminUsers">The usernames configured as administrators</param>
     /// <param name="teacherUsers">The usernames configured as teachers</param>
     public static IReadOnlySet<Role> ReadRoles(ClaimsPrincipal principal, IReadOnlySet<string> adminUsers,
-                                                IReadOnlySet<string> teacherUsers)
+                                                IReadOnlySet<string> teacherUsers,
+                                                IReadOnlySet<string>? studentUsers = null)
     {
         var roles = new HashSet<Role>();
 
@@ -82,6 +113,12 @@ public static class AuthClaims
         if (ReadStudentId(principal) is { } teacherId && teacherUsers.Contains(teacherId))
         {
             roles.Add(Role.Teacher);
+        }
+
+        if (studentUsers is not null && ReadStudentId(principal) is { } configuredStudentId
+            && studentUsers.Contains(configuredStudentId))
+        {
+            roles.Add(Role.Student);
         }
 
         return roles;
