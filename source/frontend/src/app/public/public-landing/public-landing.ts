@@ -2,17 +2,18 @@ import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { SessionService } from '../../../core/auth/session-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-public-landing',
-  imports: [MatButton, MatCardModule],
+  imports: [MatButton, MatCardModule, TranslatePipe],
   template: `
     <div class="landing">
       <mat-card>
         <mat-card-content>
-          <h1>LEO Classroom</h1>
-          <p>Sign in to manage and submit assignments.</p>
-          <button mat-raised-button color="primary" (click)="login()">Login</button>
+          <h1>Leo Classroom</h1>
+          <p>{{ 'Sign in to manage and submit assignments.' | t }}</p>
+          <button mat-raised-button color="primary" (click)="login()">{{ 'Login' | t }}</button>
         </mat-card-content>
       </mat-card>
     </div>

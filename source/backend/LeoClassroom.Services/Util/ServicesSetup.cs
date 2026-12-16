@@ -96,6 +96,7 @@ public static class ServicesSetup
 
     private static void ConfigureLdap(this IServiceCollection services)
     {
+        services.AddSingleton<ILdapSyncStatusTracker, LdapSyncStatusTracker>();
         services.AddScoped<ILdapDirectory, LdapDirectory>();
         services.AddScoped<ILdapSyncService, LdapSyncService>();
     }

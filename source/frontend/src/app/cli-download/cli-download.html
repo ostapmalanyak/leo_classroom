@@ -1,4 +1,4 @@
-<h1>Teacher CLI</h1>
+<h1>{{ 'Teacher CLI' | t }}</h1>
 
 <p class="note">
   Manage courses and assignments from a terminal, hand out a folder as an assignment, and download the
@@ -11,7 +11,7 @@
       <mat-card-content>
         <mat-icon>terminal</mat-icon>
         <span class="platform">{{ b.platform }}</span>
-        <a mat-raised-button color="primary" [href]="b.file" download>Download</a>
+        <a mat-raised-button color="primary" [href]="b.file" download>{{ 'Download' | t }}</a>
       </mat-card-content>
     </mat-card>
   }

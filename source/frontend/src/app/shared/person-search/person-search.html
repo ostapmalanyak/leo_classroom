@@ -2,7 +2,7 @@
   <div class="person-search__field" [class.person-search__field--busy]="busy()">
     <mat-icon class="person-search__icon" aria-hidden="true">search</mat-icon>
     <input class="person-search__input" type="search" autocomplete="off"
-           [attr.aria-label]="label()" [placeholder]="placeholder()"
+           [attr.aria-label]="label() | t" [placeholder]="placeholder() | t"
            [value]="term()" (input)="term.set($any($event.target).value)">
   </div>
 }
@@ -21,19 +21,19 @@
         </span>
         @if (isChosen(person)) {
           <button mat-icon-button type="button" class="person-row__action person-row__action--done"
-                  [attr.aria-label]="'Remove ' + who(person)" (click)="picked.emit(person)">
+                  [attr.aria-label]="'Remove {{name}}' | t: { name: who(person) }" (click)="picked.emit(person)">
             <mat-icon>check</mat-icon>
           </button>
         } @else if (actionIcon(); as icon) {
           <button mat-icon-button type="button" class="person-row__action person-row__action--icon"
-                  [attr.aria-label]="actionText(person)" [disabled]="isPending(person)"
+                  [attr.aria-label]="actionText(person) | t" [disabled]="isPending(person)"
                   (click)="picked.emit(person)">
             <mat-icon>{{ icon }}</mat-icon>
           </button>
         } @else {
           <button mat-button type="button" class="person-row__action"
                   [disabled]="isPending(person)" (click)="picked.emit(person)">
-            {{ actionText(person) }}
+            {{ actionText(person) | t }}
           </button>
         }
       </li>

@@ -2,7 +2,6 @@ import { Component, computed, inject, OnInit, signal, Signal } from '@angular/co
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { ChronoUnit, Instant } from '@js-joda/core';
 import { firstValueFrom } from 'rxjs';
 import { AssignmentService, FeedbackState } from '../../../core/services/assignment-service';
@@ -18,6 +17,9 @@ import {
 } from '../../../core/util/assignment-state';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { EmptyState } from '../../shared/empty-state/empty-state';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
+import { translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /** The four states a teacher's assignments are read in. */
 export type AssignmentFilter = 'open' | 'closing' | 'review' | 'past-due';
@@ -59,7 +61,7 @@ interface Section {
  */
 @Component({
   selector: 'app-assignment-overview',
-  imports: [RouterLink, MatIcon, MatMenuModule, MatProgressBar, CourseIcon, EmptyState],
+  imports: [RouterLink, MatIcon, MatMenuModule, LoadingBar, CourseIcon, EmptyState, TranslatePipe],
   templateUrl: './assignment-overview.html',
   styleUrl: './assignment-overview.scss'
 })
@@ -216,10 +218,10 @@ export class AssignmentOverview implements OnInit {
     const chosen = this.chosen();
 
     if (chosen.length === 0) {
-      return 'All courses';
+      return translate('All courses');
     }
 
-    return chosen.length === 1 ? chosen[0].title : `${chosen.length} courses`;
+    return chosen.length === 1 ? chosen[0].title : translate('{{count}} courses', { count: chosen.length });
   }
 
   /** Back to every course, from the label or from unticking the last one. */

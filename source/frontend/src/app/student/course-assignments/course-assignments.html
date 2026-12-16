@@ -1,6 +1,6 @@
 <a class="back-to-courses" [routerLink]="coursesRoute">
   <mat-icon>arrow_back</mat-icon>
-  <span>All courses</span>
+  <span>{{ 'All courses' | t }}</span>
 </a>
 
 <div class="course-header">
@@ -13,7 +13,7 @@
     <div class="course-tabs">
       @if (selectedTab() === 0) {
         <div class="sort-control">
-          <button mat-icon-button type="button" aria-label="Sort assignments" [matMenuTriggerFor]="sortMenu">
+          <button mat-icon-button type="button" [attr.aria-label]="'Sort assignments' | t" [matMenuTriggerFor]="sortMenu">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 4v15m0 0-3-3m3 3 3-3M11 7h10m-10 5h7m-7 5h4" />
             </svg>
@@ -21,7 +21,7 @@
           <mat-menu #sortMenu="matMenu" panelClass="sort-menu-panel">
             <button mat-menu-item type="button" (click)="dateSort.set('date-ascending')">
               <span class="sort-option">
-                <span>Date ascending</span>
+                <span>{{ 'Date ascending' | t }}</span>
                 <span class="sort-option__check">
                   @if (dateSort() === 'date-ascending') {
                     <mat-icon>check</mat-icon>
@@ -31,7 +31,7 @@
             </button>
             <button mat-menu-item type="button" (click)="dateSort.set('date-descending')">
               <span class="sort-option">
-                <span>Date descending</span>
+                <span>{{ 'Date descending' | t }}</span>
                 <span class="sort-option__check">
                   @if (dateSort() === 'date-descending') {
                     <mat-icon>check</mat-icon>
@@ -41,7 +41,7 @@
             </button>
             <button mat-menu-item type="button" (click)="sortByTitle.set(!sortByTitle())">
               <span class="sort-option">
-                <span>Title</span>
+                <span>{{ 'Title' | t }}</span>
                 <span class="sort-option__check">
                   @if (sortByTitle()) {
                     <mat-icon>check</mat-icon>
@@ -55,12 +55,12 @@
 
       <mat-tab-group
         class="course-tab-group"
-        aria-label="Course sections"
+        [attr.aria-label]="'Course sections' | t"
         [mat-stretch-tabs]="false"
         [selectedIndex]="selectedTab()"
         (selectedIndexChange)="handleTabSelected($event)">
-        <mat-tab label="Course">
-          <app-loading-bar [loading]="loading()" label="Loading the course" />
+        <mat-tab [label]="'Course' | t">
+          <app-loading-bar [loading]="loading()" [label]="'Loading the course' | t" />
 
           @if (session.isTeacher()) {
             <div class="course-grid create-assignment-grid">
@@ -69,13 +69,13 @@
                      stroke-width="2" stroke-linecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                <span>Create Assignment</span>
+                <span>{{ 'Create Assignment' | t }}</span>
               </a>
             </div>
           }
 
           @if (!loading() && assignments().length === 0) {
-            <p class="empty">No assignments yet.</p>
+            <p class="empty">{{ 'No assignments yet.' | t }}</p>
           }
 
           <ng-template #assignmentCard let-assignment>
@@ -85,34 +85,34 @@
                   <strong>{{ assignment.title }}</strong>
                   @if (session.isTeacher() && assignment.deadline) {
                     <span class="assignment-meta">
-                      {{ formatDeadline(assignment.deadline) | date: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) }}
+                      {{ formatDeadline(assignment.deadline) | date: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) | t }}
                     </span>
                   }
                   <!-- The wait shows under the title, clear of the button and of the next card. The bar is zero high,
                        so the card keeps its height when it comes and goes. -->
                   <app-loading-bar [loading]="deleting() === assignment.id
                                      || (!session.isTeacher() && assignment.accepted && assignment.status === SubmissionStatus.Provisioning)"
-                                   [message]="deleting() === assignment.id ? 'Deleting the assignment' : 'Setting up your repository'" />
+                                   [message]="(deleting() === assignment.id ? 'Deleting the assignment' : 'Setting up your repository') | t" />
                 </div>
                 <div class="assignment-details">
                   @if (session.isTeacher()) {
-                    <a class="btn btn--secondary" [routerLink]="['/assignments', assignment.id, 'students']">See submissions</a>
+                    <a class="btn btn--secondary" [routerLink]="['/assignments', assignment.id, 'students']">{{ 'See submissions' | t }}</a>
                     <button type="button" class="btn btn--icon" [matMenuTriggerFor]="cardMenu"
-                            [attr.aria-label]="'More actions for ' + assignment.title">
+                            [attr.aria-label]="'More actions' | t">
                       <mat-icon aria-hidden="true">more_horiz</mat-icon>
                     </button>
                     <mat-menu #cardMenu="matMenu">
-                      <a mat-menu-item [routerLink]="['/assignments', assignment.id, 'edit']">Edit</a>
-                      <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)">Copy student link</button>
-                      <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">Delete assignment</button>
+                      <a mat-menu-item [routerLink]="['/assignments', assignment.id, 'edit']">{{ 'Edit' | t }}</a>
+                      <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)">{{ 'Copy student link' | t }}</button>
+                      <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">{{ 'Delete assignment' | t }}</button>
                     </mat-menu>
                   } @else {
                     @if (assignment.accepted && assignment.status === SubmissionStatus.Provisioning) {
-                      <span class="assignment-status">Setting up your repository…</span>
+                      <span class="assignment-status">{{ 'Setting up your repository…' | t }}</span>
                     } @else {
-                      <span class="assignment-status">{{ assignment.accepted ? (assignment.status ?? 'Accepted') : 'Not accepted yet' }}</span>
+                      <span class="assignment-status">{{ (assignment.accepted ? (assignment.status ?? 'Accepted') : 'Not accepted yet') | t }}</span>
                     }
-                    <a mat-button [routerLink]="['/my-assignments', assignment.id]">Open assignment</a>
+                    <a mat-button [routerLink]="['/my-assignments', assignment.id]">{{ 'Open assignment' | t }}</a>
                   }
                 </div>
               </mat-card-content>
@@ -127,29 +127,29 @@
                   <strong>{{ assignment.title }}</strong>
                   <span class="assignment-meta">
                     @if (assignment.deadline) {
-                      Due {{ formatDeadline(assignment.deadline) | date: 'EEEE dd.MM.yyyy' }} at
-                      {{ formatDeadline(assignment.deadline) | date: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) }}
+                      {{ 'Due' | t }} {{ formatDeadline(assignment.deadline) | date: 'EEEE dd.MM.yyyy' }} {{ 'at' | t }}
+                      {{ formatDeadline(assignment.deadline) | date: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) | t }}
                     } @else {
-                      No deadline
+                      {{ 'No deadline' | t }}
                     }
                   </span>
                   <app-loading-bar [loading]="publishing() === assignment.id || deleting() === assignment.id"
-                                   [message]="publishing() === assignment.id ? 'Publishing the assignment' : 'Deleting the assignment'" />
+                                   [message]="(publishing() === assignment.id ? 'Publishing the assignment' : 'Deleting the assignment') | t" />
                 </div>
                 <div class="assignment-details">
                   <button type="button" class="btn btn--primary publish-action"
                           [disabled]="publishing() === assignment.id || deleting() === assignment.id"
                           (click)="publish(assignment.id)">
-                    {{ publishing() === assignment.id ? 'Publishing…' : 'Publish now' }}
+                    {{ (publishing() === assignment.id ? 'Publishing…' : 'Publish now') | t }}
                   </button>
                   <button type="button" class="btn btn--icon" [matMenuTriggerFor]="hiddenMenu"
-                          [attr.aria-label]="'More actions for ' + assignment.title">
+                          [attr.aria-label]="'More actions' | t">
                     <mat-icon aria-hidden="true">more_horiz</mat-icon>
                   </button>
                   <mat-menu #hiddenMenu="matMenu">
-                    <a mat-menu-item [routerLink]="['/assignments', assignment.id, 'edit']">Edit</a>
-                    <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)">Copy student link</button>
-                    <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">Delete assignment</button>
+                    <a mat-menu-item [routerLink]="['/assignments', assignment.id, 'edit']">{{ 'Edit' | t }}</a>
+                    <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)">{{ 'Copy student link' | t }}</button>
+                    <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">{{ 'Delete assignment' | t }}</button>
                   </mat-menu>
                 </div>
               </mat-card-content>
@@ -161,7 +161,7 @@
           <div class="assignments">
             @for (group of sections.dated; track group.key) {
               <section class="assignment-group">
-                <h3 class="subsection-heading">Due {{ group.date | date: 'EEEE dd.MM.yyyy' }}</h3>
+                <h3 class="subsection-heading">{{ 'Due' | t }} {{ group.date | date: 'EEEE dd.MM.yyyy' }}</h3>
                 @for (assignment of group.assignments; track assignment.id) {
                   <ng-container [ngTemplateOutlet]="assignmentCard"
                                 [ngTemplateOutletContext]="{ $implicit: assignment }" />
@@ -171,7 +171,7 @@
 
             @if (sections.noDate.length > 0) {
               <section class="assignment-section">
-                <h2 class="section-heading">No deadline</h2>
+                <h2 class="section-heading">{{ 'No deadline' | t }}</h2>
                 @for (assignment of sections.noDate; track assignment.id) {
                   <ng-container [ngTemplateOutlet]="assignmentCard"
                                 [ngTemplateOutletContext]="{ $implicit: assignment }" />
@@ -185,27 +185,26 @@
                   <button type="button" class="hidden-toggle" (click)="toggleHidden()"
                           [attr.aria-expanded]="hiddenOpen()">
                     <mat-icon aria-hidden="true">{{ hiddenOpen() ? 'expand_more' : 'chevron_right' }}</mat-icon>
-                    Hidden from students ({{ sections.hiddenCount }})
+                    {{ 'Hidden from students ({{count}})' | t: { count: sections.hiddenCount } }}
                   </button>
                   <div class="help">
-                    <button class="help__button" type="button" aria-label="Help: Hidden from students"
+                    <button class="help__button" type="button" [attr.aria-label]="'Help: Hidden from students' | t"
                             aria-describedby="help-hidden">?</button>
                     <span class="help__tip" id="help-hidden" role="tooltip">
-                      Publish now makes an assignment visible to students immediately, and they get an email.
-                      The deadline stays exactly as you set it.
+                      {{ 'Publish now makes an assignment visible to students immediately, and they get an email. The deadline stays exactly as you set it.' | t }}
                     </span>
                   </div>
                 </div>
 
                 @if (hiddenOpen()) {
                   <p class="hidden-note">
-                    Students cannot see these yet. Each one appears automatically at the time shown, or when you press Publish now.
+                    {{ 'Students cannot see these yet. Each one appears automatically at the time shown, or when you press Publish now.' | t }}
                   </p>
 
                   @for (group of sections.hiddenScheduled; track group.key) {
                     <section class="assignment-group">
                       <h3 class="subsection-heading">
-                        Students see these on {{ group.appearsAt | date: 'EEEE dd.MM.yyyy' }} at {{ group.appearsAt | date: 'HH:mm' }}
+                        {{ 'Appears on' | t }} {{ group.appearsAt | date: 'EEEE dd.MM.yyyy' }} {{ 'at' | t }} {{ group.appearsAt | date: 'HH:mm' }}
                       </h3>
                       @for (assignment of group.assignments; track assignment.id) {
                         <ng-container [ngTemplateOutlet]="hiddenCard"
@@ -216,7 +215,7 @@
 
                   @if (sections.hiddenManual.length > 0) {
                     <section class="assignment-group">
-                      <h3 class="subsection-heading">Students see these only when you press Publish now</h3>
+                      <h3 class="subsection-heading">{{ 'Students see these only when you press Publish now' | t }}</h3>
                       @for (assignment of sections.hiddenManual; track assignment.id) {
                         <ng-container [ngTemplateOutlet]="hiddenCard"
                                       [ngTemplateOutletContext]="{ $implicit: assignment }" />
@@ -225,8 +224,8 @@
                   }
                 } @else if (sections.hiddenScheduled.length > 0) {
                   <p class="hidden-note">
-                    Next one appears for students on {{ sections.hiddenScheduled[0].appearsAt | date: 'EEEE dd.MM.yyyy' }}
-                    at {{ sections.hiddenScheduled[0].appearsAt | date: 'HH:mm' }}. Click to see all.
+                    {{ 'Appears on' | t }} {{ sections.hiddenScheduled[0].appearsAt | date: 'EEEE dd.MM.yyyy' }}
+                    {{ 'at' | t }} {{ sections.hiddenScheduled[0].appearsAt | date: 'HH:mm' }}.
                   </p>
                 }
               </section>
@@ -235,23 +234,23 @@
         </mat-tab>
         @if (!session.isTeacher()) {
           <!-- Overview holds the states a student cares about: to do, pushed and past due. -->
-          <mat-tab label="Overview">
-            <app-loading-bar [loading]="loading()" label="Loading your assignments" />
+          <mat-tab [label]="'Overview' | t">
+            <app-loading-bar [loading]="loading()" [label]="'Loading your assignments' | t" />
 
             @if (assignments().length > 0) {
-              <div class="tabs tabs--compact status-tabs" role="tablist" aria-label="Assignment status">
+              <div class="tabs tabs--compact status-tabs" role="tablist" [attr.aria-label]="'Assignment status' | t">
                 <button type="button" role="tab" class="tabs__item"
                         [class.is-active]="studentView() === 'todo'"
                         [attr.aria-selected]="studentView() === 'todo'"
-                        (click)="setStudentView('todo')">To do ({{ todoCount() }})</button>
+                        (click)="setStudentView('todo')">{{ 'To do ({{count}})' | t: { count: todoCount() } }}</button>
                 <button type="button" role="tab" class="tabs__item"
                         [class.is-active]="studentView() === 'pushed'"
                         [attr.aria-selected]="studentView() === 'pushed'"
-                        (click)="setStudentView('pushed')">Pushed ({{ pushedCount() }})</button>
+                        (click)="setStudentView('pushed')">{{ 'Pushed ({{count}})' | t: { count: pushedCount() } }}</button>
                 <button type="button" role="tab" class="tabs__item"
                         [class.is-active]="studentView() === 'past-due'"
                         [attr.aria-selected]="studentView() === 'past-due'"
-                        (click)="setStudentView('past-due')">Past due ({{ pastDueCount() }})</button>
+                        (click)="setStudentView('past-due')">{{ 'Past due ({{count}})' | t: { count: pastDueCount() } }}</button>
               </div>
             }
 
@@ -266,7 +265,7 @@
                           <span class="assignment-pushed">{{ row.pushed }}</span>
                         }
                         <app-loading-bar [loading]="accepting() === row.id || row.settingUp"
-                                         [message]="accepting() === row.id ? 'Accepting the assignment' : 'Setting up your repository'" />
+                                         [message]="(accepting() === row.id ? 'Accepting the assignment' : 'Setting up your repository') | t" />
                       </div>
                       <!-- The remaining time has its own column, so it lines up with the action
                            instead of hanging below the title. -->
@@ -275,13 +274,13 @@
                       </span>
                       <div class="assignment-details">
                         @if (accepting() === row.id) {
-                          <button class="btn btn--secondary assignment-action" type="button" disabled>Accepting…</button>
+                          <button class="btn btn--secondary assignment-action" type="button" disabled>{{ 'Accepting…' | t }}</button>
                         } @else if (row.settingUp) {
-                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">Setting up…</a>
+                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">{{ 'Setting up…' | t }}</a>
                         } @else if (row.accepted) {
-                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">Open assignment</a>
+                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">{{ 'Open assignment' | t }}</a>
                         } @else {
-                          <button class="btn btn--secondary assignment-action" type="button" (click)="accept(row)">Accept</button>
+                          <button class="btn btn--secondary assignment-action" type="button" (click)="accept(row)">{{ 'Accept' | t }}</button>
                         }
                       </div>
                     </mat-card-content>
@@ -292,13 +291,13 @@
               @if (!loading() && visibleStudentRows().length === 0) {
                 <p class="empty">
                   @if (assignments().length === 0) {
-                    No assignments in this course yet.
+                    {{ 'No assignments in this course yet.' | t }}
                   } @else if (studentView() === 'todo') {
-                    Nothing to do right now.
+                    {{ 'Nothing to do right now.' | t }}
                   } @else if (studentView() === 'pushed') {
-                    You have not pushed anything yet.
+                    {{ 'You have not pushed anything yet.' | t }}
                   } @else {
-                    Nothing is past due.
+                    {{ 'Nothing is past due.' | t }}
                   }
                 </p>
               }
@@ -308,28 +307,28 @@
             @if (!loading()) {
               <div class="overview">
                 <a mat-button [routerLink]="['/my-assignments']" [queryParams]="{ course: courseId() }">
-                  Open in My Assignments
+                  {{ 'Open in My Assignments' | t }}
                 </a>
               </div>
             }
           </mat-tab>
         }
         @if (session.isTeacher()) {
-          <mat-tab label="Lesson manager">
+          <mat-tab [label]="'Lesson manager' | t">
             <app-lesson-manager [courseId]="courseIdNumber()" />
           </mat-tab>
         }
-        <mat-tab label="Participants">
+        <mat-tab [label]="'Participants' | t">
           @if (loading()) {
-            <app-loading-bar label="Loading participants" />
+            <app-loading-bar [label]="'Loading participants' | t" />
           } @else {
             <section class="participant-section">
-              <h2 class="section-heading">Co-teacher</h2>
+              <h2 class="section-heading">{{ 'Co-teacher' | t }}</h2>
               @if (session.isTeacher()) {
                 <div class="add-row">
-                  <span>Add Co-teacher</span>
+                  <span>{{ 'Add Co-teacher' | t }}</span>
                   <button type="button" class="icon-btn icon-btn--add"
-                          aria-label="Add Co-teacher" (click)="toggleTeacherSearch()">
+                          [attr.aria-label]="'Add Co-teacher' | t" (click)="toggleTeacherSearch()">
                     @if (showTeacherSearch()) {
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                            stroke-linecap="round" aria-hidden="true">
@@ -345,11 +344,11 @@
                 </div>
                 @if (showTeacherSearch()) {
                   <mat-form-field class="search-field">
-                    <mat-label>Find a teacher</mat-label>
-                    <input matInput placeholder="Name or username" [ngModel]="teacherSearchTerm()"
+                    <mat-label>{{ 'Find a teacher' | t }}</mat-label>
+                    <input matInput [placeholder]="'Name or username' | t" [ngModel]="teacherSearchTerm()"
                            (ngModelChange)="handleTeacherSearchChange($event)">
                   </mat-form-field>
-                  <app-loading-bar [loading]="teacherSearching()" label="Searching teachers" />
+                  <app-loading-bar [loading]="teacherSearching()" [label]="'Searching teachers' | t" />
                   @if (teacherSearchResults().length > 0) {
                     <div class="search-results">
                       @for (teacher of teacherSearchResults(); track teacher.id) {
@@ -357,7 +356,7 @@
                           <div class="participant-row">
                             <span class="participant-name">{{ displayName }}</span>
                             <button type="button" class="icon-btn icon-btn--add"
-                                    [attr.aria-label]="'Add ' + displayName"
+                                    [attr.aria-label]="'Add {{name}}' | t: { name: displayName }"
                                     (click)="addTeacher(teacher)">
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                    stroke-linecap="round" aria-hidden="true">
@@ -372,15 +371,15 @@
                 }
               }
               @if (teachers().length === 0) {
-                <p class="empty">No teachers listed.</p>
+                <p class="empty">{{ 'No teachers listed.' | t }}</p>
               } @else {
                 <div class="participant-list">
                   @for (teacher of teachers(); track teacher.id) {
                     <div class="participant-row">
-                      <div class="participant-name">{{ teacher.firstName }} {{ teacher.lastName }}@if (teacher.isOwner) { (Owner) }</div>
+                      <div class="participant-name">{{ teacher.firstName }} {{ teacher.lastName }}@if (teacher.isOwner) { ({{ 'Owner' | t }}) }</div>
                       @if (session.isTeacher() && !teacher.isOwner) {
                         <button type="button" class="icon-btn icon-btn--remove"
-                                [attr.aria-label]="'Remove ' + teacher.firstName + ' ' + teacher.lastName"
+                                [attr.aria-label]="'Remove {{name}}' | t: { name: teacher.firstName + ' ' + teacher.lastName }"
                                 (click)="removeTeacher(teacher)">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                stroke-linecap="round" aria-hidden="true">
@@ -397,18 +396,18 @@
             <section class="participant-section">
               <!-- grouped in one span: the heading spreads its children apart -->
               <h2 class="section-heading">
-                <span>Students <span class="pill">{{ students().length }}</span></span>
+                <span>{{ 'Students' | t }} <span class="pill">{{ students().length }}</span></span>
                 @if (session.isTeacher()) {
                   <span class="participant-total" aria-label="Thumbs marks recorded across all lessons">
-                    {{ totalThumbs() }} total
+                    {{ '{{count}} total' | t: { count: totalThumbs() } }}
                   </span>
                 }
               </h2>
               @if (session.isTeacher()) {
                 <div class="add-row">
-                  <span>Add Student</span>
+                  <span>{{ 'Add Student' | t }}</span>
                   <button type="button" class="icon-btn icon-btn--add"
-                          aria-label="Add Student" (click)="toggleStudentSearch()">
+                          [attr.aria-label]="'Add Student' | t" (click)="toggleStudentSearch()">
                     @if (showStudentSearch()) {
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                            stroke-linecap="round" aria-hidden="true">
@@ -424,11 +423,11 @@
                 </div>
                 @if (showStudentSearch()) {
                   <mat-form-field class="search-field">
-                    <mat-label>Find a student</mat-label>
-                    <input matInput placeholder="Name, username or email — any class" [ngModel]="studentSearchTerm()"
+                    <mat-label>{{ 'Find a student' | t }}</mat-label>
+                    <input matInput [placeholder]="'Name, username or email — any class' | t" [ngModel]="studentSearchTerm()"
                            (ngModelChange)="handleStudentSearchChange($event)">
                   </mat-form-field>
-                  <app-loading-bar [loading]="studentSearching()" label="Searching students" />
+                  <app-loading-bar [loading]="studentSearching()" [label]="'Searching students' | t" />
                   @if (studentSearchResults().length > 0) {
                     <div class="search-results">
                       @for (student of studentSearchResults(); track student.id) {
@@ -438,7 +437,7 @@
                             <span class="participant-subtitle">{{ student.class }}</span>
                           </div>
                           <button type="button" class="icon-btn icon-btn--add"
-                                  [attr.aria-label]="'Add ' + student.firstName + ' ' + student.lastName"
+                                  [attr.aria-label]="'Add {{name}}' | t: { name: student.firstName + ' ' + student.lastName }"
                                   (click)="addStudent(student)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                  stroke-linecap="round" aria-hidden="true">
@@ -452,7 +451,7 @@
                 }
               }
               @if (students().length === 0) {
-                <p class="empty">No students yet.</p>
+                <p class="empty">{{ 'No students yet.' | t }}</p>
               } @else {
                 <div class="participant-list">
                   @for (student of students(); track student.id) {
@@ -477,7 +476,7 @@
                       }
                       @if (session.isTeacher()) {
                         <button type="button" class="icon-btn icon-btn--remove"
-                                [attr.aria-label]="'Remove ' + student.firstName + ' ' + student.lastName"
+                                [attr.aria-label]="'Remove {{name}}' | t: { name: student.firstName + ' ' + student.lastName }"
                                 (click)="removeParticipant(student)">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                stroke-linecap="round" aria-hidden="true">
@@ -493,7 +492,7 @@
           }
         </mat-tab>
         @if (session.isTeacher()) {
-          <mat-tab label="Settings">
+          <mat-tab [label]="'Settings' | t">
             <app-course-detail [id]="courseId()" (courseUpdated)="title.set($event.title)" />
           </mat-tab>
         }

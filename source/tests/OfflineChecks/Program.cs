@@ -47,7 +47,7 @@ Check(AuthClaims.ReadRoles(admin, new HashSet<string> { "admin" }, new HashSet<s
 var incoming = new ClaimsPrincipal(new ClaimsIdentity(
     [new Claim("preferred_username", "IF001"), new Claim("ldap_entry_dn", "CN=IF001,OU=Students,DC=school"),
      new Claim(ClaimTypes.Role, "admin")], "test"));
-var transformation = new LeoRoleClaimsTransformation(new HashSet<string> { "admin" }, new HashSet<string>());
+var transformation = new LeoRoleClaimsTransformation(new HashSet<string> { "admin" }, new HashSet<string>(), new HashSet<string>(), new RoleOverrideStore());
 ClaimsPrincipal transformed = await transformation.TransformAsync(incoming);
 Check(!transformed.IsInRole("admin") && transformed.IsInRole("student"), "Incoming role bypassed LDAP derivation");
 Check(incoming.IsInRole("admin"), "Transformation mutated the authentication principal");

@@ -6,6 +6,7 @@ import { AssignmentService } from '../../../core/services/assignment-service';
 import { CourseService } from '../../../core/services/course-service';
 import { SearchPaletteService } from '../../../core/services/search-palette-service';
 import { SessionService } from '../../../core/auth/session-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /** One thing the palette can jump to. */
 export interface SearchEntry {
@@ -22,7 +23,7 @@ export interface SearchEntry {
  */
 @Component({
   selector: 'app-search-palette',
-  imports: [MatIcon],
+  imports: [MatIcon, TranslatePipe],
   templateUrl: './search-palette.html',
   styleUrl: './search-palette.scss'
 })

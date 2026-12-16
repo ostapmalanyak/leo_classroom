@@ -1,16 +1,14 @@
-<h1>Forgejo connection</h1>
+<h1>{{ 'Forgejo connection' | t }}</h1>
 
 <p class="intro">
-  Checks whether this application can still drive Forgejo, in the order things depend on each other: the
-  network, then the token, then the account's standing, then the administrative scope. The first failing row
-  names the layer that broke.
+  {{ "Checks whether this application can still drive Forgejo, in the order things depend on each other: the network, then the token, then the account's standing, then the administrative scope. The first failing row names the layer that broke." | t }}
 </p>
 
 <span>
   <button mat-flat-button color="primary" [disabled]="running()" (click)="run()">
-    {{ running() ? 'Checking…' : 'Check again' }}
+    {{ (running() ? 'Checking…' : 'Check again') | t }}
   </button>
-  <app-loading-bar [loading]="running()" message="Checking Forgejo" />
+  <app-loading-bar [loading]="running()" [message]="'Checking Forgejo' | t" />
 </span>
 
 @if (report(); as report) {
@@ -18,14 +16,14 @@
     <mat-icon>{{ report.ok ? 'check_circle' : 'error' }}</mat-icon>
     <span>
       @if (report.ok) {
-        Everything the application needs from Forgejo works.
+        {{ 'Everything the application needs from Forgejo works.' | t }}
       } @else {
-        Something the application needs from Forgejo does not work.
+        {{ 'Something the application needs from Forgejo does not work.' | t }}
       }
     </span>
   </p>
 
-  <p class="target">Checked against <code>{{ report.baseUrl }}</code></p>
+  <p class="target">{{ 'Checked against' | t }} <code>{{ report.baseUrl }}</code></p>
 
   <ul class="checks">
     @for (check of report.checks; track check.name) {

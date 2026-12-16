@@ -137,6 +137,6 @@ public sealed class UserProvisioningMiddleware(RequestDelegate next, ILogger<Use
             principal.FindFirstValue("family_name") ?? string.Empty,
             principal.FindFirstValue("email"),
             AuthClaims.PrimaryRole(roles),
-            principal.FindFirstValue(AuthClaims.ClassClaim));
+            AuthClaims.ReadClass(principal));
     }
 }

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 interface CliBinary {
   platform: string;
@@ -11,7 +12,7 @@ interface CliBinary {
 
 @Component({
   selector: 'app-cli-download',
-  imports: [MatCardModule, MatButton, MatIcon],
+  imports: [MatCardModule, MatButton, MatIcon, TranslatePipe],
   templateUrl: './cli-download.html',
   styleUrl: './cli-download.scss'
 })

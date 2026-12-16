@@ -9,6 +9,8 @@ import { CourseService } from '../../../core/services/course-service';
 import { SessionService } from '../../../core/auth/session-service';
 import { NowService } from '../../../core/services/now-service';
 import { relativeDue, dueUrgency, DueUrgency, isHiddenNow } from '../../../core/util/assignment-state';
+import { translate } from '../../../core/services/language-service';
+import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 /** An assignment that closes soon. */
 export interface ClosingAssignment {
@@ -25,7 +27,7 @@ export interface ClosingAssignment {
  */
 @Component({
   selector: 'app-notification-bell',
-  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, RouterLink],
+  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, RouterLink, TranslatePipe],
   templateUrl: './notification-bell.html',
   styleUrl: './notification-bell.scss'
 })
@@ -57,7 +59,7 @@ export class NotificationBell implements OnInit {
   protected ariaLabel(): string {
     const count = this.count();
 
-    return count === 0 ? 'Notifications' : `Notifications, ${count} new`;
+    return count === 0 ? translate('Notifications') : translate('Notifications, {{count}} new', { count });
   }
 
   /** How the deadline is coloured: quiet, yellow or red. */
@@ -73,10 +75,12 @@ export class NotificationBell implements OnInit {
   /** The same time, spelled out for a screen reader. */
   protected closingLabel(item: ClosingAssignment): string {
     const minutes = this.minutesLeft(item.deadline);
-
-    return minutes < 60
-      ? `Closes in ${Math.max(1, minutes)} minute${minutes === 1 ? '' : 's'}`
-      : `Closes in ${Math.floor(minutes / 60)} hour${Math.floor(minutes / 60) === 1 ? '' : 's'}`;
+    if (minutes < 60) {
+      const value = Math.max(1, minutes);
+      return translate(value === 1 ? 'Closes in {{count}} minute' : 'Closes in {{count}} minutes', { count: value });
+    }
+    const hours = Math.floor(minutes / 60);
+    return translate(hours === 1 ? 'Closes in {{count}} hour' : 'Closes in {{count}} hours', { count: hours });
   }
 
   private minutesLeft(deadline: Instant): number {
