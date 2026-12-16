@@ -303,6 +303,15 @@
 // Material's tab body starts flush against the tab strip. The course page puts real
 // content in it (headings, lists, a settings panel), so give it the same breathing
 // room the rest of the page has.
+// The course sections switch in place (animationDuration="0ms" on the group): the page does not slide
+// sideways. Turning that off also stops the underline, so it gets its own slide back - the same one
+// the navbar uses.
+// (Material's own rule for that is one class deep; this one outweighs it, except in the moment Material
+// places the underline under the old tab before it slides, which must stay without transition.)
+.course-tab-group.mat-mdc-tab-group .mdc-tab:not(.mdc-tab-indicator--no-transition) .mdc-tab-indicator__content {
+  transition: transform var(--ink-duration) var(--ink-easing);
+}
+
 .course-tab-group .mat-mdc-tab-body-content {
   padding-block-start: var(--space-5);
 }
