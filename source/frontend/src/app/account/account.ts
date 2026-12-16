@@ -64,11 +64,6 @@ export class Account implements OnInit {
 
   protected readonly isWindows = detectWindows();
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
-  protected readonly canSwitchRole = computed(() => this.me()?.canSwitchRole === true);
-  protected readonly roleOverride = computed(() => this.me()?.roleOverride ?? null);
-  protected readonly isActingStudent = computed(() =>
-    this.roles().length === 1 && this.roles()[0] === Role.Student);
-  protected readonly roleSwitching = signal(false);
   protected readonly canViewLdapStatus = computed(() =>
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
   protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
@@ -132,10 +127,6 @@ export class Account implements OnInit {
 
     if (this.canPrank()) {
       base.push({ id: 'punish', label: 'Punish', icon: 'sentiment_very_dissatisfied' });
-    }
-
-    if (this.canSwitchRole()) {
-      base.push({ id: 'testing', label: 'Testing', icon: 'science' });
     }
 
     return base;
@@ -364,24 +355,6 @@ export class Account implements OnInit {
     } catch {
       this.snackbar.show('Could not copy — select the text and copy it manually');
     }
-  }
-
-  /** Switches between real Student and real Teacher roles on the backend (if230066 only). */
-  protected async setTestRole(role: Role | null): Promise<void> {
-    this.roleSwitching.set(true);
-    try {
-      await this.meService.setRoleOverride(role);
-      const label = role === Role.Student ? 'Student' : role === Role.Teacher ? 'Teacher' : 'Default';
-      this.snackbar.show(`Switched to ${label}`);
-    } catch {
-      this.snackbar.show('Could not switch role');
-    } finally {
-      this.roleSwitching.set(false);
-    }
-  }
-
-  protected toggleTestRole(): void {
-    void this.setTestRole(this.isActingStudent() ? Role.Teacher : Role.Student);
   }
 
   protected asDate(instant: Instant | null): Date | null {

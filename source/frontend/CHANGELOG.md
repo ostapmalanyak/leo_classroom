@@ -12,12 +12,19 @@ changelog".
 #### Changed
 - Revised multiple-choice lists: each option shows a checkbox.
 
-## [1.5.0] - 2026-12-15
+## [1.5.0] - 2026-12-16
 
 ### Everyone
 
 #### Added
 - See assignment deadlines in monthly and dashboard calendars.
+
+## [1.4.1] - 2026-12-15
+
+### Teachers
+
+#### Changed
+- New assignments start with the title field focused.
 
 ## [1.4.0] - 2026-12-12
 

@@ -29,8 +29,6 @@ export interface Me {
    * they are done - the git login block, the git notice - so the person checking them can look again.
    */
   readonly fullView: boolean;
-  readonly canSwitchRole: boolean;
-  readonly roleOverride: Role | null;
 }
 
 export interface IssuedGitCredential {
@@ -47,9 +45,7 @@ const meZod = z.object({
   gitCredentialManaged: z.boolean(),
   uglyUi: z.boolean(),
   canPrank: z.boolean(),
-  fullView: z.boolean(),
-  canSwitchRole: z.boolean().default(false),
-  roleOverride: z.enum(Role).nullable().default(null)
+  fullView: z.boolean()
 });
 
 const issuedZod = z.object({
@@ -96,13 +92,6 @@ export class MeService {
     return issued;
   }
 
-  /** Switches the effective backend role for testing (only allowed for if230066). */
-  public async setRoleOverride(role: Role | null): Promise<void> {
-    await firstValueFrom(
-      this.http.post<void>(`${backendApiBaseUrl()}/me/role-override`, { role }));
-    await this.reload();
-  }
-
   private async fetch(): Promise<Me | null> {
     try {
       const response = await firstValueFrom(this.http.get<unknown>(`${backendApiBaseUrl()}/me`));
@@ -115,9 +104,7 @@ export class MeService {
         gitCredentialManaged: parsed.gitCredentialManaged,
         uglyUi: parsed.uglyUi,
         canPrank: parsed.canPrank,
-        fullView: parsed.fullView,
-        canSwitchRole: parsed.canSwitchRole,
-        roleOverride: parsed.roleOverride
+        fullView: parsed.fullView
       };
       this.me.set(me);
 
