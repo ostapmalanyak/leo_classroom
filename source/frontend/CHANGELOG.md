@@ -5,7 +5,18 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
-## [1.5.1] - 2026-12-16
+## [1.6.0] - 2026-12-16
+
+### Everyone
+
+#### Added
+- Language switch in the footer.
+
+#### Changed
+- Leo Classroom follows the language you pick in Forgejo.
+
+#### Fixed
+- Dates on English pages showing German day names.
 
 ### Teachers
 
