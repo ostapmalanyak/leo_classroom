@@ -147,7 +147,7 @@
                 } @else if (archivePreview() === null) {
                   <div class="dropbar__row">
                     <mat-icon class="dropbar__icon" aria-hidden="true">{{ isArchive() ? 'folder_zip' : 'link' }}</mat-icon>
-                    <input #linkInput class="dropbar__input" type="text" [readonly]="isArchive()"
+                    <input #linkInput id="field-url" class="dropbar__input" type="text" [readonly]="isArchive()"
                            [placeholder]="starterPlaceholder() | t" [value]="starterRepoUrl()"
                            [attr.aria-label]="starterPlaceholder() | t"
                            (input)="onLinkInput($any($event.target).value)"
@@ -266,7 +266,7 @@
                 </div>
 
                 <label class="zip-preview__confirm">
-                  <input type="checkbox" [checked]="archiveConfirmed()"
+                  <input id="field-archive" type="checkbox" [checked]="archiveConfirmed()"
                          (change)="archiveConfirmed.set($any($event.target).checked)">
                   <span>{{ 'I checked the contents and this is the correct starter' | t }}</span>
                 </label>
@@ -556,6 +556,16 @@
         <div class="summary__bar" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
           <span class="summary__fill" [class.is-invalid]="hasIssues()" [style.inline-size.%]="progress()"></span>
         </div>
+
+        @if (hasIssues()) {
+          <ul class="summary__problems">
+            @for (issue of issues(); track issue.field) {
+              <li>
+                <button type="button" class="summary__problem" (click)="goToIssue(issue)">{{ issue.message }}</button>
+              </li>
+            }
+          </ul>
+        }
       </section>
     </aside>
   </div>
