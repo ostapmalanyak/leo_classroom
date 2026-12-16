@@ -1,5 +1,7 @@
 <div class="page-header">
   <h1>{{ 'My Courses' | t }}</h1>
+  <!-- Nothing to lay out or search without a course; both come in with the courses, so nothing moves. -->
+  @if (courses().length > 0) {
   <div class="course-view" role="group" [attr.aria-label]="'Layout' | t">
     <button type="button" class="course-view__option" [title]="'Cards' | t"
             [class.course-view__option--on]="view() === 'cards'"
@@ -20,20 +22,24 @@
       <span class="visually-hidden">{{ 'List' | t }}</span>
     </button>
   </div>
+  }
 </div>
 
 <!-- The search is a field that opens a palette: it spans the whole grid, so it belongs to
      the page and not to a single course. -->
+@if (courses().length > 0) {
 <button class="course-search" type="button" [attr.aria-label]="'Search courses and assignments' | t"
         (click)="openSearch()">
   <mat-icon aria-hidden="true">search</mat-icon>
   <span class="course-search__text">{{ 'Search courses and assignments' | t }}</span>
   <kbd class="course-search__key">{{ searchShortcut() }}</kbd>
 </button>
+}
 
 <app-loading-bar [loading]="loading()" />
 
-@if (!loading() && courses().length === 0) {
+<!-- Someone who can create a course sees only the add tile: it is the way out of the empty page. -->
+@if (!loading() && courses().length === 0 && !canManageCourses()) {
   <div class="empty card-surface" aria-live="polite">
     <span class="empty__icon" aria-hidden="true">
       <mat-icon>school</mat-icon>
