@@ -107,6 +107,16 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
 - Every delete or remove confirmation is `ConfirmDeleteService.confirm()` (`app/shared/confirm-delete-dialog`):
   heading, message, labels, icon and an optional `action` that runs while the dialog stays open. Do not add
   another delete dialog. A red button elsewhere is `.btn .btn--danger`; its label never wraps.
+- **Nothing jumps.** A change of state never moves what is already on screen:
+  - A label that switches text ("Save"/"Saving…", "Copy"/"Copied", "Show"/"Hide") is
+    `<app-steady-label [alt]="…" label="…" altLabel="…" />` (`app/shared/steady-label`), which keeps the
+    width of the longer text. Never a `{{ (x ? 'A' : 'B') | t }}` inside a button.
+  - A validation message under a field keeps its line while empty (hide it with `visibility`, reserve
+    `min-block-size: 1lh`), or takes the place of the hint under the field. Never an `@if` that inserts it.
+  - A box that scrolls and shows its scrollbar has `scrollbar-gutter: stable` (dialogs get it globally).
+  - Content that refreshes keeps showing the old data until the new data arrives; it is not cleared first.
+  - Images have a fixed size; hover and selected states change colors, never size, border width or weight
+    of something inline.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname

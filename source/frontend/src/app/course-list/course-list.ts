@@ -15,10 +15,11 @@ import { SnackbarService } from '../../core/services/snackbar-service';
 import { SessionService } from '../../core/auth/session-service';
 import { RosterOverview, RosterService } from '../../core/services/roster-service';
 import { TranslatePipe } from '../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-course-list',
-  imports: [
+  imports: [SteadyLabel, 
     FormsModule,
     RouterLink,
     MatTableModule,

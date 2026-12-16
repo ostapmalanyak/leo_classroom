@@ -5,6 +5,7 @@ import { SnackbarService } from '../../../core/services/snackbar-service';
 import { MeService } from '../../../core/services/me-service';
 import { translate } from '../../../core/services/language-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../steady-label/steady-label';
 
 type Phase = 'authorized' | 'configured' | 'fresh' | 'loading';
 
@@ -73,7 +74,7 @@ export function detectWindows(): boolean {
  */
 @Component({
   selector: 'app-git-login-step',
-  imports: [MatIcon, TranslatePipe],
+  imports: [SteadyLabel, MatIcon, TranslatePipe],
   templateUrl: './git-login-step.html',
   styleUrl: './git-login-step.scss'
 })

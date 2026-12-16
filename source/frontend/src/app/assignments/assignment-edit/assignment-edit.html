@@ -210,7 +210,7 @@
                   <div class="zip-box__top">
                     <span>{{ 'Contents' | t }}</span>
                     <button type="button" class="zip-box__action" (click)="toggleAllFolders()">
-                      {{ (everythingCollapsed() ? 'Expand all' : 'Collapse all') | t }}
+                      <app-steady-label [alt]="everythingCollapsed()" label="Collapse all" altLabel="Expand all" />
                     </button>
                   </div>
 
@@ -346,12 +346,10 @@
               </div>
             </div>
 
-            @if (deadlineError(); as error) {
-              <p class="field__error" role="alert">
-                <mat-icon aria-hidden="true">error</mat-icon>
-                <span>{{ error }}</span>
-              </p>
-            }
+            <p class="field__error" [class.field__error--idle]="deadlineError() === null" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ deadlineError() }}</span>
+            </p>
 
             <div class="chips">
               <button class="btn btn--secondary" type="button" (click)="quickPick(0, true)">{{ 'Tomorrow 23:59' | t }}</button>
@@ -398,12 +396,13 @@
               </div>
 
               @if (publishError(); as error) {
-                <p class="field__error" role="alert">
+                <p class="field__error field__error--flush" role="alert">
                   <mat-icon aria-hidden="true">error</mat-icon>
                   <span>{{ error }}</span>
                 </p>
+              } @else {
+                <p class="edit-hint">{{ 'Students see it from exactly this time.' | t }}</p>
               }
-              <p class="edit-hint">{{ 'Students see it from exactly this time.' | t }}</p>
             } @else if (visibility() === 'manual') {
               <p class="edit-hint">{{ 'It stays hidden until you press Publish on the assignment page.' | t }}</p>
             }

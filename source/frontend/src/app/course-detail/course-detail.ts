@@ -10,10 +10,11 @@ import { Course, CourseService } from '../../core/services/course-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
 import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 import { TranslatePipe } from '../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-course-detail',
-  imports: [
+  imports: [SteadyLabel, 
     FormsModule,
     MatFormField,
     MatLabel,

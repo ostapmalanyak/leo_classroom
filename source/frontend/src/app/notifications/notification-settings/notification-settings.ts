@@ -5,10 +5,11 @@ import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { NotificationService } from '../../../core/services/notification-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-notification-settings',
-  imports: [MatSlideToggle, MatButton, LoadingBar, TranslatePipe],
+  imports: [SteadyLabel, MatSlideToggle, MatButton, LoadingBar, TranslatePipe],
   templateUrl: './notification-settings.html',
   styleUrl: './notification-settings.scss'
 })

@@ -45,7 +45,7 @@
     <div class="settings-actions">
       <button mat-stroked-button color="warn" (click)="handleDeleteClicked()">{{ 'Delete course' | t }}</button>
       <button mat-flat-button color="primary" [disabled]="saving()" (click)="handleSaveClicked()">
-        {{ (saving() ? 'Saving…' : 'Save changes') | t }}
+        <app-steady-label [alt]="saving()" label="Save changes" altLabel="Saving…" />
       </button>
       <app-loading-bar [loading]="saving()" [message]="'Saving the course' | t" />
     </div>

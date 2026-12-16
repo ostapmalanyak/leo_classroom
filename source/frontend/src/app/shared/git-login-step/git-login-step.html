@@ -49,11 +49,11 @@
           <div class="git-step__actions">
             <button type="button" class="git-step__copy" (click)="copy()">
               <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-              {{ (copied() ? 'Copied' : 'Copy the setup commands') | t }}
+              <app-steady-label [alt]="copied()" label="Copy the setup commands" altLabel="Copied" />
             </button>
             <button type="button" class="git-step__link" (click)="toggleCommands()"
                     [attr.aria-expanded]="showCommands()">
-              {{ (showCommands() ? 'Hide the commands' : 'Show the commands') | t }}
+              <app-steady-label [alt]="showCommands()" label="Show the commands" altLabel="Hide the commands" />
             </button>
           </div>
 

@@ -97,7 +97,7 @@
 
           <div class="export__actions">
             <button type="button" class="btn btn--primary" [disabled]="downloading()" (click)="download()">
-            {{ (downloading() ? 'Downloading…' : 'Download zip') | t }}
+            <app-steady-label [alt]="downloading()" label="Download zip" altLabel="Downloading…" />
           </button>
             <button type="button" class="btn" (click)="reset()">{{ 'Export again' | t }}</button>
           </div>

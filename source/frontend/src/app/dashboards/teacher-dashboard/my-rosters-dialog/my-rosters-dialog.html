@@ -34,7 +34,7 @@
       <input class="input" type="text" [placeholder]="'Name of the new roster' | t" [attr.aria-label]="'Name of the new roster' | t"
              [value]="name()" (input)="name.set($any($event.target).value)">
       <button class="btn btn--primary" type="button" [disabled]="creating()" (click)="create()">
-        {{ (creating() ? 'Creating…' : 'Create roster') | t }}
+        <app-steady-label [alt]="creating()" label="Create roster" altLabel="Creating…" />
       </button>
     </div>
   }

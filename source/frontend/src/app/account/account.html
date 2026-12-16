@@ -143,7 +143,7 @@
               </span>
             </div>
             <button mat-flat-button color="primary" [disabled]="loading() || resetting()" (click)="reset()">
-              {{ (resetting() ? 'Generating…' : 'Generate a new password') | t }}
+              <app-steady-label [alt]="resetting()" label="Generate a new password" altLabel="Generating…" />
             </button>
             <app-loading-bar [loading]="resetting()" [message]="'Generating a new git password' | t" />
           </div>
@@ -301,7 +301,7 @@ git push</code></pre>
                 <button mat-flat-button color="primary" type="button"
                         [disabled]="ldapStatus()?.isRunning || ldapSyncing()"
                         (click)="triggerLdapSync()">
-                  {{ (ldapStatus()?.isRunning || ldapSyncing() ? 'Loading…' : 'Load LDAP list') | t }}
+                  <app-steady-label [alt]="ldapStatus()?.isRunning || ldapSyncing()" label="Load LDAP list" altLabel="Loading…" />
                 </button>
               }
             </div>
@@ -318,7 +318,7 @@ git push</code></pre>
             <span class="pill pill--danger">{{ 'Teachers only' | t }}</span>
             <button class="prank__preview" mat-stroked-button type="button" (click)="togglePreview()">
               <mat-icon aria-hidden="true">{{ previewing() ? 'visibility_off' : 'visibility' }}</mat-icon>
-              {{ (previewing() ? 'Stop preview' : 'Preview') | t }}
+              <app-steady-label [alt]="previewing()" label="Preview" altLabel="Stop preview" />
             </button>
           </div>
           <p>{{ "Only teachers see this. Everyone else's account stays exactly as it is." | t }}</p>
