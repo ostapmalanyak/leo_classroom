@@ -43,6 +43,7 @@ public static class Setup
             app.MapUserEndpoints();
             app.MapAssignmentEndpoints();
             app.MapStudentAssignmentEndpoints();
+            app.MapCalendarEndpoints();
             app.MapDownloadEndpoints();
             app.MapNotificationEndpoints();
             app.MapMeEndpoints();
