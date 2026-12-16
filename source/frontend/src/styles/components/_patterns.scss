@@ -641,6 +641,38 @@ app-empty-state .empty-state[class] {
   box-shadow: none;
 }
 
+// A snackbar is a note from the app, so it wears the app's own surface instead of Material's inverted
+// one, and it opens just under the navbar instead of over its links.
+.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--color-bg-surface);
+  --mat-snack-bar-container-shape: var(--radius);
+  --mat-snack-bar-supporting-text-color: var(--color-text-strong);
+  --mat-snack-bar-supporting-text-font: var(--font-family-base);
+  --mat-snack-bar-supporting-text-size: var(--font-size-sm);
+  --mat-snack-bar-button-color: var(--color-accent);
+
+  .mdc-snackbar__surface {
+    border: var(--border-width) solid var(--color-border);
+    box-shadow: 0 0.75rem 1.75rem -1rem rgb(0 0 0 / 80%);
+  }
+
+  // The action reads as a link of the note, not as one more boxed control.
+  .mat-mdc-button.mat-mdc-snack-bar-action {
+    border-color: transparent;
+    background-color: transparent;
+    font-weight: var(--font-weight-medium);
+
+    &:hover {
+      background-color: var(--color-bg-hover);
+    }
+  }
+}
+
+// Material sets the margin after this sheet loads; the pane in front outweighs it.
+.cdk-overlay-pane .mat-mdc-snack-bar-container {
+  margin-block-start: calc(var(--navbar-height) + var(--space-2));
+}
+
 app-inline-error .inline-error[role="alert"] {
   @include mixins.inline-error;
 }
