@@ -115,49 +115,53 @@
     </button>
   </mat-menu>
 
-  <main class="shell-content container">
-    <!-- Every wait of the page (its `page` loading bars) shows here, at the top, the same on every page. -->
-    <app-loading-bar variant="top" [loading]="loading.showsPage()" [label]="loading.pageLabel()" />
-    <router-outlet></router-outlet>
-  </main>
+  <!-- The scrolling area holds the page and, after it, the footer: as in Forgejo, the footer is the end of the
+       page, not a bar, and only a page shorter than the window shows it at the bottom of the window. -->
+  <div class="shell-content">
+    <main class="shell-page container">
+      <!-- Every wait of the page (its `page` loading bars) shows here, at the top, the same on every page. -->
+      <app-loading-bar variant="top" [loading]="loading.showsPage()" [label]="loading.pageLabel()" />
+      <router-outlet></router-outlet>
+    </main>
 
-  <footer class="footer">
-    <div class="footer__inner">
-      <!-- The version comes from CHANGELOG.md; the accent dot marks a release this user has not opened yet. -->
-      <span class="footer__version">
-        <span>Leo Classroom v{{ version }}</span>
-        <span class="footer__separator" aria-hidden="true"></span>
-        <button class="footer__whats-new" type="button" (click)="changelog.open()"
-                [attr.aria-label]="(changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new') | t">
-          <span class="footer__whats-new-label">{{ "What's new" | t }}</span>
-          @if (changelog.hasUnseen()) {
-            <span class="footer__dot" aria-hidden="true"></span>
-          }
-        </button>
-      </span>
-      <span class="footer__end">
-        <span>
-          {{ 'Complaints:' | t }}
-          <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
+    <footer class="footer">
+      <div class="footer__inner">
+        <!-- The version comes from CHANGELOG.md; the accent dot marks a release this user has not opened yet. -->
+        <span class="footer__version">
+          <span>Leo Classroom v{{ version }}</span>
+          <span class="footer__separator" aria-hidden="true"></span>
+          <button class="footer__whats-new" type="button" (click)="changelog.open()"
+                  [attr.aria-label]="(changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new') | t">
+            <span class="footer__whats-new-label">{{ "What's new" | t }}</span>
+            @if (changelog.hasUnseen()) {
+              <span class="footer__dot" aria-hidden="true"></span>
+            }
+          </button>
         </span>
-        <!-- Where Forgejo keeps its language switch. Each language is named in itself, so it is never translated,
-             and both names share one cell so the switch keeps its width. -->
-        <button class="footer__lang" type="button" [matMenuTriggerFor]="languageMenu" [attr.aria-label]="'Language' | t">
-          <mat-icon aria-hidden="true">language</mat-icon>
-          <span class="footer__lang-names">
-            <span lang="en" [class.footer__lang-off]="isGerman()">English</span>
-            <span lang="de" [class.footer__lang-off]="!isGerman()">Deutsch</span>
+        <span class="footer__end">
+          <span>
+            {{ 'Complaints:' | t }}
+            <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
           </span>
-        </button>
-        <mat-menu #languageMenu="matMenu" class="course-menu" yPosition="above" xPosition="before">
-          <button mat-menu-item type="button" role="menuitemradio" lang="en" [attr.aria-checked]="!isGerman()"
-                  (click)="setLanguage('en')">English</button>
-          <button mat-menu-item type="button" role="menuitemradio" lang="de" [attr.aria-checked]="isGerman()"
-                  (click)="setLanguage('de')">Deutsch</button>
-        </mat-menu>
-      </span>
-    </div>
-  </footer>
+          <!-- Where Forgejo keeps its language switch. Each language is named in itself, so it is never translated,
+               and both names share one cell so the switch keeps its width. -->
+          <button class="footer__lang" type="button" [matMenuTriggerFor]="languageMenu" [attr.aria-label]="'Language' | t">
+            <mat-icon aria-hidden="true">language</mat-icon>
+            <span class="footer__lang-names">
+              <span lang="en" [class.footer__lang-off]="isGerman()">English</span>
+              <span lang="de" [class.footer__lang-off]="!isGerman()">Deutsch</span>
+            </span>
+          </button>
+          <mat-menu #languageMenu="matMenu" class="course-menu" yPosition="above" xPosition="before">
+            <button mat-menu-item type="button" role="menuitemradio" lang="en" [attr.aria-checked]="!isGerman()"
+                    (click)="setLanguage('en')">English</button>
+            <button mat-menu-item type="button" role="menuitemradio" lang="de" [attr.aria-checked]="isGerman()"
+                    (click)="setLanguage('de')">Deutsch</button>
+          </mat-menu>
+        </span>
+      </div>
+    </footer>
+  </div>
 </div>
 
 <app-search-palette />

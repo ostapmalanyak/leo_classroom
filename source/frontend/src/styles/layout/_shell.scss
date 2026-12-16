@@ -272,8 +272,8 @@ button.icon-button {
   }
 }
 
-// The page itself does not scroll: the bar stays on top, the footer stays at the bottom
-// and only the content between them moves.
+// The window does not scroll: the bar stays on top and everything under it, the page and then the footer,
+// scrolls in this box.
 // The top padding is also the room of the page loading bar, which hangs in its middle (see LoadingBar `top`),
 // so it is the same on every screen size.
 .shell-content {
@@ -283,7 +283,7 @@ button.icon-button {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding-block: var(--page-padding-top) var(--space-5);
+  padding-block-start: var(--page-padding-top);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -291,8 +291,12 @@ button.icon-button {
   }
 }
 
+.shell-page {
+  padding-block-end: var(--space-5);
+}
+
 @include mixins.breakpoint-md {
-  .shell-content {
+  .shell-page {
     padding-block-end: var(--space-4);
   }
 }

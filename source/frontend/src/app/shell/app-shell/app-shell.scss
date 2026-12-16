@@ -12,7 +12,13 @@
 }
 
 .shell-content {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+}
+
+.shell-page {
+  flex: 1 0 auto;
 }
 
 .footer__inner {
