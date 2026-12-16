@@ -19,6 +19,7 @@ import { MyRostersDialog } from './my-rosters-dialog/my-rosters-dialog';
 import { ClosingAssignment, ClosingSoonList } from './closing-soon/closing-soon';
 import { OverviewTile } from './overview-tile/overview-tile';
 import { GitLoginStrip } from '../../shared/git-login-strip/git-login-strip';
+import { HomeworkCalendar } from '../../shared/homework-calendar/homework-calendar';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 interface TeacherCourse {
@@ -47,7 +48,7 @@ interface TeacherPastDue {
 @Component({
   selector: 'app-teacher-dashboard',
   imports: [MatCard, MatCardContent, MatIcon, LoadingBar, ActionCard, ClosingSoonList, OverviewTile, RouterLink,
-    GitLoginStrip, TranslatePipe],
+    GitLoginStrip, HomeworkCalendar, TranslatePipe],
   templateUrl: './teacher-dashboard.html',
   styleUrl: './teacher-dashboard.scss'
 })

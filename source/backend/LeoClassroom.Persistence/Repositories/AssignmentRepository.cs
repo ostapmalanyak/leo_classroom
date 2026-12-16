@@ -23,6 +23,8 @@ public interface IAssignmentRepository
     public ValueTask<IReadOnlyCollection<long>> GetDueForPublishAsync(Instant now);
     public ValueTask<IReadOnlyCollection<AssignedAssignment>> GetAssignedToStudentAsync(long studentId, Instant now);
     public ValueTask<bool> IsStudentAssignedAsync(long assignmentId, long studentId, Instant now);
+    public ValueTask<IReadOnlyCollection<CalendarAssignment>> GetCalendarForStudentAsync(long studentId, Instant now);
+    public ValueTask<IReadOnlyCollection<CalendarAssignment>> GetCalendarForTeacherAsync(long userId, Instant now);
     public ValueTask<IReadOnlyCollection<long>> GetIdsOwnedByAsync(long userId);
     public ValueTask<IReadOnlyCollection<long>> GetIdsByCoursesAsync(IReadOnlyCollection<long> courseIds);
     public ValueTask<IReadOnlyCollection<AssignmentExternalResources>> GetExternalResourcesByIdsAsync(
@@ -33,6 +35,13 @@ public interface IAssignmentRepository
 public sealed record AssignmentExternalResources(string? ArchivePath, string? StarterTemplateRepoUrl);
 
 public sealed record UpcomingDeadline(long AssignmentId, Instant Deadline);
+public sealed record CalendarAssignment(
+    long Id,
+    long CourseId,
+    string CourseTitle,
+    string Title,
+    Instant Deadline,
+    DeadlineKind DeadlineKind);
 
 internal sealed class AssignmentRepository(DbSet<Assignment> assignments) : IAssignmentRepository
 {
@@ -224,4 +233,34 @@ internal sealed class AssignmentRepository(DbSet<Assignment> assignments) : IAss
                          .AnyAsync(a => a.Id == assignmentId
                                         && (a.IsPublished || (a.PublishAt != null && a.PublishAt <= now))
                                         && a.Course.Members.Any(m => m.Id == studentId));
+
+    public async ValueTask<IReadOnlyCollection<CalendarAssignment>> GetCalendarForStudentAsync(
+        long studentId, Instant now)
+    {
+        List<CalendarAssignment> rows = await assignments.AsNoTracking()
+            .Where(a => a.Deadline != null
+                        && (a.IsPublished || (a.PublishAt != null && a.PublishAt <= now))
+                        && a.Course.Members.Any(member => member.Id == studentId))
+            .OrderBy(a => a.Deadline)
+            .Select(a => new CalendarAssignment(
+                a.Id, a.CourseId, a.Course.Title, a.Title, a.Deadline!.Value, a.DeadlineKind))
+            .ToListAsync();
+
+        return rows.AsReadOnly();
+    }
+
+    public async ValueTask<IReadOnlyCollection<CalendarAssignment>> GetCalendarForTeacherAsync(
+        long userId, Instant now)
+    {
+        List<CalendarAssignment> rows = await assignments.AsNoTracking()
+            .Where(a => a.Deadline != null
+                        && (a.IsPublished || (a.PublishAt != null && a.PublishAt <= now))
+                        && (a.OwnerId == userId || a.CoTeachers.Any(teacher => teacher.Id == userId)))
+            .OrderBy(a => a.Deadline)
+            .Select(a => new CalendarAssignment(
+                a.Id, a.CourseId, a.Course.Title, a.Title, a.Deadline!.Value, a.DeadlineKind))
+            .ToListAsync();
+
+        return rows.AsReadOnly();
+    }
 }
