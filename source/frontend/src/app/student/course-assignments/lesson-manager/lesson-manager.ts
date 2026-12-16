@@ -6,7 +6,7 @@ import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { MatProgressBar } from '@angular/material/progress-bar';
+import { LoadingBar } from '../../../shared/loading-bar/loading-bar';
 import { CourseLesson, LessonManagerService, LessonParticipant } from '../../../../core/services/lesson-manager-service';
 import { SnackbarService } from '../../../../core/services/snackbar-service';
 import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
@@ -39,7 +39,7 @@ function readStudentView(): StudentView {
 
 @Component({
   selector: 'app-lesson-manager',
-  imports: [DatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, MatProgressBar, TranslatePipe],
+  imports: [DatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, LoadingBar, TranslatePipe],
   templateUrl: './lesson-manager.html',
   styleUrl: './lesson-manager.scss'
 })

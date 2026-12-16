@@ -2,7 +2,6 @@ import { Component, computed, inject, OnInit, signal, Signal } from '@angular/co
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { ChronoUnit, Instant } from '@js-joda/core';
 import { firstValueFrom } from 'rxjs';
 import { AssignmentService, FeedbackState } from '../../../core/services/assignment-service';
@@ -18,6 +17,7 @@ import {
 } from '../../../core/util/assignment-state';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { EmptyState } from '../../shared/empty-state/empty-state';
+import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { translate } from '../../../core/services/language-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
@@ -61,7 +61,7 @@ interface Section {
  */
 @Component({
   selector: 'app-assignment-overview',
-  imports: [RouterLink, MatIcon, MatMenuModule, MatProgressBar, CourseIcon, EmptyState, TranslatePipe],
+  imports: [RouterLink, MatIcon, MatMenuModule, LoadingBar, CourseIcon, EmptyState, TranslatePipe],
   templateUrl: './assignment-overview.html',
   styleUrl: './assignment-overview.scss'
 })
