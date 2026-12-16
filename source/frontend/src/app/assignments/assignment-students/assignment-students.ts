@@ -19,6 +19,12 @@ import { ShareAssignmentDialog } from '../share-assignment-dialog/share-assignme
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 type BadgeTone = 'neutral' | 'danger';
+type StudentSort = 'name' | 'committed' | 'not-committed' | 'commits-desc' | 'commits-asc';
+
+interface SortOption {
+  value: StudentSort;
+  label: string;
+}
 
 interface StudentRow {
   acceptanceId: number | null;
@@ -71,6 +77,18 @@ export class AssignmentStudents implements OnInit {
   protected readonly rows: WritableSignal<StudentRow[]> = signal([]);
   protected readonly copied: WritableSignal<boolean> = signal(false);
   protected readonly pendingOpen: WritableSignal<boolean> = signal(false);
+  protected readonly sortBy: WritableSignal<StudentSort> = signal('name');
+
+  protected readonly sortOptions: readonly SortOption[] = [
+    { value: 'name', label: 'Name (A–Z)' },
+    { value: 'committed', label: 'Committed first' },
+    { value: 'not-committed', label: 'Not committed first' },
+    { value: 'commits-desc', label: 'Most commits' },
+    { value: 'commits-asc', label: 'Fewest commits' }
+  ];
+
+  protected readonly activeSortLabel = computed(() =>
+    this.sortOptions.find(option => option.value === this.sortBy())?.label ?? 'Name (A–Z)');
 
   protected readonly DeadlineKind = DeadlineKind;
 
@@ -90,7 +108,33 @@ export class AssignmentStudents implements OnInit {
     return deadline !== null && this.clock.now().isAfter(deadline);
   });
 
-  protected readonly acceptedRows = computed(() => this.rows().filter(row => row.accepted));
+  protected readonly acceptedRows = computed(() => {
+    const accepted = this.rows().filter(row => row.accepted);
+    const mode = this.sortBy();
+
+    return [...accepted].sort((left, right) => {
+      if (mode === 'committed') {
+        const diff = Number(right.pushed) - Number(left.pushed);
+        if (diff !== 0) {
+          return diff;
+        }
+      } else if (mode === 'not-committed') {
+        const diff = Number(left.pushed) - Number(right.pushed);
+        if (diff !== 0) {
+          return diff;
+        }
+      } else if (mode === 'commits-desc' || mode === 'commits-asc') {
+        const leftCount = left.commits ?? (left.pushed ? 1 : 0);
+        const rightCount = right.commits ?? (right.pushed ? 1 : 0);
+        const diff = mode === 'commits-desc' ? rightCount - leftCount : leftCount - rightCount;
+        if (diff !== 0) {
+          return diff;
+        }
+      }
+
+      return left.name.localeCompare(right.name);
+    });
+  });
   protected readonly pendingRows = computed(() => this.rows().filter(row => !row.accepted));
   protected readonly nothingAccepted = computed(() => !this.loading() && this.acceptedRows().length === 0);
   protected readonly everyoneAccepted = computed(() => this.pendingRows().length === 0);
@@ -178,6 +222,10 @@ export class AssignmentStudents implements OnInit {
 
   protected togglePending(): void {
     this.pendingOpen.update(open => !open);
+  }
+
+  protected setSort(mode: StudentSort): void {
+    this.sortBy.set(mode);
   }
 
   protected async handleEditClicked(): Promise<void> {
