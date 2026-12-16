@@ -84,6 +84,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./notifications/notification-settings/notification-settings').then(m => m.NotificationSettings)
   },
+  {
+    path: 'calendar',
+    canActivate: [authGuard],
+    loadComponent: () => import('./calendar/calendar-page').then(m => m.CalendarPage)
+  },
 
   { path: '', loadChildren: () => import('./rosters/roster.routes').then(m => m.rosterRoutes) },
   { path: '', loadChildren: () => import('./assignments/assignment.routes').then(m => m.assignmentRoutes) },

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { BackendServiceBase } from './backend-service-base';
 import { InstantSchema } from '../util/zod-schemas';
 import { silentRequest } from './loading-service';
+import { backendApiBaseUrl } from '../auth/auth-config';
 
 export type WriteResult<T> = T | 'forbidden' | 'not-found' | 'conflict' | null;
 export type ActionResult = 'ok' | 'forbidden' | 'not-found' | 'conflict' | null;
@@ -162,6 +163,20 @@ export class AssignmentService extends BackendServiceBase {
     }
   }
 
+  public async getCalendar(): Promise<CalendarEntry[] | null> {
+    try {
+      const response = await firstValueFrom(
+        this.http.get<unknown>(`${backendApiBaseUrl()}/calendar`));
+
+      return z.array(calendarEntryZod).parse(response);
+    } catch (error) {
+      if (error instanceof HttpErrorResponse || error instanceof z.ZodError) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
   public async getInfo(id: number): Promise<AssignmentInfo | 'forbidden' | null> {
     try {
       const response = await firstValueFrom(this.http.get<unknown>(this.buildUrl(`${id}/info`)));
@@ -302,6 +317,16 @@ export enum DeadlineKind {
   Soft = 'Soft',
   Hard = 'Hard'
 }
+
+const calendarEntryZod = z.object({
+  assignmentId: z.int().positive(),
+  courseId: z.int().positive(),
+  courseTitle: z.string(),
+  title: z.string(),
+  deadline: InstantSchema,
+  deadlineKind: z.enum(DeadlineKind)
+});
+export type CalendarEntry = z.infer<typeof calendarEntryZod>;
 
 export enum StarterSourceKind {
   DescriptionOnly = 'DescriptionOnly',
