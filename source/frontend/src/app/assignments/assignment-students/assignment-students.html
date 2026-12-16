@@ -51,15 +51,31 @@
           </button>
         </section>
       } @else {
-        <p class="summary">
-          <span class="summary__count">{{ '{{accepted}} of {{total}} accepted' | t: { accepted: acceptedCount(), total: totalCount() } }}</span>
-          <span class="summary__dot" aria-hidden="true">·</span>
-          <span class="summary__review">{{ '{{count}} to review' | t: { count: toReviewCount() } }}</span>
-          @if (lateCount() > 0) {
+        <div class="summary-bar">
+          <p class="summary">
+            <span class="summary__count">{{ '{{accepted}} of {{total}} accepted' | t: { accepted: acceptedCount(), total: totalCount() } }}</span>
             <span class="summary__dot" aria-hidden="true">·</span>
-            <span class="summary__late">{{ '{{count}} late' | t: { count: lateCount() } }}</span>
-          }
-        </p>
+            <span class="summary__review">{{ '{{count}} to review' | t: { count: toReviewCount() } }}</span>
+            @if (lateCount() > 0) {
+              <span class="summary__dot" aria-hidden="true">·</span>
+              <span class="summary__late">{{ '{{count}} late' | t: { count: lateCount() } }}</span>
+            }
+          </p>
+
+          <button type="button" class="btn btn--secondary sort-btn" [matMenuTriggerFor]="sortMenu"
+                  [attr.aria-label]="'Sort by' | t">
+            <mat-icon aria-hidden="true">sort</mat-icon>
+            {{ activeSortLabel() | t }}
+          </button>
+          <mat-menu #sortMenu="matMenu">
+            @for (option of sortOptions; track option.value) {
+              <button type="button" mat-menu-item (click)="setSort(option.value)">
+                <mat-icon aria-hidden="true">{{ sortBy() === option.value ? 'check' : '' }}</mat-icon>
+                <span>{{ option.label | t }}</span>
+              </button>
+            }
+          </mat-menu>
+        </div>
 
         <app-git-login-step audience="teacher" [collapsible]="true" />
 
