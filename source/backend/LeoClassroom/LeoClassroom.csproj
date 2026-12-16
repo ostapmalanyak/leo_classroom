@@ -16,6 +16,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Prank\ugly.css"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\LeoClassroom.Services\LeoClassroom.Services.csproj"/>
     </ItemGroup>
 
