@@ -1,5 +1,5 @@
 import { Component, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { LocalDatePipe } from '../../../core/pipes/local-date-pipe';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
@@ -10,7 +10,7 @@ import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-assignment-list',
-  imports: [RouterLink, MatButton, MatCard, MatCardContent, LoadingBar, DatePipe, TranslatePipe],
+  imports: [RouterLink, MatButton, MatCard, MatCardContent, LoadingBar, LocalDatePipe, TranslatePipe],
   styles: `
     .assignments {
       display: flex;
@@ -45,7 +45,7 @@ import { TranslatePipe } from '../../../core/pipes/translate-pipe';
               <strong>{{ assignment.title }}</strong>
               <span>
                 @if (assignment.deadline; as deadline) {
-                  <span>{{ 'Deadline' | t }}: {{ formatDeadline(deadline) | date: 'dd.MM.yy HH:mm' }}</span>
+                  <span>{{ 'Deadline' | t }}: {{ formatDeadline(deadline) | localDate: 'dd.MM.yy HH:mm' }}</span>
                 }
                 <a mat-button [routerLink]="['/assignments', assignment.id, 'edit']">{{ 'Edit' | t }}</a>
                 <a mat-button [routerLink]="['/assignments', assignment.id, 'students']">{{ 'See submissions' | t }}</a>

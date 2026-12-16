@@ -85,7 +85,7 @@
                   <strong>{{ assignment.title }}</strong>
                   @if (session.isTeacher() && assignment.deadline) {
                     <span class="assignment-meta">
-                      {{ formatDeadline(assignment.deadline) | date: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) | t }}
+                      {{ formatDeadline(assignment.deadline) | localDate: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) | t }}
                     </span>
                   }
                   <!-- The wait shows under the title, clear of the button and of the next card. The bar is zero high,
@@ -127,8 +127,8 @@
                   <strong>{{ assignment.title }}</strong>
                   <span class="assignment-meta">
                     @if (assignment.deadline) {
-                      {{ 'Due' | t }} {{ formatDeadline(assignment.deadline) | date: 'EEEE dd.MM.yyyy' }} {{ 'at' | t }}
-                      {{ formatDeadline(assignment.deadline) | date: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) | t }}
+                      {{ 'Due' | t }} {{ formatDeadline(assignment.deadline) | localDate: 'EEEE dd.MM.yyyy' }} {{ 'at' | t }}
+                      {{ formatDeadline(assignment.deadline) | localDate: 'HH:mm' }} · {{ deadlineKindLabel(assignment.deadlineKind) | t }}
                     } @else {
                       {{ 'No deadline' | t }}
                     }
@@ -161,7 +161,7 @@
           <div class="assignments">
             @for (group of sections.dated; track group.key) {
               <section class="assignment-group">
-                <h3 class="subsection-heading">{{ 'Due' | t }} {{ group.date | date: 'EEEE dd.MM.yyyy' }}</h3>
+                <h3 class="subsection-heading">{{ 'Due' | t }} {{ group.date | localDate: 'EEEE dd.MM.yyyy' }}</h3>
                 @for (assignment of group.assignments; track assignment.id) {
                   <ng-container [ngTemplateOutlet]="assignmentCard"
                                 [ngTemplateOutletContext]="{ $implicit: assignment }" />
@@ -204,7 +204,7 @@
                   @for (group of sections.hiddenScheduled; track group.key) {
                     <section class="assignment-group">
                       <h3 class="subsection-heading">
-                        {{ 'Appears on' | t }} {{ group.appearsAt | date: 'EEEE dd.MM.yyyy' }} {{ 'at' | t }} {{ group.appearsAt | date: 'HH:mm' }}
+                        {{ 'Appears on' | t }} {{ group.appearsAt | localDate: 'EEEE dd.MM.yyyy' }} {{ 'at' | t }} {{ group.appearsAt | localDate: 'HH:mm' }}
                       </h3>
                       @for (assignment of group.assignments; track assignment.id) {
                         <ng-container [ngTemplateOutlet]="hiddenCard"
@@ -224,8 +224,8 @@
                   }
                 } @else if (sections.hiddenScheduled.length > 0) {
                   <p class="hidden-note">
-                    {{ 'Appears on' | t }} {{ sections.hiddenScheduled[0].appearsAt | date: 'EEEE dd.MM.yyyy' }}
-                    {{ 'at' | t }} {{ sections.hiddenScheduled[0].appearsAt | date: 'HH:mm' }}.
+                    {{ 'Appears on' | t }} {{ sections.hiddenScheduled[0].appearsAt | localDate: 'EEEE dd.MM.yyyy' }}
+                    {{ 'at' | t }} {{ sections.hiddenScheduled[0].appearsAt | localDate: 'HH:mm' }}.
                   </p>
                 }
               </section>

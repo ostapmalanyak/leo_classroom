@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { LocalDatePipe } from '../../core/pipes/local-date-pipe';
 import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
@@ -22,7 +22,7 @@ import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-account',
-  imports: [SteadyLabel, MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch, TranslatePipe],
+  imports: [SteadyLabel, MatButton, LoadingBar, MatIcon, MatSlideToggle, LocalDatePipe, GitLoginStep, PersonSearch, TranslatePipe],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })

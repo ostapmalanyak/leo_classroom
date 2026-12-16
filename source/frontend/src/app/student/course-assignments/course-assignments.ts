@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, OnInit, signal, Signal, WritableSignal } from '@angular/core';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { LocalDatePipe } from '../../../core/pipes/local-date-pipe';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -106,7 +107,7 @@ interface AssignmentSections {
 @Component({
   selector: 'app-course-assignments',
   imports: [SteadyLabel, 
-    DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
+    LocalDatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
     MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatTabsModule,
     CourseDetail, CourseIcon, LoadingBar, LessonManager, TranslatePipe
   ],

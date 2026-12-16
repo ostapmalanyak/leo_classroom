@@ -58,7 +58,7 @@
                     [attr.aria-pressed]="selectedLessonId() === lesson.id"
                     (click)="selectLesson(lesson)">
               <strong>{{ lesson.title }}</strong>
-              <span>{{ displayDate(lesson) | date: 'EEE, d MMM y · HH:mm' }}</span>
+              <span>{{ displayDate(lesson) | localDate: 'EEE, d MMM y · HH:mm' }}</span>
             </button>
             <button type="button" class="lesson-chip__edit" [attr.aria-label]="'Edit this lesson' | t"
                     (click)="selectLesson(lesson); toggleEdit()">

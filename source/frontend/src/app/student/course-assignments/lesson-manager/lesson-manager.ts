@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { LocalDatePipe } from '../../../../core/pipes/local-date-pipe';
 import { Component, computed, inject, input, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DateTimeFormatter, Instant, LocalDateTime, ZoneId } from '@js-joda/core';
@@ -39,7 +39,7 @@ function readStudentView(): StudentView {
 
 @Component({
   selector: 'app-lesson-manager',
-  imports: [DatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, LoadingBar, TranslatePipe],
+  imports: [LocalDatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, LoadingBar, TranslatePipe],
   templateUrl: './lesson-manager.html',
   styleUrl: './lesson-manager.scss'
 })

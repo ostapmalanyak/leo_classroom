@@ -823,6 +823,8 @@ export function searchShortcutLabel(): string {
 export class LanguageService {
   readonly language = currentLanguage;
   readonly isGerman = computed(() => this.language() === 'de');
+  /** The Angular locale dates are written in (`de-AT` is registered at startup, `en` is built in). */
+  readonly dateLocale = computed(() => this.language() === 'de' ? 'de-AT' : 'en');
 
   constructor() {
     this.apply(this.language());

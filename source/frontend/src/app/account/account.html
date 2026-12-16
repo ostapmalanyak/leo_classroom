@@ -119,7 +119,7 @@
             <span class="pill">{{ 'School login' | t }}</span>
           } @else {
             @if (issuedAt(); as generated) {
-              <span class="pill pill--success">{{ 'Generated' | t }} {{ generated | date: 'd MMM yyyy' }}</span>
+              <span class="pill pill--success">{{ 'Generated' | t }} {{ generated | localDate: 'd MMM yyyy' }}</span>
             } @else {
               <span class="pill pill--warning">{{ 'Not generated yet' | t }}</span>
             }
@@ -269,13 +269,13 @@ git push</code></pre>
           @if (ldapStatus()?.startedAt; as started) {
             <div class="row">
               <dt>{{ 'Last started' | t }}</dt>
-              <dd>{{ asDate(started) | date: 'd MMM yyyy, HH:mm:ss' }}</dd>
+              <dd>{{ asDate(started) | localDate: 'd MMM yyyy, HH:mm:ss' }}</dd>
             </div>
           }
           @if (ldapStatus()?.completedAt; as completed) {
             <div class="row">
               <dt>{{ 'Last finished' | t }}</dt>
-              <dd>{{ asDate(completed) | date: 'd MMM yyyy, HH:mm:ss' }}</dd>
+              <dd>{{ asDate(completed) | localDate: 'd MMM yyyy, HH:mm:ss' }}</dd>
             </div>
           }
           @if (ldapStatus()?.lastOutcome; as outcome) {

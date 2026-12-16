@@ -117,6 +117,8 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   - Content that refreshes keeps showing the old data until the new data arrives; it is not cleared first.
   - Images have a fixed size; hover and selected states change colors, never size, border width or weight
     of something inline.
+- Dates in a template go through `| localDate` (`core/pipes/local-date-pipe.ts`), never Angular's `| date`, which is
+  fixed to German at startup. Elsewhere, format with `LanguageService.dateLocale()`.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname
