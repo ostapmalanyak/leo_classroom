@@ -108,5 +108,6 @@ public sealed record PrankRequest(bool Ugly);
 /// </remarks>
 public static class PrankAccess
 {
-    public static bool Allowed(ICurrentUser currentUser) => currentUser.IsInRole(Role.Teacher);
+    public static bool Allowed(ICurrentUser currentUser) =>
+        currentUser.IsInRole(Role.Teacher) || currentUser.IsInRole(Role.Admin);
 }
