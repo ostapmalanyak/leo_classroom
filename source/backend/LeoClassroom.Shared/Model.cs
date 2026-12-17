@@ -7,7 +7,6 @@ public sealed record CourseOverview(
     long RosterId,
     string RosterName,
     int MemberCount,
-    bool IsReadOnly,
     bool StudentsRetainAccess);
 
 public sealed record RosterOverview(

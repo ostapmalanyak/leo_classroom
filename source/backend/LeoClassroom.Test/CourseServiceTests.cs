@@ -98,7 +98,6 @@ public sealed class CourseServiceTests
             success =>
             {
                 success.Value.OwnerId.Should().Be(OwnerId);
-                success.Value.IsReadOnly.Should().BeTrue();
             },
             notFound => Assert.Fail("Expected Success but got NotFound"),
             alreadyExists => Assert.Fail("Expected Success but got AlreadyExists"));
@@ -208,7 +207,7 @@ public sealed class CourseServiceTests
     {
         _courseRepo.GetTrackedByIdAsync(5).Returns(new ValueTask<Course?>(OwnedCourse(OwnerStudentId)));
 
-        var result = await _sut.UpdateCourseAsync(5, "Algorithms II", isReadOnly: true, studentsRetainAccess: false);
+        var result = await _sut.UpdateCourseAsync(5, "Algorithms II", studentsRetainAccess: false);
 
         result.Switch(
             success => success.Value.Title.Should().Be("Algorithms II"),
@@ -223,7 +222,7 @@ public sealed class CourseServiceTests
     {
         _courseRepo.GetTrackedByIdAsync(5).Returns(new ValueTask<Course?>(OwnedCourse(OtherStudentId)));
 
-        var result = await _sut.UpdateCourseAsync(5, "X", false, true);
+        var result = await _sut.UpdateCourseAsync(5, "X", true);
 
         result.Switch(
             success => Assert.Fail("Expected Forbidden but got Success"),
@@ -239,7 +238,7 @@ public sealed class CourseServiceTests
         _currentUser.Roles.Returns(new HashSet<Role> { Role.Admin });
         _courseRepo.GetTrackedByIdAsync(5).Returns(new ValueTask<Course?>(OwnedCourse(OtherStudentId)));
 
-        var result = await _sut.UpdateCourseAsync(5, "Algorithms II", false, true);
+        var result = await _sut.UpdateCourseAsync(5, "Algorithms II", true);
 
         result.Switch(
             success => { },
@@ -253,7 +252,7 @@ public sealed class CourseServiceTests
     {
         _courseRepo.GetTrackedByIdAsync(99).Returns(new ValueTask<Course?>(default(Course?)));
 
-        var result = await _sut.UpdateCourseAsync(99, "X", false, true);
+        var result = await _sut.UpdateCourseAsync(99, "X", true);
 
         result.Switch(
             success => Assert.Fail("Expected NotFound but got Success"),
@@ -326,7 +325,7 @@ public sealed class CourseServiceTests
     {
         IReadOnlyCollection<CourseOverview> overviews =
         [
-            new CourseOverview(1, "Algorithms", null, RosterId, "5AHIF", 25, false, true)
+            new CourseOverview(1, "Algorithms", null, RosterId, "5AHIF", 25, true)
         ];
         _userRepo.GetIdByStudentIdAsync(OwnerStudentId).Returns(new ValueTask<long?>(OwnerId));
         _courseRepo.GetOverviewsForTeacherAsync(OwnerId)
@@ -342,7 +341,7 @@ public sealed class CourseServiceTests
     {
         IReadOnlyCollection<CourseOverview> overviews =
         [
-            new CourseOverview(1, "Algorithms", null, RosterId, "5AHIF", 25, false, true)
+            new CourseOverview(1, "Algorithms", null, RosterId, "5AHIF", 25, true)
         ];
         _currentUser.Roles.Returns(new HashSet<Role> { Role.Student });
         _userRepo.GetIdByStudentIdAsync(OwnerStudentId).Returns(new ValueTask<long?>(OwnerId));

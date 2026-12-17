@@ -15,15 +15,6 @@
 
       <div class="setting-row">
         <div class="setting-row__text">
-          <span class="setting-row__label">{{ 'Read-only' | t }}</span>
-          <span class="setting-row__hint">{{ 'Lock the course against further changes.' | t }}</span>
-        </div>
-        <mat-slide-toggle [ngModel]="isReadOnly()" (ngModelChange)="isReadOnly.set($event)"
-                          [attr.aria-label]="'Read-only' | t"></mat-slide-toggle>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-row__text">
           <span class="setting-row__label">{{ 'Students retain access' | t }}</span>
           <span class="setting-row__hint">{{ 'Students keep access to their work after the course ends.' | t }}</span>
         </div>

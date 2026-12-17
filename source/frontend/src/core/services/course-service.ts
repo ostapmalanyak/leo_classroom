@@ -110,11 +110,11 @@ export class CourseService extends BackendServiceBase {
     }
   }
 
-  public async updateCourse(id: number, title: string, isReadOnly: boolean,
+  public async updateCourse(id: number, title: string,
                             studentsRetainAccess: boolean): Promise<WriteResult<Course>> {
     try {
       const response = await firstValueFrom(
-        this.http.put<unknown>(this.buildUrl(`${id}`), { title, isReadOnly, studentsRetainAccess }));
+        this.http.put<unknown>(this.buildUrl(`${id}`), { title, studentsRetainAccess }));
 
       return courseZod.parse(response);
     } catch (error) {
@@ -164,7 +164,6 @@ const courseOverviewZod = z.object({
   rosterId: z.int().positive(),
   rosterName: z.string(),
   memberCount: z.int().nonnegative(),
-  isReadOnly: z.boolean(),
   studentsRetainAccess: z.boolean()
 });
 export type CourseOverview = z.infer<typeof courseOverviewZod>;
@@ -175,7 +174,6 @@ const courseZod = z.object({
   iconSeed: z.string().nullable().optional(),
   rosterId: z.int().positive(),
   ownerId: z.int().positive(),
-  isReadOnly: z.boolean(),
   studentsRetainAccess: z.boolean(),
   createdAt: InstantSchema
 });
