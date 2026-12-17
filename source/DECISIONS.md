@@ -4,6 +4,19 @@ Choices that are not readable from the code, with the reasoning and what would c
 
 ---
 
+# 2026-12-17 — Teacher assignment defaults are saved with the teacher
+
+**Status:** accepted.
+
+The default deadline time is stored on the teacher's account so it follows them across browsers and devices.
+It is optional; when unset, assignment creation keeps its existing time behavior. The most recently created
+assignment in a course is used as the new title's prefilled, selected text. HTML placeholders cannot be selected,
+so selecting the existing text lets teachers replace it by typing.
+
+**What would change this:** course-specific defaults, or a request to keep the previous title as a non-editable hint.
+
+---
+
 # 2026-12-15 — Homework calendar uses the school's visible assignments
 
 **Status:** accepted.
