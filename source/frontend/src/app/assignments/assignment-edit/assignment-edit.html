@@ -3,7 +3,7 @@
     <div class="edit-head__text">
       <h1>{{ (isEditMode() ? 'Edit assignment' : 'New assignment') | t }}</h1>
       <p class="edit-head__sub">
-        {{ (steps.length === 5 ? 'Five short steps, then the work is out.' : 'Four short steps, then the work is out.') | t }}
+        {{ (steps.length - step() === 1 ? '1 step to go' : '{{count}} steps to go') | t: { count: steps.length - step() } }}
       </p>
     </div>
 
