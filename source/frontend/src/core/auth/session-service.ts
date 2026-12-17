@@ -54,7 +54,7 @@ export class SessionService {
 
     return {
       studentId: token['preferred_username'] as string,
-      displayName: (token['name'] as string | undefined) ?? (token['preferred_username'] as string),
+      displayName: (token['name'] as string | undefined)?.trim() || (token['preferred_username'] as string),
       email: (token['email'] as string | undefined) ?? null,
       schoolClass: (token['class'] as string | undefined)
         ?? schoolClassFromLdapEntryDn(token['ldap_entry_dn'] as string | undefined)
