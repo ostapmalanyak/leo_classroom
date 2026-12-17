@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
 using LeoClassroom.Persistence.Model;
+using LeoClassroom.Persistence.Repositories;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Services;
 using LeoClassroom.Services.Auth;
@@ -142,6 +144,122 @@ public sealed class EndpointGraphTests
         // the fallback policy also covers requests that match no endpoint, so an anonymous caller cannot probe
         // which routes exist
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task TeacherPreferenceEndpoint_RejectsStudentsBeforeHandler()
+    {
+        await using var factory = new WebAppFactory(UnreachableDatabase);
+        factory.AuthState.SetUser("IF000050", ["student"]);
+        using var client = factory.CreateClient();
+
+        var response = await client.PutAsJsonAsync(
+            "/api/me/default-deadline-time",
+            new { time = "23:59" },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task TeacherPreferenceEndpoint_RejectsInvalidTimeBeforeDatabaseWork()
+    {
+        await using var baseFactory = new WebAppFactory(UnreachableDatabase);
+        baseFactory.AuthState.SetUser("IF000001", ["teacher"]);
+        var cache = Substitute.For<IUserProvisioningCache>();
+        cache.Lookup(Arg.Any<ClaimUserData>()).Returns(ProvisioningState.Active);
+        await using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IHostedService>();
+            services.AddSingleton(cache);
+        }));
+        using var client = factory.CreateClient();
+
+        var response = await client.PutAsJsonAsync(
+            "/api/me/default-deadline-time",
+            new { time = "25:80" },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+    }
+
+    [Fact]
+    public async Task TeacherPreferenceEndpoint_SavesAndCommitsValidTime()
+    {
+        await using var baseFactory = new WebAppFactory(UnreachableDatabase);
+        baseFactory.AuthState.SetUser("IF000001", ["teacher"]);
+        var cache = Substitute.For<IUserProvisioningCache>();
+        cache.Lookup(Arg.Any<ClaimUserData>()).Returns(ProvisioningState.Active);
+        var preferences = Substitute.For<ITeacherPreferencesService>();
+        preferences.SetDefaultDeadlineTimeAsync("23:59")
+                   .Returns(new ValueTask<OneOf<Success, NotFound>>(new Success()));
+        var transaction = Substitute.For<ITransactionProvider>();
+        await using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IHostedService>();
+            services.RemoveAll<IUserProvisioningCache>();
+            services.RemoveAll<ITeacherPreferencesService>();
+            services.RemoveAll<ITransactionProvider>();
+            services.AddSingleton(cache);
+            services.AddSingleton(preferences);
+            services.AddSingleton<ITransactionProvider>(transaction);
+        }));
+        using var client = factory.CreateClient();
+
+        var response = await client.PutAsJsonAsync(
+            "/api/me/default-deadline-time",
+            new { time = "23:59" },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        await preferences.Received(1).SetDefaultDeadlineTimeAsync("23:59");
+        await transaction.Received(1).CommitAsync();
+    }
+
+    [Fact]
+    public async Task MeEndpoint_ReturnsSavedDefaultDeadlineTime()
+    {
+        await using var baseFactory = new WebAppFactory(UnreachableDatabase);
+        baseFactory.AuthState.SetUser("IF000001", ["teacher"]);
+        var cache = Substitute.For<IUserProvisioningCache>();
+        cache.Lookup(Arg.Any<ClaimUserData>()).Returns(ProvisioningState.Active);
+        var users = Substitute.For<IUserRepository>();
+        users.GetTrackedByStudentIdAsync("IF000001")
+             .Returns(new ValueTask<User?>(new User
+             {
+                 Id = 1,
+                 StudentId = "IF000001",
+                 FirstName = "Test",
+                 LastName = "Teacher",
+                 Role = Role.Teacher,
+                 State = UserState.Active,
+                 DefaultDeadlineTime = "23:59"
+             }));
+        var uow = Substitute.For<IUnitOfWork>();
+        uow.UserRepository.Returns(users);
+        var credentials = Substitute.For<IGitCredentialService>();
+        credentials.GetStatusAsync()
+                   .Returns(new ValueTask<OneOf<GitCredentialStatus, NotFound>>(
+                       new GitCredentialStatus("IF000001", null, Managed: true)));
+        await using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IHostedService>();
+            services.RemoveAll<IUserProvisioningCache>();
+            services.RemoveAll<IUnitOfWork>();
+            services.RemoveAll<IGitCredentialService>();
+            services.AddSingleton(cache);
+            services.AddSingleton<IUnitOfWork>(uow);
+            services.AddSingleton(credentials);
+        }));
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/me", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var body = System.Text.Json.JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        body.RootElement.GetProperty("defaultDeadlineTime").GetString().Should().Be("23:59");
     }
 
     [Theory]

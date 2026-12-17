@@ -56,6 +56,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
         user.HasIndex(u => u.StudentId).IsUnique();
         user.Property(u => u.Role).HasConversion(new EnumToStringConverter<Role>());
         user.Property(u => u.State).HasConversion(new EnumToStringConverter<UserState>());
+        user.Property(u => u.DefaultDeadlineTime).HasMaxLength(5);
     }
 
     private static void ConfigureRoster(ModelBuilder modelBuilder)

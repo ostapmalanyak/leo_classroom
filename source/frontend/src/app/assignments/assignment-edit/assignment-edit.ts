@@ -17,6 +17,7 @@ import {
 import { CourseOverview, CourseService } from '../../../core/services/course-service';
 import { IconStyleService } from '../../../core/services/icon-style-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
+  import { MeService } from '../../../core/services/me-service';
 import { isHiddenNow } from '../../../core/util/assignment-state';
 import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
@@ -71,6 +72,7 @@ export class AssignmentEdit implements OnInit {
   private readonly service = inject(AssignmentService);
   private readonly courses = inject(CourseService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly meService = inject(MeService);
   private readonly iconStyle = inject(IconStyleService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -99,6 +101,10 @@ export class AssignmentEdit implements OnInit {
   protected readonly hints: WritableSignal<string> = signal('');
   protected readonly deadlineDate: WritableSignal<string> = signal('');
   protected readonly deadlineTime: WritableSignal<string> = signal('');
+  protected readonly preferredDeadlineTime: WritableSignal<string | null> = signal(null);
+  protected readonly deadlinePreferenceLoaded: WritableSignal<boolean> = signal(false);
+  protected readonly showDefaultDeadlineTip = computed(
+    () => this.id() === undefined && this.deadlinePreferenceLoaded() && this.preferredDeadlineTime() === null);
   protected readonly deadlineKind: WritableSignal<DeadlineKind> = signal(DeadlineKind.None);
   protected readonly hardRevokesRead: WritableSignal<boolean> = signal(false);
   protected readonly starterSource: WritableSignal<StarterSourceKind> = signal(StarterSourceKind.DescriptionOnly);
@@ -1086,12 +1092,30 @@ export class AssignmentEdit implements OnInit {
   public async ngOnInit(): Promise<void> {
     if (!this.isEditMode()) {
       this.loading.set(true);
-      const courses = await this.courses.getCourses();
+      const courseId = Number(this.courseId());
+      const assignmentRequest = Number.isSafeInteger(courseId) && courseId > 0
+        ? this.service.listForCourse(courseId)
+        : Promise.resolve(null);
+      const [courses, me, assignments] = await Promise.all([
+        this.courses.getCourses(),
+        this.meService.load(),
+        assignmentRequest
+      ]);
       this.otherCourses.set(
         (courses ?? []).filter(course => course.id !== Number(this.courseId())));
+      this.preferredDeadlineTime.set(me?.defaultDeadlineTime ?? null);
+      this.deadlinePreferenceLoaded.set(me !== null);
+      this.deadlineTime.set(me?.defaultDeadlineTime ?? '');
+      const lastAssignment = assignments?.reduce<Assignment | null>(
+        (latest, assignment) => latest === null || assignment.id > latest.id ? assignment : latest, null) ?? null;
+      this.title.set(lastAssignment?.title ?? '');
       this.thisCourse.set((courses ?? []).find(course => course.id === Number(this.courseId())) ?? null);
       this.loading.set(false);
-      afterNextRender(() => this.titleRef()?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => {
+        const title = this.titleRef()?.nativeElement;
+        title?.focus();
+        title?.select();
+      }, { injector: this.injector });
 
       return;
     }
@@ -1142,6 +1166,8 @@ export class AssignmentEdit implements OnInit {
       this.deadlineDate.set('');
       this.deadlineTime.set('');
       this.snapshotMode.set(DownloadSnapshotMode.Head);
+    } else if (!this.isEditMode() && this.deadlineTime() === '') {
+      this.deadlineTime.set(this.preferredDeadlineTime() ?? '');
     }
   }
 
@@ -1157,9 +1183,11 @@ export class AssignmentEdit implements OnInit {
     } else {
       at.setDate(at.getDate() + days);
     }
-    at.setHours(23, 59, 0, 0);
+    const time = this.isEditMode() ? null : this.preferredDeadlineTime();
+    const [hours, minutes] = (time ?? '23:59').split(':').map(Number);
+    at.setHours(hours, minutes, 0, 0);
     this.deadlineDate.set(this.formatDate(at));
-    this.deadlineTime.set('23:59');
+    this.deadlineTime.set(time ?? '23:59');
   }
 
   protected setSnapshotMode(mode: DownloadSnapshotMode): void {

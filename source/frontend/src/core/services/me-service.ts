@@ -24,6 +24,7 @@ export interface Me {
   readonly uglyUi: boolean;
   /** True for teachers, the only ones who may use the prank panel. */
   readonly canPrank: boolean;
+  readonly defaultDeadlineTime: string | null;
   /**
    * True for accounts the backend names in `Ui:AlwaysShow`. Those keep the steps everybody else loses once
    * they are done - the git login block, the git notice - so the person checking them can look again.
@@ -45,6 +46,7 @@ const meZod = z.object({
   gitCredentialManaged: z.boolean(),
   uglyUi: z.boolean(),
   canPrank: z.boolean(),
+  defaultDeadlineTime: z.string().nullable(),
   fullView: z.boolean()
 });
 
@@ -92,6 +94,13 @@ export class MeService {
     return issued;
   }
 
+  public async setDefaultDeadlineTime(time: string | null): Promise<Me | null> {
+    await firstValueFrom(
+      this.http.put<void>(`${backendApiBaseUrl()}/me/default-deadline-time`, { time }));
+
+    return this.reload();
+  }
+
   private async fetch(): Promise<Me | null> {
     try {
       const response = await firstValueFrom(this.http.get<unknown>(`${backendApiBaseUrl()}/me`));
@@ -104,6 +113,7 @@ export class MeService {
         gitCredentialManaged: parsed.gitCredentialManaged,
         uglyUi: parsed.uglyUi,
         canPrank: parsed.canPrank,
+        defaultDeadlineTime: parsed.defaultDeadlineTime,
         fullView: parsed.fullView
       };
       this.me.set(me);

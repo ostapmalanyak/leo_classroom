@@ -687,6 +687,10 @@ namespace LeoClassroom.Persistence.Migrations
                     b.Property<string>("Class")
                         .HasColumnType("text");
 
+                    b.Property<string>("DefaultDeadlineTime")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
                     b.Property<string>("Email")
                         .HasColumnType("text");
 

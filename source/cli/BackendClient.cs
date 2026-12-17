@@ -9,7 +9,7 @@ namespace LeoClassroom.Cli;
 // Calls the same API the web app uses. Every rule about who may do what is enforced there, not here.
 public sealed class BackendClient(HttpClient http, Session session)
 {
-    public const string ExpectedApiVersion = "2";
+    public const string ExpectedApiVersion = "3";
 
     public string Server => session.Server;
 

@@ -290,7 +290,15 @@
             <span class="help__tip" id="help-deadline" role="tooltip">{{ "A soft deadline is informational only. A hard deadline takes away students' write access when it passes. Times are in your local time zone." | t }}</span>
           </div>
 
-          <div class="deadline-cards" role="radiogroup" [attr.aria-label]="'Deadline kind' | t">
+          @if (showDefaultDeadlineTip()) {
+            <p class="deadline-profile-tip" id="default-deadline-time-tip" role="tooltip">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span>{{ 'You can now choose a default deadline time in your profile settings!' | t }}</span>
+            </p>
+          }
+
+          <div class="deadline-cards" role="radiogroup" [attr.aria-label]="'Deadline kind' | t"
+               [attr.aria-describedby]="showDefaultDeadlineTip() ? 'default-deadline-time-tip' : null">
             <button type="button" class="deadline-card" role="radio"
                     [attr.aria-checked]="deadlineKind() === DeadlineKind.None"
                     [class.is-active]="deadlineKind() === DeadlineKind.None"
