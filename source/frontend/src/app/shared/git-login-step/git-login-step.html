@@ -122,7 +122,7 @@
 
         <div class="git-step__foot">
           <button type="button" class="git-step__link" (click)="toggleStillAsked()"
-                  [attr.aria-expanded]="stillAsked()">{{ 'Still asked for a password?' | t }}</button>
+                  [attr.aria-expanded]="stillAsked()"><app-steady-label label="Still asked for a password?" /></button>
 
           @if (allowSkip() && !ready()) {
             <button type="button" class="git-step__skip" (click)="skip()">

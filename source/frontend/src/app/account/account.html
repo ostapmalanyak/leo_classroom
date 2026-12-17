@@ -158,12 +158,12 @@
             <div class="secret">
               <span class="secret__label">{{ 'Username' | t }}</span>
               <code class="secret__value">{{ credential.username }}</code>
-              <button mat-stroked-button type="button" (click)="copy(credential.username)">{{ 'Copy' | t }}</button>
+              <button mat-stroked-button type="button" (click)="copy(credential.username)"><app-steady-label label="Copy" /></button>
             </div>
             <div class="secret">
               <span class="secret__label">{{ 'Password' | t }}</span>
               <code class="secret__value">{{ credential.password }}</code>
-              <button mat-stroked-button type="button" (click)="copy(credential.password)">{{ 'Copy' | t }}</button>
+              <button mat-stroked-button type="button" (click)="copy(credential.password)"><app-steady-label label="Copy" /></button>
             </div>
           </div>
 
@@ -279,11 +279,11 @@ git push</code></pre>
             </div>
             <div class="row__pills">
               <button mat-stroked-button type="button" [disabled]="ldapStatusLoading()" (click)="handleRefreshLdapClicked()">
-                {{ 'Refresh' | t }}
+                <app-steady-label label="Refresh" />
               </button>
               @if (isAdmin()) {
                 <button mat-flat-button color="warn" type="button" (click)="resetLdapRefreshClicks()">
-                  {{ 'Reset' | t }}
+                  <app-steady-label label="Reset" />
                 </button>
                 <button mat-flat-button color="primary" type="button"
                         [disabled]="ldapStatus()?.isRunning || ldapSyncing()"

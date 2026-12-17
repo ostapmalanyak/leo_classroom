@@ -60,7 +60,7 @@
           <div class="export__actions">
             <button type="button" class="btn btn--primary" (click)="start()">
               <mat-icon aria-hidden="true">folder_zip</mat-icon>
-              {{ 'Start download' | t }}
+              <app-steady-label label="Start download" />
             </button>
             <p class="export__note">{{ 'Folders are named by student name' | t }}</p>
           </div>
@@ -99,7 +99,7 @@
             <button type="button" class="btn btn--primary" [disabled]="downloading()" (click)="download()">
             <app-steady-label [alt]="downloading()" label="Download zip" altLabel="Downloading…" />
           </button>
-            <button type="button" class="btn" (click)="reset()">{{ 'Export again' | t }}</button>
+            <button type="button" class="btn" (click)="reset()"><app-steady-label label="Export again" /></button>
           </div>
 
           <app-loading-bar [loading]="downloading()" [message]="'Downloading the zip' | t" />
@@ -118,7 +118,7 @@
           <p class="export__error" role="alert">{{ failureText() }}</p>
 
           <div class="export__actions">
-            <button type="button" class="btn btn--primary" (click)="reset()">{{ 'Try again' | t }}</button>
+            <button type="button" class="btn btn--primary" (click)="reset()"><app-steady-label label="Try again" /></button>
           </div>
         }
       }

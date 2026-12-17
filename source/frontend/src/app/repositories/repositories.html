@@ -10,7 +10,7 @@
       <mat-icon>cloud_off</mat-icon>
     </span>
     <p class="empty__text">{{ 'Your repositories could not be loaded from Forgejo.' | t }}</p>
-    <button class="btn btn--secondary" type="button" (click)="load()">{{ 'Try again' | t }}</button>
+    <button class="btn btn--secondary" type="button" (click)="load()"><app-steady-label label="Try again" /></button>
   </div>
 } @else if (!loading()) {
   <section class="repo-section" aria-labelledby="starters-heading">

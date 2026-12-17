@@ -13,7 +13,7 @@ import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-roster-list',
-  imports: [SteadyLabel, 
+  imports: [SteadyLabel,
     MatTableModule,
     MatButton,
     LoadingBar,

@@ -76,7 +76,7 @@
               } @else if (searchState() === 'error') {
                 <div class="status status--error" role="alert">
                   <span>{{ searchError() | t }}</span>
-                  <button mat-button type="button" (click)="retry()">{{ 'Retry' | t }}</button>
+                  <button mat-button type="button" (click)="retry()"><app-steady-label label="Retry" /></button>
                 </div>
               } @else if (rosters().length === 0) {
                 <p class="status">{{ 'No rosters found' | t }}</p>
@@ -130,7 +130,7 @@
   <footer class="dialog-footer">
     <p class="dialog-footer__hint">{{ 'You can change all of this later.' | t }}</p>
     <div class="actions loading-edge loading-edge--below">
-      <button class="cancel-button" type="button" mat-dialog-close>{{ 'Cancel' | t }}</button>
+      <button class="cancel-button" type="button" mat-dialog-close><app-steady-label label="Cancel" /></button>
       <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
         <app-steady-label [alt]="submitting()" label="Create course" altLabel="Creating…" />
       </button>

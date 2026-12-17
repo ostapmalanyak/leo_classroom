@@ -18,7 +18,7 @@ import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-course-list',
-  imports: [SteadyLabel, 
+  imports: [SteadyLabel,
     FormsModule,
     RouterLink,
     MatTableModule,

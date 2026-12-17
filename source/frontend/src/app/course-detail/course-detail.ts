@@ -14,7 +14,7 @@ import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-course-detail',
-  imports: [SteadyLabel, 
+  imports: [SteadyLabel,
     FormsModule,
     MatFormField,
     MatLabel,

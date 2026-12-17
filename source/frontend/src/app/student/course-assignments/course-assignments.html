@@ -60,7 +60,8 @@
         [mat-stretch-tabs]="false"
         [selectedIndex]="selectedTab()"
         (selectedIndexChange)="handleTabSelected($event)">
-        <mat-tab [label]="'Course' | t">
+        <mat-tab>
+          <ng-template mat-tab-label><app-steady-label label="Course" /></ng-template>
           <app-loading-bar [loading]="loading()" [label]="'Loading the course' | t" />
 
           @if (session.isTeacher()) {
@@ -97,15 +98,15 @@
                 </div>
                 <div class="assignment-details">
                   @if (session.isTeacher()) {
-                    <a class="btn btn--secondary" [routerLink]="['/assignments', assignment.id, 'students']">{{ 'See submissions' | t }}</a>
+                    <a class="btn btn--secondary" [routerLink]="['/assignments', assignment.id, 'students']"><app-steady-label label="See submissions" /></a>
                     <button type="button" class="btn btn--icon" [matMenuTriggerFor]="cardMenu"
                             [attr.aria-label]="'More actions' | t">
                       <mat-icon aria-hidden="true">more_horiz</mat-icon>
                     </button>
                     <mat-menu #cardMenu="matMenu">
                       <a mat-menu-item [routerLink]="['/assignments', assignment.id, 'edit']">{{ 'Edit' | t }}</a>
-                      <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)">{{ 'Copy student link' | t }}</button>
-                      <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">{{ 'Delete assignment' | t }}</button>
+                      <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)"><app-steady-label label="Copy student link" /></button>
+                      <button type="button" mat-menu-item (click)="deleteAssignment(assignment)"><app-steady-label label="Delete assignment" /></button>
                     </mat-menu>
                   } @else {
                     @if (assignment.accepted && assignment.status === SubmissionStatus.Provisioning) {
@@ -113,7 +114,7 @@
                     } @else {
                       <span class="assignment-status">{{ (assignment.accepted ? (assignment.status ?? 'Accepted') : 'Not accepted yet') | t }}</span>
                     }
-                    <a mat-button [routerLink]="['/my-assignments', assignment.id]">{{ 'Open assignment' | t }}</a>
+                    <a mat-button [routerLink]="['/my-assignments', assignment.id]"><app-steady-label label="Open assignment" /></a>
                   }
                 </div>
               </mat-card-content>
@@ -149,8 +150,8 @@
                   </button>
                   <mat-menu #hiddenMenu="matMenu">
                     <a mat-menu-item [routerLink]="['/assignments', assignment.id, 'edit']">{{ 'Edit' | t }}</a>
-                    <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)">{{ 'Copy student link' | t }}</button>
-                    <button type="button" mat-menu-item (click)="deleteAssignment(assignment)">{{ 'Delete assignment' | t }}</button>
+                    <button type="button" mat-menu-item (click)="copyStudentLink(assignment.id)"><app-steady-label label="Copy student link" /></button>
+                    <button type="button" mat-menu-item (click)="deleteAssignment(assignment)"><app-steady-label label="Delete assignment" /></button>
                   </mat-menu>
                 </div>
               </mat-card-content>
@@ -235,7 +236,8 @@
         </mat-tab>
         @if (!session.isTeacher()) {
           <!-- Overview holds the states a student cares about: to do, pushed and past due. -->
-          <mat-tab [label]="'Overview' | t">
+          <mat-tab>
+            <ng-template mat-tab-label><app-steady-label label="Overview" /></ng-template>
             <app-loading-bar [loading]="loading()" [label]="'Loading your assignments' | t" />
 
             @if (assignments().length > 0) {
@@ -243,15 +245,15 @@
                 <button type="button" role="tab" class="tabs__item"
                         [class.is-active]="studentView() === 'todo'"
                         [attr.aria-selected]="studentView() === 'todo'"
-                        (click)="setStudentView('todo')">{{ 'To do ({{count}})' | t: { count: todoCount() } }}</button>
+                        (click)="setStudentView('todo')"><app-steady-label [label]="'To do ({{count}})'" [params]="{ count: todoCount() }" /></button>
                 <button type="button" role="tab" class="tabs__item"
                         [class.is-active]="studentView() === 'pushed'"
                         [attr.aria-selected]="studentView() === 'pushed'"
-                        (click)="setStudentView('pushed')">{{ 'Pushed ({{count}})' | t: { count: pushedCount() } }}</button>
+                        (click)="setStudentView('pushed')"><app-steady-label [label]="'Pushed ({{count}})'" [params]="{ count: pushedCount() }" /></button>
                 <button type="button" role="tab" class="tabs__item"
                         [class.is-active]="studentView() === 'past-due'"
                         [attr.aria-selected]="studentView() === 'past-due'"
-                        (click)="setStudentView('past-due')">{{ 'Past due ({{count}})' | t: { count: pastDueCount() } }}</button>
+                        (click)="setStudentView('past-due')"><app-steady-label [label]="'Past due ({{count}})'" [params]="{ count: pastDueCount() }" /></button>
               </div>
             }
 
@@ -275,13 +277,13 @@
                       </span>
                       <div class="assignment-details">
                         @if (accepting() === row.id) {
-                          <button class="btn btn--secondary assignment-action" type="button" disabled>{{ 'Accepting…' | t }}</button>
+                          <button class="btn btn--secondary assignment-action" type="button" disabled><app-steady-label label="Accepting…" /></button>
                         } @else if (row.settingUp) {
-                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">{{ 'Setting up…' | t }}</a>
+                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]"><app-steady-label label="Setting up…" /></a>
                         } @else if (row.accepted) {
-                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]">{{ 'Open assignment' | t }}</a>
+                          <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', row.id]"><app-steady-label label="Open assignment" /></a>
                         } @else {
-                          <button class="btn btn--secondary assignment-action" type="button" (click)="accept(row)">{{ 'Accept' | t }}</button>
+                          <button class="btn btn--secondary assignment-action" type="button" (click)="accept(row)"><app-steady-label label="Accept" /></button>
                         }
                       </div>
                     </mat-card-content>
@@ -308,18 +310,20 @@
             @if (!loading()) {
               <div class="overview">
                 <a mat-button [routerLink]="['/my-assignments']" [queryParams]="{ course: courseId() }">
-                  {{ 'Open in My Assignments' | t }}
+                  <app-steady-label label="Open in My Assignments" />
                 </a>
               </div>
             }
           </mat-tab>
         }
         @if (session.isTeacher()) {
-          <mat-tab [label]="'Lesson manager' | t">
+          <mat-tab>
+            <ng-template mat-tab-label><app-steady-label label="Lesson manager" /></ng-template>
             <app-lesson-manager [courseId]="courseIdNumber()" />
           </mat-tab>
         }
-        <mat-tab [label]="'Participants' | t">
+        <mat-tab>
+          <ng-template mat-tab-label><app-steady-label label="Participants" /></ng-template>
           @if (loading()) {
             <app-loading-bar [label]="'Loading participants' | t" />
           } @else {
@@ -493,7 +497,8 @@
           }
         </mat-tab>
         @if (session.isTeacher()) {
-          <mat-tab [label]="'Settings' | t">
+          <mat-tab>
+            <ng-template mat-tab-label><app-steady-label label="Settings" /></ng-template>
             <app-course-detail [id]="courseId()" (courseUpdated)="title.set($event.title)" />
           </mat-tab>
         }

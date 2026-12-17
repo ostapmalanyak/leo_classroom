@@ -10,10 +10,11 @@ import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { AuditAction, AuditEvent, AuditService } from '../../../core/services/audit-service';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-audit-log',
-  imports: [
+  imports: [SteadyLabel,
     FormsModule, MatTableModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatButton, LoadingBar, TranslatePipe
   ],
   templateUrl: './audit-log.html',

@@ -3,8 +3,8 @@
     <label class="markdown-editor__label" for="markdown-field">{{ label() | t }}</label>
 
     <div class="markdown-editor__switch" role="group" [attr.aria-label]="(label() | t) + ' view'">
-      <button type="button" [class.is-active]="mode() === 'write'" (click)="show('write')">{{ 'Write' | t }}</button>
-      <button type="button" [class.is-active]="mode() === 'preview'" (click)="show('preview')">{{ 'Preview' | t }}</button>
+      <button type="button" [class.is-active]="mode() === 'write'" (click)="show('write')"><app-steady-label label="Write" /></button>
+      <button type="button" [class.is-active]="mode() === 'preview'" (click)="show('preview')"><app-steady-label label="Preview" /></button>
     </div>
   </div>
 

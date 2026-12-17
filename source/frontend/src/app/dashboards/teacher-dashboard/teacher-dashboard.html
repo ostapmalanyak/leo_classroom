@@ -55,17 +55,17 @@
                   {{ relative(entry.deadline) }}
                 </span>
 
-                <a class="btn btn--secondary" [routerLink]="['/assignments', entry.id, 'students']">{{ 'Open' | t }}</a>
+                <a class="btn btn--secondary" [routerLink]="['/assignments', entry.id, 'students']"><app-steady-label label="Open" /></a>
               </li>
             }
           </ul>
 
           <div class="teacher-more-row">
             @if (pastDue().length > visiblePastDue().length) {
-              <button class="btn btn--secondary" type="button" (click)="showMorePastDue()">{{ 'Load more' | t }}</button>
+              <button class="btn btn--secondary" type="button" (click)="showMorePastDue()"><app-steady-label label="Load more" /></button>
             }
             @if (visiblePastDue().length > 5) {
-              <button class="btn btn--secondary" type="button" (click)="showLessPastDue()">{{ 'Load less' | t }}</button>
+              <button class="btn btn--secondary" type="button" (click)="showLessPastDue()"><app-steady-label label="Load less" /></button>
             }
           </div>
         </section>
@@ -86,7 +86,7 @@
 
           <div class="forgejo__actions">
             <a class="btn btn--primary" [href]="forgejoUrl" target="_blank" rel="noopener">
-              {{ 'Open Forgejo' | t }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
+              <app-steady-label label="Open Forgejo" /><mat-icon aria-hidden="true">open_in_new</mat-icon>
             </a>
           </div>
         </mat-card-content>

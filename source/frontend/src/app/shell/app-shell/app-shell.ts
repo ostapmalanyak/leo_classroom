@@ -22,10 +22,11 @@ import { LanguageService, searchShortcutLabel } from '../../../core/services/lan
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 import { ChangelogService } from '../../shared/changelog-dialog/changelog-service';
 import { appVersion } from '../../../core/util/changelog';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-shell',
-  imports: [
+  imports: [SteadyLabel,
     RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip,
     NotificationBell, SearchPalette, LoadingBar, TranslatePipe
   ],

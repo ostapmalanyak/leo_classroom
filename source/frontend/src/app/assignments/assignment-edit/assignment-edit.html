@@ -8,7 +8,7 @@
     </div>
 
     <div class="edit-head__actions">
-      <a class="btn btn--secondary" [routerLink]="backRoute">{{ 'Cancel' | t }}</a>
+      <a class="btn btn--secondary" [routerLink]="backRoute"><app-steady-label label="Cancel" /></a>
     </div>
   </header>
 
@@ -154,7 +154,7 @@
                            [attr.aria-label]="starterPlaceholder() | t"
                            (input)="onLinkInput($any($event.target).value)"
                            (keydown.enter)="resolveLink()">
-                    <button type="button" class="btn btn--secondary dropbar__browse" (click)="fileInput.click()">{{ 'Browse' | t }}</button>
+                    <button type="button" class="btn btn--secondary dropbar__browse" (click)="fileInput.click()"><app-steady-label label="Browse" /></button>
                   </div>
                   <p class="dropbar__hint">
                     {{ (archiveUploading() ? 'Uploading and checking the ZIP…'
@@ -177,7 +177,7 @@
                 @if (starterMessage(); as message) {
                   <p class="dropbar__error" role="status" aria-live="polite">
                     <span>{{ message }}</span>
-                    <button type="button" class="dropbar__retry" (click)="fileInput.click()">{{ 'Try another file' | t }}</button>
+                    <button type="button" class="dropbar__retry" (click)="fileInput.click()"><app-steady-label label="Try another file" /></button>
                   </p>
                 }
               </div>
@@ -196,7 +196,7 @@
                     }
                   </div>
                   <button type="button" class="btn btn--secondary zip-preview__replace" (click)="fileInput.click()">
-                    {{ 'Replace file' | t }}
+                    <app-steady-label label="Replace file" />
                   </button>
                 </header>
 
@@ -354,9 +354,9 @@
             </p>
 
             <div class="chips">
-              <button class="btn btn--secondary" type="button" (click)="quickPick(0, true)">{{ 'Tomorrow 23:59' | t }}</button>
-              <button class="btn btn--secondary" type="button" (click)="quickPick(7, false)">{{ 'In 1 week' | t }}</button>
-              <button class="btn btn--secondary" type="button" (click)="quickPick(14, false)">{{ 'In 2 weeks' | t }}</button>
+              <button class="btn btn--secondary" type="button" (click)="quickPick(0, true)"><app-steady-label label="Tomorrow 23:59" /></button>
+              <button class="btn btn--secondary" type="button" (click)="quickPick(7, false)"><app-steady-label label="In 1 week" /></button>
+              <button class="btn btn--secondary" type="button" (click)="quickPick(14, false)"><app-steady-label label="In 2 weeks" /></button>
             </div>
           } @else {
             <p class="edit-hint">{{ 'Without a deadline the assignment never closes.' | t }}</p>
@@ -374,11 +374,11 @@
 
             <div class="segmented" role="group" [attr.aria-label]="'When students see the assignment' | t">
               <button type="button" [class.is-active]="visibility() === 'now'"
-                      (click)="setVisibility('now')">{{ 'Visible now' | t }}</button>
+                      (click)="setVisibility('now')"><app-steady-label label="Visible now" /></button>
               <button type="button" [class.is-active]="visibility() === 'date'"
-                      (click)="setVisibility('date')">{{ 'Appear on a date' | t }}</button>
+                      (click)="setVisibility('date')"><app-steady-label label="Appear on a date" /></button>
               <button type="button" [class.is-active]="visibility() === 'manual'"
-                      (click)="setVisibility('manual')">{{ 'I publish it' | t }}</button>
+                      (click)="setVisibility('manual')"><app-steady-label label="I publish it" /></button>
             </div>
 
             @if (visibility() === 'date') {
@@ -425,9 +425,9 @@
             <div class="segmented" role="group" [attr.aria-label]="'Download snapshot' | t">
               <button type="button" [class.is-active]="effectiveSnapshot() === DownloadSnapshotMode.Deadline"
                       [disabled]="isSnapshotDisabled(DownloadSnapshotMode.Deadline)"
-                      (click)="setSnapshotMode(DownloadSnapshotMode.Deadline)">{{ 'Deadline' | t }}</button>
+                      (click)="setSnapshotMode(DownloadSnapshotMode.Deadline)"><app-steady-label label="Deadline" /></button>
               <button type="button" [class.is-active]="effectiveSnapshot() === DownloadSnapshotMode.Head"
-                      (click)="setSnapshotMode(DownloadSnapshotMode.Head)">{{ 'Head' | t }}</button>
+                      (click)="setSnapshotMode(DownloadSnapshotMode.Head)"><app-steady-label label="Head" /></button>
             </div>
             @if (!hasDeadline()) {
               <p class="edit-hint">{{ 'The deadline snapshot needs a deadline. Pick one in the Deadline step.' | t }}</p>
@@ -495,7 +495,7 @@
               <footer class="share__foot">
                 <span class="share__footnote">{{ shareFootnote() }}</span>
                 @if (alsoIn().length > 0) {
-                  <button class="link" type="button" (click)="clearAlsoIn()">{{ 'Clear selection' | t }}</button>
+                  <button class="link" type="button" (click)="clearAlsoIn()"><app-steady-label label="Clear selection" /></button>
                 }
               </footer>
             </section>
@@ -527,7 +527,7 @@
                   <span class="share-target__label">{{ 'Deadline' | t }}</span>
                   <span [class.is-invalid]="deadlineError() !== null">{{ deadlineSummary() }}</span>
                 </span>
-                <button class="link share-target__action" type="button" (click)="goTo(2)">{{ 'Change in Deadline' | t }}</button>
+                <button class="link share-target__action" type="button" (click)="goTo(2)"><app-steady-label label="Change in Deadline" /></button>
               </div>
             </li>
 
@@ -549,9 +549,9 @@
                     <span [class.share-target__same]="own === undefined">{{ own === undefined ? deadlineSummary() : deadlineLabel(own) }}</span>
                   </span>
                   @if (own === undefined) {
-                    <button class="link share-target__action" type="button" (click)="customizeDates(course.id)">{{ 'Set other dates' | t }}</button>
+                    <button class="link share-target__action" type="button" (click)="customizeDates(course.id)"><app-steady-label label="Set other dates" /></button>
                   } @else {
-                    <button class="link share-target__action" type="button" (click)="useFormDates(course.id)">{{ 'Use the same dates' | t }}</button>
+                    <button class="link share-target__action" type="button" (click)="useFormDates(course.id)"><app-steady-label label="Use the same dates" /></button>
                   }
                 </div>
 
@@ -559,11 +559,11 @@
                   <div class="share-target__edit">
                     <div class="segmented" role="group" [attr.aria-label]="'When students see the assignment' | t">
                       <button type="button" [class.is-active]="own.visibility === 'now'"
-                              (click)="updateCourseDates(course.id, { visibility: 'now' })">{{ 'Visible now' | t }}</button>
+                              (click)="updateCourseDates(course.id, { visibility: 'now' })"><app-steady-label label="Visible now" /></button>
                       <button type="button" [class.is-active]="own.visibility === 'date'"
-                              (click)="updateCourseDates(course.id, { visibility: 'date' })">{{ 'Appear on a date' | t }}</button>
+                              (click)="updateCourseDates(course.id, { visibility: 'date' })"><app-steady-label label="Appear on a date" /></button>
                       <button type="button" [class.is-active]="own.visibility === 'manual'"
-                              (click)="updateCourseDates(course.id, { visibility: 'manual' })">{{ 'I publish it' | t }}</button>
+                              (click)="updateCourseDates(course.id, { visibility: 'manual' })"><app-steady-label label="I publish it" /></button>
                     </div>
 
                     <div class="field-row">
@@ -606,10 +606,10 @@
 
       <div class="edit-nav">
         <button class="btn btn--secondary" type="button" [disabled]="step() === 0" (click)="goTo(step() - 1)">
-          {{ 'Back' | t }}
+          <app-steady-label label="Back" />
         </button>
         @if (step() < steps.length - 1) {
-          <button class="btn btn--secondary" type="button" (click)="next()">{{ 'Next' | t }}</button>
+          <button class="btn btn--secondary" type="button" (click)="next()"><app-steady-label label="Next" /></button>
         } @else {
           <button class="btn btn--primary" type="button" [disabled]="saving()" (click)="handleSaveClicked()">
             {{ saving() ? savingLabel() : ('Save' | t) }}

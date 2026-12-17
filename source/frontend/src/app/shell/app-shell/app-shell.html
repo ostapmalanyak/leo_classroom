@@ -53,7 +53,7 @@
       <div class="navbar__panel">
         <!-- On a phone the search moves into the panel with the links. -->
         <button class="navbar-link navbar-link--panel navbar-search--panel" type="button" (click)="openSearch()">
-          {{ 'Search' | t }}
+          <app-steady-label label="Search" />
         </button>
         @for (entry of entries(); track entry.route) {
           <a class="navbar-link navbar-link--panel"

@@ -30,9 +30,9 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>{{ 'Cancel' | t }}</button>
+    <button mat-button type="button" mat-dialog-close><app-steady-label label="Cancel" /></button>
     <button class="btn btn--primary" type="button" [disabled]="selected() === null" [mat-dialog-close]="selected()">
-      {{ 'Create Assignment' | t }}<mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      <app-steady-label label="Create Assignment" /><mat-icon aria-hidden="true">arrow_forward</mat-icon>
     </button>
   </mat-dialog-actions>
 </div>

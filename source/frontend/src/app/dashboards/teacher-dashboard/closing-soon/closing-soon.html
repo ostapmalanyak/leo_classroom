@@ -17,7 +17,7 @@
           {{ row.remaining }}
         </span>
 
-        <a class="btn btn--secondary" [routerLink]="openRoute(row.item.id)">{{ 'Open' | t }}</a>
+        <a class="btn btn--secondary" [routerLink]="openRoute(row.item.id)"><app-steady-label label="Open" /></a>
       </li>
     }
   </ul>

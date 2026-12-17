@@ -106,7 +106,7 @@ interface AssignmentSections {
 
 @Component({
   selector: 'app-course-assignments',
-  imports: [SteadyLabel, 
+  imports: [SteadyLabel,
     DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
     MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatTabsModule,
     CourseDetail, CourseIcon, LoadingBar, LessonManager, TranslatePipe

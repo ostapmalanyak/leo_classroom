@@ -26,7 +26,7 @@
     <input matInput [ngModel]="to()" (ngModelChange)="to.set($event)">
   </mat-form-field>
 
-  <button mat-flat-button color="primary" [disabled]="loading()" (click)="reload()">{{ 'Filter' | t }}</button>
+  <button mat-flat-button color="primary" [disabled]="loading()" (click)="reload()"><app-steady-label label="Filter" /></button>
 </section>
 
 <app-loading-bar [loading]="loading()" [label]="'Loading the audit log' | t" />
