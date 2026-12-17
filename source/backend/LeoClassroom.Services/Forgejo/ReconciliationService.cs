@@ -1,7 +1,9 @@
+using System.Net;
 using LeoClassroom.Persistence.Model;
 using LeoClassroom.Services.Util;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Shared;
+using Microsoft.Extensions.Options;
 using OneOf;
 using OneOf.Types;
 
@@ -12,10 +14,12 @@ public interface IReconciliationService
     public ValueTask<OneOf<Success, NotFound, ForgejoError>> ReconcileAsync(long assignmentId);
     public ValueTask<OneOf<Success, NotFound, ForgejoError>> ReconcileCourseAsync(long courseId);
     public ValueTask ReconcileAllWithHardDeadlinesAsync();
+    public ValueTask GrantArchiveStarterAccessAsync();
 }
 
 internal sealed class ReconciliationService(
-    IUnitOfWork uow, IForgejoClient forgejo, IClock clock, ILogger<ReconciliationService> logger)
+    IUnitOfWork uow, IForgejoClient forgejo, IClock clock, IOptions<ForgejoSettings> forgejoSettings,
+    ILogger<ReconciliationService> logger)
     : IReconciliationService
 {
     public async ValueTask<OneOf<Success, NotFound, ForgejoError>> ReconcileAsync(long assignmentId)
@@ -35,7 +39,8 @@ internal sealed class ReconciliationService(
                                       .Select(a => new AcceptanceInput(a.Student.StudentId, a.RepoOwner, a.RepoName))],
             assignment.Deadline,
             assignment.DeadlineKind,
-            assignment.HardDeadlineRevokesRead);
+            assignment.HardDeadlineRevokesRead,
+            ArchiveStarterOf(assignment));
 
         DesiredState desired = DesiredStateComputer.Compute(input, clock.GetCurrentInstant());
 
@@ -88,6 +93,75 @@ internal sealed class ReconciliationService(
                                            id, error.Reason));
         }
     }
+
+    /// <summary>
+    ///     Gives every teacher of an assignment write access to its ZIP starter repository. This covers starters
+    ///     made before teachers were granted access, copies shared into other courses and teachers added later.
+    ///     It only adds: nothing is taken from anyone.
+    /// </summary>
+    public async ValueTask GrantArchiveStarterAccessAsync()
+    {
+        HashSet<(string Repo, string Teacher)> done = [];
+        foreach (Assignment assignment in await uow.AssignmentRepository.GetWithArchiveStarterAsync())
+        {
+            if (ArchiveStarterOf(assignment) is not { } starter)
+            {
+                continue;
+            }
+
+            foreach (string teacherId in AssignmentTeacherStudentIds(assignment))
+            {
+                if (!done.Add((starter.Normalized().FullName, teacherId)))
+                {
+                    continue;
+                }
+
+                OneOf<Success, ForgejoError> granted = await GrantAtLeastWriteAsync(starter, teacherId);
+                granted.Switch(
+                    success => { },
+                    error => LogGrantFailure(logger, teacherId, starter.FullName, error));
+            }
+        }
+    }
+
+    /// <summary>
+    ///     A teacher gets a Forgejo account only with the LDAP sync or a git password, and Forgejo answers 422 for
+    ///     anyone without one. The sweep meets them every five minutes, so that case stays out of the warnings.
+    /// </summary>
+    internal static void LogGrantFailure(ILogger logger, string teacherId, string repo, ForgejoError error)
+    {
+        if (error.StatusCode == (int) HttpStatusCode.UnprocessableEntity)
+        {
+            logger.LogDebug("{StudentId} has no Forgejo account yet for starter {Repo}: {Reason}",
+                            teacherId, repo, error.Reason);
+
+            return;
+        }
+
+        logger.LogWarning("Granting {StudentId} access to starter {Repo} failed: {Reason}",
+                          teacherId, repo, error.Reason);
+    }
+
+    private async ValueTask<OneOf<Success, ForgejoError>> GrantAtLeastWriteAsync(LocalRepo starter, string teacherId)
+    {
+        OneOf<CollaboratorPermission, NotFound, ForgejoError> actual =
+            await forgejo.GetCollaboratorPermissionAsync(starter.Owner, starter.Name, teacherId);
+
+        return await actual.Match(
+            granted => granted >= CollaboratorPermission.Write
+                ? ValueTask.FromResult<OneOf<Success, ForgejoError>>(new Success())
+                : forgejo.SetCollaboratorAsync(starter.Owner, starter.Name, teacherId, CollaboratorPermission.Write),
+            notFound => forgejo.SetCollaboratorAsync(starter.Owner, starter.Name, teacherId,
+                                                     CollaboratorPermission.Write),
+            error => ValueTask.FromResult<OneOf<Success, ForgejoError>>(error));
+    }
+
+    /// <summary>
+    ///     Only a starter generated from a ZIP has a template repository, whatever the students then get from it
+    ///     (a fork, a copy or the files)
+    /// </summary>
+    private LocalRepo? ArchiveStarterOf(Assignment assignment) =>
+        ForgejoRepoUrl.TryParseLocal(assignment.StarterTemplateRepoUrl, forgejoSettings.Value);
 
     private async ValueTask<OneOf<Success, NotFound, ForgejoError>> ApplyAsync(DesiredState desired)
     {

@@ -42,5 +42,7 @@ internal sealed class DeadlineReconciliationJob(
         }
 
         await reconciliation.ReconcileAllWithHardDeadlinesAsync();
+        // runs at boot too, which is what gives teachers access to the ZIP starters made before they got it
+        await reconciliation.GrantArchiveStarterAccessAsync();
     }
 }

@@ -17,6 +17,24 @@ public sealed class DesiredStateComputerTests
         revokesRead);
 
     [Fact]
+    public void ArchiveStarter_GivesEveryTeacherWrite_EvenAfterAHardDeadline()
+    {
+        ReconciliationInput input = Input(DeadlineKind.Hard, revokesRead: true) with
+        {
+            TeacherStudentIds = ["IF_T", "IF_C"],
+            StarterRepo = new LocalRepo(Org, "starter-a1")
+        };
+
+        DesiredState state = DesiredStateComputer.Compute(input, Deadline.Plus(Duration.FromDays(1)));
+
+        state.Collaborators.Where(c => c.RepoName == "starter-a1").Should().BeEquivalentTo(
+        [
+            new DesiredCollaborator(Org, "starter-a1", "IF_T", CollaboratorPermission.Write),
+            new DesiredCollaborator(Org, "starter-a1", "IF_C", CollaboratorPermission.Write)
+        ]);
+    }
+
+    [Fact]
     public void NoDeadline_GrantsWrite()
     {
         DesiredState state = DesiredStateComputer.Compute(Input(DeadlineKind.None, false), Deadline.Plus(Duration.FromDays(1)));

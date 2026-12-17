@@ -10,7 +10,8 @@ public sealed record ReconciliationInput(
     IReadOnlyList<AcceptanceInput> Acceptances,
     Instant? Deadline,
     DeadlineKind DeadlineKind,
-    bool HardDeadlineRevokesRead);
+    bool HardDeadlineRevokesRead,
+    LocalRepo? StarterRepo = null);
 
 public sealed record DesiredCollaborator(string RepoOwner, string RepoName, string Username,
                                          CollaboratorPermission Permission);
@@ -51,6 +52,20 @@ public static class DesiredStateComputer
                 collaborators.Add(new DesiredCollaborator(acceptance.RepoOwner, acceptance.RepoName, teacherId,
                                                          CollaboratorPermission.Write));
                 seen.Add(key);
+            }
+        }
+
+        // a starter made from a ZIP is created in the course organisation, where the teachers team sees no repository
+        // of its own accord, so without this no teacher could open it
+        if (input.StarterRepo is { } starter)
+        {
+            foreach (string teacherId in input.TeacherStudentIds)
+            {
+                if (seen.Add((starter.Owner, starter.Name, teacherId)))
+                {
+                    collaborators.Add(new DesiredCollaborator(starter.Owner, starter.Name, teacherId,
+                                                             CollaboratorPermission.Write));
+                }
             }
         }
 
