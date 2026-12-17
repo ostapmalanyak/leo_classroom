@@ -135,6 +135,8 @@
   background: color-mix(in srgb, var(--color-accent) 22%, transparent);
   color: var(--color-accent);
   font-weight: 700;
+  height: 2.125rem;
+  width: 2.125rem;
 }
 
 .calendar-day__entries {
@@ -264,6 +266,11 @@
   .calendar-day__number {
     height: 1.5rem;
     width: 1.5rem;
+  }
+
+  .calendar-day--today .calendar-day__number {
+    height: 1.75rem;
+    width: 1.75rem;
   }
 
   .calendar-day__dot {
