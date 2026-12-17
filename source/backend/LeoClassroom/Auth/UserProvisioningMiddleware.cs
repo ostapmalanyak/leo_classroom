@@ -130,11 +130,13 @@ public sealed class UserProvisioningMiddleware(RequestDelegate next, ILogger<Use
         }
 
         var roles = AuthClaims.ReadRoles(principal, adminUsers, teacherUsers);
+        var (firstName, lastName) = UserNames.OrUsername(studentId, principal.FindFirstValue("given_name"),
+                                                         principal.FindFirstValue("family_name"));
 
         return new ClaimUserData(
             studentId,
-            principal.FindFirstValue("given_name") ?? string.Empty,
-            principal.FindFirstValue("family_name") ?? string.Empty,
+            firstName,
+            lastName,
             principal.FindFirstValue("email"),
             AuthClaims.PrimaryRole(roles),
             AuthClaims.ReadClass(principal));
