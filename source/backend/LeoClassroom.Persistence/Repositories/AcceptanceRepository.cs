@@ -8,6 +8,7 @@ public interface IAcceptanceRepository
 {
     public void Add(Acceptance acceptance);
     public ValueTask<Acceptance?> GetByIdAsync(long id);
+    public ValueTask<IReadOnlyCollection<Acceptance>> GetTrackedByRepoOwnerAsync(string owner);
     public ValueTask<Acceptance?> GetTrackedByIdAsync(long id);
     public ValueTask<Acceptance?> GetTrackedByRepoAsync(string repoOwner, string repoName);
     public ValueTask<Acceptance?> GetTrackedWithAssignmentTeachersAsync(long id);
@@ -35,6 +36,13 @@ public sealed record AcceptanceRepoRef(
 internal sealed class AcceptanceRepository(DbSet<Acceptance> acceptances) : IAcceptanceRepository
 {
     public void Add(Acceptance acceptance) => acceptances.Add(acceptance);
+
+    public async ValueTask<IReadOnlyCollection<Acceptance>> GetTrackedByRepoOwnerAsync(string owner)
+    {
+        List<Acceptance> found = await acceptances.Where(a => a.RepoOwner == owner).ToListAsync();
+
+        return found.AsReadOnly();
+    }
 
     public async ValueTask<Acceptance?> GetByIdAsync(long id) =>
         await acceptances.AsNoTracking()

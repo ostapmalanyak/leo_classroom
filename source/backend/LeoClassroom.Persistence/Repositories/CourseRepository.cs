@@ -24,7 +24,10 @@ public interface ICourseRepository
     public ValueTask<IReadOnlyCollection<string>> GetForgejoOrgsAsync(IReadOnlyCollection<long> ids);
     public ValueTask<int> DeleteByIdsAsync(IReadOnlyCollection<long> ids);
     public ValueTask<IReadOnlyCollection<string>> GetCoTaughtForgejoOrgsAsync(long userId);
+    public ValueTask<IReadOnlyCollection<CourseOrg>> GetCourseOrgsAsync();
 }
+
+public sealed record CourseOrg(long Id, string Title, string ForgejoOrg);
 
 internal sealed class CourseRepository(DbSet<Course> courses) : ICourseRepository
 {
@@ -130,6 +133,16 @@ internal sealed class CourseRepository(DbSet<Course> courses) : ICourseRepositor
                                       .ToListAsync();
 
         return ids.AsReadOnly();
+    }
+
+    public async ValueTask<IReadOnlyCollection<CourseOrg>> GetCourseOrgsAsync()
+    {
+        List<CourseOrg> orgs = await courses.AsNoTracking()
+                                            .Where(c => c.ForgejoOrg != null)
+                                            .Select(c => new CourseOrg(c.Id, c.Title, c.ForgejoOrg ?? string.Empty))
+                                            .ToListAsync();
+
+        return orgs.AsReadOnly();
     }
 
     public async ValueTask<IReadOnlyCollection<string>> GetForgejoOrgsAsync(IReadOnlyCollection<long> ids)

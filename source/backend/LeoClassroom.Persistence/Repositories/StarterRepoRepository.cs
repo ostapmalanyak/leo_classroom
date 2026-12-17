@@ -25,6 +25,7 @@ public interface IStarterRepoRepository
     public ValueTask<IReadOnlyCollection<StarterRepoRetention>> GetAllTrackedAsync();
     public ValueTask<IReadOnlyCollection<StarterRepoRetention>> GetByOwnersAsync(IReadOnlyCollection<string> owners);
     public ValueTask<StarterRepoRetention?> GetTrackedAsync(string owner, string name);
+    public ValueTask<IReadOnlyCollection<StarterRepoRetention>> GetTrackedByOwnerAsync(string owner);
     public void Add(StarterRepoRetention retention);
     public void Remove(StarterRepoRetention retention);
 }
@@ -104,6 +105,13 @@ internal sealed class StarterRepoRepository(
     public async ValueTask<IReadOnlyCollection<StarterRepoRetention>> GetAllTrackedAsync()
     {
         List<StarterRepoRetention> rows = await retentions.ToListAsync();
+
+        return rows.AsReadOnly();
+    }
+
+    public async ValueTask<IReadOnlyCollection<StarterRepoRetention>> GetTrackedByOwnerAsync(string owner)
+    {
+        List<StarterRepoRetention> rows = await retentions.Where(r => r.Owner == owner).ToListAsync();
 
         return rows.AsReadOnly();
     }
