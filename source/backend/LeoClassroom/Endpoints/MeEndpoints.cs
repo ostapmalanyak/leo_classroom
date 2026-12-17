@@ -1,3 +1,4 @@
+using FluentValidation;
 using LeoClassroom.Auth;
 using LeoClassroom.Persistence.Model;
 using LeoClassroom.Persistence.Util;
@@ -44,6 +45,8 @@ public static class MeEndpoints
 
             me.MapGet("/", GetMeAsync);
             me.MapPost("/git-credential/reset", ResetGitCredentialAsync);
+            me.MapPut("/default-deadline-time", SetDefaultDeadlineTimeAsync)
+              .RequireAuthorization(AuthPolicies.RequireTeacher);
         }
     }
 
@@ -56,7 +59,34 @@ public static class MeEndpoints
 
         return result.ToOk(status => MeDto.From(
             currentUser, status, user?.Class, user?.UglyUi ?? false, PrankAccess.Allowed(currentUser),
-            ui.Value.AlwaysShow.Contains(currentUser.StudentId, StringComparer.OrdinalIgnoreCase)));
+            ui.Value.AlwaysShow.Contains(currentUser.StudentId, StringComparer.OrdinalIgnoreCase),
+            user?.DefaultDeadlineTime));
+    }
+
+    private static async ValueTask<Results<NoContent, ValidationProblem, NotFound>> SetDefaultDeadlineTimeAsync(
+        [FromBody] SetDefaultDeadlineTimeRequest request,
+        [FromServices] ITeacherPreferencesService preferences,
+        [FromServices] ITransactionProvider transaction)
+    {
+        if (new SetDefaultDeadlineTimeRequest.Validator().Check(request) is { } validationProblem)
+        {
+            return validationProblem;
+        }
+
+        await transaction.BeginTransactionAsync();
+        var result = await preferences.SetDefaultDeadlineTimeAsync(request.Time);
+
+        return await result.Match(OnSavedAsync, OnNotFoundAsync);
+
+        async ValueTask<Results<NoContent, ValidationProblem, NotFound>> OnSavedAsync(OneOf.Types.Success _)
+        {
+            await transaction.CommitAsync();
+
+            return TypedResults.NoContent();
+        }
+
+        static ValueTask<Results<NoContent, ValidationProblem, NotFound>> OnNotFoundAsync(ServiceNotFound _) =>
+            ValueTask.FromResult<Results<NoContent, ValidationProblem, NotFound>>(TypedResults.NotFound());
     }
 
     private static async ValueTask<ResetResult> ResetGitCredentialAsync(
@@ -95,13 +125,29 @@ public sealed record MeDto(
     bool GitCredentialManaged,
     bool UglyUi,
     bool CanPrank,
-    bool FullView)
+    bool FullView,
+    string? DefaultDeadlineTime)
 {
     public static MeDto From(
         ICurrentUser currentUser, GitCredentialStatus status, string? storedClass, bool uglyUi, bool canPrank,
-        bool fullView) =>
+        bool fullView, string? defaultDeadlineTime) =>
         new(status.Username, currentUser.Class ?? storedClass, [.. currentUser.Roles], status.IssuedAt, status.Managed,
-            uglyUi, canPrank, fullView);
+            uglyUi, canPrank, fullView, defaultDeadlineTime);
+}
+
+public sealed record SetDefaultDeadlineTimeRequest(string? Time)
+{
+    public sealed class Validator : AbstractValidator<SetDefaultDeadlineTimeRequest>
+    {
+        public Validator()
+        {
+            RuleFor(request => request.Time)
+                .Must(time => time is null || TimeOnly.TryParseExact(
+                    time, "HH:mm", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out _))
+                .WithMessage("Time must use the 24-hour HH:mm format.");
+        }
+    }
 }
 
 /// <param name="Password">
