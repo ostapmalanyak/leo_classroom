@@ -24,9 +24,13 @@ type Params = Record<string, string | number>;
       <span [class.off]="!text.shown">{{ text.value }}</span>
     }
   `,
+  // the shorter text sits in the middle of the room the longer one keeps, as on a button; in a list, where the
+  // texts of the rows line up on the left, it starts at the left
   styles: `
     :host { display: inline-grid; }
-    span { grid-area: 1 / 1; }
+    span { grid-area: 1 / 1; text-align: center; }
+    :host-context(.mat-mdc-menu-item) span,
+    :host-context(.navbar-link--panel) span { text-align: start; }
     .off { visibility: hidden; }
   `
 })
