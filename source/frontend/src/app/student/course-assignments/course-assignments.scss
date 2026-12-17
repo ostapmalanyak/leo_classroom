@@ -299,6 +299,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--color-border) transparent;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
 

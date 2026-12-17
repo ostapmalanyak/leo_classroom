@@ -5,36 +5,58 @@
     @if (compact()) {
       <a class="calendar-link" routerLink="/calendar">
         <span>Calendar</span>
-        <span class="calendar-link__arrow" aria-hidden="true">→</span>
+        <span class="calendar-link__arrow" aria-hidden="true">&gt;</span>
       </a>
     }
 
     <div class="calendar-toolbar">
       <button class="calendar-nav" type="button" (click)="previousMonth()" aria-label="Previous month">
-        <span aria-hidden="true">←</span>
+        <svg class="calendar-chevron" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10.5 3L5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
       <h2 class="calendar-month">{{ monthLabel() }}</h2>
       <button class="calendar-nav" type="button" (click)="nextMonth()" aria-label="Next month">
-        <span aria-hidden="true">→</span>
+        <svg class="calendar-chevron" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
     </div>
 
     @if (!compact()) {
       <div class="calendar-course-filter">
-        <label for="calendar-course">Course</label>
-        <select id="calendar-course" [value]="courseFilter()"
-                (change)="setCourseFilter($any($event.target).value)">
-          <option value="all">All courses</option>
-          @for (course of courses(); track course.id) {
-            <option [value]="course.id">{{ course.title }}</option>
+        <span class="calendar-course-filter__label">Course</span>
+        <button class="calendar-course-trigger" type="button" [matMenuTriggerFor]="courseMenu">
+          @if (selectedCourse(); as course) {
+            <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="course.iconSeed" [name]="course.title" />
+            <span class="calendar-course-trigger__text">{{ course.title }}</span>
+          } @else {
+            <span class="calendar-course-trigger__text">All courses</span>
           }
-        </select>
+          <mat-icon class="calendar-course-trigger__caret" aria-hidden="true">expand_more</mat-icon>
+        </button>
+        <mat-menu #courseMenu="matMenu" class="course-menu">
+          <button mat-menu-item type="button" (click)="setCourseFilter('all')">
+            <span class="calendar-course-option">
+              <span>All courses</span>
+            </span>
+          </button>
+          @for (course of courses(); track course.id) {
+            <button mat-menu-item type="button" (click)="setCourseFilter(course.id.toString())">
+              <span class="calendar-course-option">
+                <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="course.iconSeed" [name]="course.title" />
+                <span class="calendar-course-option__label">{{ course.title }}</span>
+              </span>
+            </button>
+          }
+        </mat-menu>
       </div>
     }
 
     <div class="calendar-weekdays" aria-hidden="true">
-      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
-      <span>Fri</span><span>Sat</span><span>Sun</span>
+      @for (day of weekdays(); track $index) {
+        <span>{{ day }}</span>
+      }
     </div>
 
     <div class="calendar-grid" [attr.aria-busy]="loading()">
@@ -44,8 +66,9 @@
         } @else {
           <div class="calendar-day"
                [class.calendar-day--today]="isToday(day.date)"
-               [class.calendar-day--selected]="selectedDate()?.equals(day.date) === true">
-            <button class="calendar-day__button" type="button" (click)="selectDay(day)"
+               [class.calendar-day--selected]="selectedDate()?.equals(day.date) === true"
+               (click)="selectDay(day)">
+            <button class="calendar-day__button" type="button" (click)="selectDay(day); $event.stopPropagation()"
                     [attr.aria-label]="day.date.toString()">
               <span class="calendar-day__number">{{ day.date.dayOfMonth() }}</span>
               @if (compact() && day.entries.length > 0) {
@@ -57,13 +80,34 @@
               <div class="calendar-day__entries">
                 @for (entry of day.entries.slice(0, 3); track entry.assignmentId) {
                   <a class="calendar-entry" [routerLink]="assignmentRoute(entry)"
+                     (click)="$event.stopPropagation()"
                      [title]="entry.courseTitle + ': ' + entry.title">
                     <span class="calendar-entry__dot" aria-hidden="true"></span>
                     <span>{{ entry.title }}</span>
                   </a>
                 }
                 @if (day.entries.length > 3) {
-                  <span class="calendar-entry__more">+{{ day.entries.length - 3 }} more</span>
+                  <button class="calendar-entry__more" type="button"
+                          [matMenuTriggerFor]="dayMoreMenu"
+                          (click)="$event.stopPropagation()">
+                    +{{ day.entries.length - 3 }} more
+                  </button>
+                  <mat-menu #dayMoreMenu="matMenu" class="calendar-day-menu">
+                    <div class="calendar-day-menu__head" (click)="$event.stopPropagation()">
+                      {{ day.date.toString() }}
+                    </div>
+                    @for (entry of day.entries; track entry.assignmentId) {
+                      <a mat-menu-item class="calendar-day-menu__item" [routerLink]="assignmentRoute(entry)">
+                        <span class="calendar-day-menu__row">
+                          <span class="calendar-entry__dot" aria-hidden="true"></span>
+                          <span class="calendar-day-menu__text">
+                            <strong>{{ entry.title }}</strong>
+                            <small>{{ entry.courseTitle }}</small>
+                          </span>
+                        </span>
+                      </a>
+                    }
+                  </mat-menu>
                 }
               </div>
             }
@@ -84,7 +128,7 @@
                 <strong>{{ entry.title }}</strong>
                 <small>{{ entry.courseTitle }}</small>
               </span>
-              <span class="calendar-selection__arrow" aria-hidden="true">→</span>
+              <span class="calendar-selection__arrow" aria-hidden="true">&gt;</span>
             </a>
           }
         }

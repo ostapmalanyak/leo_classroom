@@ -15,7 +15,7 @@
     <div class="head__actions">
       <button type="button" class="btn btn--secondary" (click)="copyLink()">
         <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'link' }}</mat-icon>
-        {{ (copied() ? 'Copied' : 'Copy student link') | t }}
+        <app-steady-label [alt]="copied()" label="Copy student link" altLabel="Copied" />
       </button>
 
       <button type="button" class="btn btn--icon" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'More actions' | t">
@@ -26,7 +26,7 @@
         <button type="button" mat-menu-item (click)="handleEditClicked()">{{ 'Edit assignment' | t }}</button>
         <!-- a copy would be born expired, so the server refuses it -->
         <button type="button" mat-menu-item [disabled]="deadlinePassed() || sharing()" (click)="handleShareClicked()">
-          {{ (deadlinePassed() ? 'Share (deadline has passed)' : sharing() ? 'Sharing…' : 'Share to other courses') | t }}
+          <app-steady-label [alt]="sharing()" [label]="deadlinePassed() ? 'Share (deadline has passed)' : 'Share to other courses'" altLabel="Sharing…" />
         </button>
       </mat-menu>
     </div>
@@ -47,7 +47,7 @@
           <p class="empty__text">{{ 'No one has accepted yet' | t }}</p>
           <button type="button" class="btn btn--primary" (click)="copyLink()">
             <mat-icon aria-hidden="true">{{ copied() ? 'check' : 'link' }}</mat-icon>
-            {{ (copied() ? 'Copied' : 'Copy student link') | t }}
+            <app-steady-label [alt]="copied()" label="Copy student link" altLabel="Copied" />
           </button>
         </section>
       } @else {
@@ -115,7 +115,7 @@
                 <button type="button" class="btn btn--primary row__action"
                         [disabled]="row.acceptanceId !== null && openingPr() === row.acceptanceId"
                         (click)="runAction(row)">
-                  {{ (row.acceptanceId !== null && openingPr() === row.acceptanceId ? 'Opening…' : action.label) | t }}
+                  <app-steady-label [alt]="row.acceptanceId !== null && openingPr() === row.acceptanceId" [label]="action.label" altLabel="Opening…" />
                 </button>
               }
               <app-loading-bar [loading]="row.acceptanceId !== null && openingPr() === row.acceptanceId"

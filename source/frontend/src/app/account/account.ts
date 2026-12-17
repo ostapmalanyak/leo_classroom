@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe } from '../../core/pipes/date-pipe';
 import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
@@ -11,17 +11,18 @@ import { SessionService } from '../../core/auth/session-service';
 import { Role } from '../../core/auth/roles';
 import { LdapSyncService, LdapSyncStatus } from '../../core/services/ldap-sync-service';
 import { forgejoOrigin } from '../../core/auth/auth-config';
-import { detectWindows, GitLoginStep } from '../shared/git-login-step/git-login-step';
+import { GitLoginStep } from '../shared/git-login-step/git-login-step';
 import { Person, PersonSearch } from '../shared/person-search/person-search';
 import { IconStyleService } from '../../core/services/icon-style-service';
 import { ThemeService } from '../../core/services/theme-service';
 import { LanguageService } from '../../core/services/language-service';
 import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { PrankService, PrankTarget } from '../../core/services/prank-service';
+import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-account',
-  imports: [MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch, TranslatePipe],
+  imports: [SteadyLabel, MatButton, LoadingBar, MatIcon, MatSlideToggle, DatePipe, GitLoginStep, PersonSearch, TranslatePipe],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -48,7 +49,6 @@ export class Account implements OnInit {
   /** The archive tree's icon set, kept in this browser and changed here or on the upload page. */
   protected readonly useDefaultIcons = this.iconStyle.useDefault;
   protected readonly lightMode = this.theme.lightMode;
-  protected readonly isGerman = this.lang.isGerman;
 
   protected setDefaultIcons(useDefault: boolean): void {
     this.iconStyle.set(useDefault);
@@ -58,14 +58,10 @@ export class Account implements OnInit {
     this.theme.setLightMode(light);
   }
 
-  protected setGerman(german: boolean): void {
-    this.lang.setLanguage(german ? 'de' : 'en');
-  }
-
-  protected readonly isWindows = detectWindows();
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
-  protected readonly canViewLdapStatus = computed(() =>
+  protected readonly isTeacher = computed(() =>
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
+  protected readonly canViewLdapStatus = this.isTeacher;
   protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
 
   protected readonly ldapStatus = signal<LdapSyncStatus | null>(null);
@@ -129,8 +125,12 @@ export class Account implements OnInit {
     return base;
   });
 
-  /** The section the reader picked. The rail marks it until another is picked. */
+  /** The section in view, or the one just picked in the rail while the page scrolls to it. */
   protected readonly active = signal('profile');
+  /** While a picked section scrolls into view, the sections it passes must not take the mark. */
+  private followingPick = false;
+  protected readonly highlighted = signal<string | null>(null);
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Everyone a teacher can punish, as the backend last reported them. */
   protected readonly targets = signal<PrankTarget[]>([]);
@@ -186,6 +186,7 @@ export class Account implements OnInit {
   });
 
   public async ngOnInit(): Promise<void> {
+    this.followScroll();
     this.loading.set(true);
     try {
       await this.meService.load();
@@ -331,7 +332,54 @@ export class Account implements OnInit {
 
   protected goTo(id: string): void {
     this.active.set(id);
+    this.followingPick = true;
+    // scrollend does not fire when nothing had to move, and not in every browser
+    setTimeout(() => this.followingPick = false, 1000);
+    this.highlighted.set(null);
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+      this.highlightTimer = null;
+    }
+    setTimeout(() => {
+      this.highlighted.set(id);
+      this.highlightTimer = setTimeout(() => {
+        this.highlighted.set(null);
+        this.highlightTimer = null;
+      }, 1200);
+    }, 0);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** Marks the section in view while the reader scrolls: the last one whose top passed the upper third. */
+  private followScroll(): void {
+    const scroller = document.querySelector<HTMLElement>('.shell-content');
+    if (scroller === null) {
+      return;
+    }
+
+    const onScroll = (): void => {
+      if (this.followingPick) {
+        return;
+      }
+      const ids = this.sections().map(section => section.id);
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
+        this.active.set(ids[ids.length - 1]);
+
+        return;
+      }
+      const line = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
+      const passed = ids.filter(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line);
+      this.active.set(passed.at(-1) ?? ids[0]);
+    };
+    const onScrollEnd = (): void => {
+      this.followingPick = false;
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scrollend', onScrollEnd);
+    this.destroyRef.onDestroy(() => {
+      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scrollend', onScrollEnd);
+    });
   }
 
   protected async reset(): Promise<void> {

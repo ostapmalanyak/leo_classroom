@@ -330,10 +330,12 @@ mat-dialog-content {
   }
 }
 
+/* Keeps its line while empty, so an error appearing does not push the form down. */
 .field-error {
   color: var(--color-danger-text);
   font-size: 0.875rem;
   margin: 0;
+  min-block-size: 1lh;
 }
 
 .results {

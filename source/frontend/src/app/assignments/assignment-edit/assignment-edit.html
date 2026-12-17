@@ -2,7 +2,9 @@
   <header class="edit-head">
     <div class="edit-head__text">
       <h1>{{ (isEditMode() ? 'Edit assignment' : 'New assignment') | t }}</h1>
-      <p class="edit-head__sub">{{ 'Four short steps, then the work is out.' | t }}</p>
+      <p class="edit-head__sub">
+        {{ (steps.length - step() === 1 ? '1 step to go' : '{{count}} steps to go') | t: { count: steps.length - step() } }}
+      </p>
     </div>
 
     <div class="edit-head__actions">
@@ -210,7 +212,7 @@
                   <div class="zip-box__top">
                     <span>{{ 'Contents' | t }}</span>
                     <button type="button" class="zip-box__action" (click)="toggleAllFolders()">
-                      {{ (everythingCollapsed() ? 'Expand all' : 'Collapse all') | t }}
+                      <app-steady-label [alt]="everythingCollapsed()" label="Collapse all" altLabel="Expand all" />
                     </button>
                   </div>
 
@@ -346,12 +348,10 @@
               </div>
             </div>
 
-            @if (deadlineError(); as error) {
-              <p class="field__error" role="alert">
-                <mat-icon aria-hidden="true">error</mat-icon>
-                <span>{{ error }}</span>
-              </p>
-            }
+            <p class="field__error" [class.field__error--idle]="deadlineError() === null" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ deadlineError() }}</span>
+            </p>
 
             <div class="chips">
               <button class="btn btn--secondary" type="button" (click)="quickPick(0, true)">{{ 'Tomorrow 23:59' | t }}</button>
@@ -398,12 +398,13 @@
               </div>
 
               @if (publishError(); as error) {
-                <p class="field__error" role="alert">
+                <p class="field__error field__error--flush" role="alert">
                   <mat-icon aria-hidden="true">error</mat-icon>
                   <span>{{ error }}</span>
                 </p>
+              } @else {
+                <p class="edit-hint">{{ 'Students see it from exactly this time.' | t }}</p>
               }
-              <p class="edit-hint">{{ 'Students see it from exactly this time.' | t }}</p>
             } @else if (visibility() === 'manual') {
               <p class="edit-hint">{{ 'It stays hidden until you press Publish on the assignment page.' | t }}</p>
             }
@@ -503,6 +504,106 @@
         </section>
       }
 
+      @if (step() === 4) {
+        <section class="card-surface edit-card" [class.edit-card--invalid]="courseErrors().size > 0">
+          <h2 class="edit-card__title">{{ 'Courses' | t }}</h2>
+          <p class="edit-hint">
+            {{ 'Every course gets the dates from the Deadline step. Set other dates for a course that needs them.' | t }}
+          </p>
+
+          <ul class="share-targets">
+            <li class="share-target">
+              <div class="share-target__row">
+                <app-course-icon [courseId]="thisCourse()?.id ?? 0" [iconSeed]="thisCourse()?.iconSeed ?? null" />
+                <span class="share-target__text">
+                  <span class="share-target__name">{{ thisCourse()?.title }}</span>
+                  <span class="share-target__roster">{{ 'This course' | t }}</span>
+                </span>
+                <span class="share-target__date">
+                  <span class="share-target__label">{{ 'Visibility' | t }}</span>
+                  <span [class.is-invalid]="publishError() !== null">{{ visibilitySummary() }}</span>
+                </span>
+                <span class="share-target__date">
+                  <span class="share-target__label">{{ 'Deadline' | t }}</span>
+                  <span [class.is-invalid]="deadlineError() !== null">{{ deadlineSummary() }}</span>
+                </span>
+                <button class="link share-target__action" type="button" (click)="goTo(2)">{{ 'Change in Deadline' | t }}</button>
+              </div>
+            </li>
+
+            @for (course of chosenCourses(); track course.id) {
+              @let own = courseDates().get(course.id);
+              <li class="share-target" [id]="'course-dates-' + course.id" [class.share-target--own]="own !== undefined">
+                <div class="share-target__row">
+                  <app-course-icon [courseId]="course.id" [iconSeed]="course.iconSeed ?? null" />
+                  <span class="share-target__text">
+                    <span class="share-target__name">{{ course.title }}</span>
+                    <span class="share-target__roster">{{ course.rosterName }}</span>
+                  </span>
+                  <span class="share-target__date">
+                    <span class="share-target__label">{{ 'Visibility' | t }}</span>
+                    <span [class.share-target__same]="own === undefined">{{ own === undefined ? visibilitySummary() : appearLabel(own) }}</span>
+                  </span>
+                  <span class="share-target__date">
+                    <span class="share-target__label">{{ 'Deadline' | t }}</span>
+                    <span [class.share-target__same]="own === undefined">{{ own === undefined ? deadlineSummary() : deadlineLabel(own) }}</span>
+                  </span>
+                  @if (own === undefined) {
+                    <button class="link share-target__action" type="button" (click)="customizeDates(course.id)">{{ 'Set other dates' | t }}</button>
+                  } @else {
+                    <button class="link share-target__action" type="button" (click)="useFormDates(course.id)">{{ 'Use the same dates' | t }}</button>
+                  }
+                </div>
+
+                @if (own !== undefined) {
+                  <div class="share-target__edit">
+                    <div class="segmented" role="group" [attr.aria-label]="'When students see the assignment' | t">
+                      <button type="button" [class.is-active]="own.visibility === 'now'"
+                              (click)="updateCourseDates(course.id, { visibility: 'now' })">{{ 'Visible now' | t }}</button>
+                      <button type="button" [class.is-active]="own.visibility === 'date'"
+                              (click)="updateCourseDates(course.id, { visibility: 'date' })">{{ 'Appear on a date' | t }}</button>
+                      <button type="button" [class.is-active]="own.visibility === 'manual'"
+                              (click)="updateCourseDates(course.id, { visibility: 'manual' })">{{ 'I publish it' | t }}</button>
+                    </div>
+
+                    <div class="field-row">
+                      @if (own.visibility === 'date') {
+                        <div class="field">
+                          <label class="field__label" [for]="'appears-' + course.id">{{ 'Appears on' | t }}</label>
+                          <span class="share-target__pair">
+                            <input class="input" type="date" [id]="'appears-' + course.id" [min]="minDate()" [max]="maxDate()"
+                                   [value]="own.publishDate" (input)="updateCourseDates(course.id, { publishDate: $any($event.target).value })">
+                            <input class="input" type="time" [attr.aria-label]="'Time (local)' | t" [value]="own.publishTime"
+                                   (input)="updateCourseDates(course.id, { publishTime: $any($event.target).value })">
+                          </span>
+                        </div>
+                      }
+                      @if (hasDeadline()) {
+                        <div class="field">
+                          <label class="field__label" [for]="'deadline-' + course.id">{{ 'Deadline' | t }}</label>
+                          <span class="share-target__pair">
+                            <input class="input" type="date" [id]="'deadline-' + course.id" [min]="minDate()" [max]="maxDate()"
+                                   [value]="own.deadlineDate" (input)="updateCourseDates(course.id, { deadlineDate: $any($event.target).value })">
+                            <input class="input" type="time" [attr.aria-label]="'Time (local)' | t" [value]="own.deadlineTime"
+                                   (input)="updateCourseDates(course.id, { deadlineTime: $any($event.target).value })">
+                          </span>
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Always there, so an error appearing or going away moves nothing. -->
+                    <p class="field__error share-target__error" role="alert" [class.share-target__error--idle]="!courseErrors().has(course.id)">
+                      <mat-icon aria-hidden="true">error</mat-icon>
+                      <span>{{ courseErrors().get(course.id) }}</span>
+                    </p>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       <div class="edit-nav">
         <button class="btn btn--secondary" type="button" [disabled]="step() === 0" (click)="goTo(step() - 1)">
           {{ 'Back' | t }}
@@ -531,7 +632,11 @@
           @if (alsoIn().length > 0) {
             <div class="summary__row">
               <dt>{{ 'Courses' | t }}</dt>
-              <dd>{{ alsoIn().length + 1 }}</dd>
+              <dd [class.is-invalid]="courseErrors().size > 0">
+                {{ courseErrors().size > 0
+                  ? ('{{count}}, dates to fix' | t: { count: alsoIn().length + 1 })
+                  : alsoIn().length + 1 }}
+              </dd>
             </div>
           }
           <div class="summary__row">

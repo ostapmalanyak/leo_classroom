@@ -228,10 +228,12 @@ internal sealed partial class LdapDirectory(
             {
                 string? dn = Get(record, "dn");
                 string? schoolClass = GetClassFromDn(dn) ?? Get(record, config.ClassAttribute);
+                var (firstName, lastName) = UserNames.OrUsername(studentId, Get(record, config.GivenNameAttribute),
+                                                                 Get(record, config.FamilyNameAttribute));
                 people.Add(new LdapPerson(
                     studentId,
-                    Get(record, config.GivenNameAttribute) ?? string.Empty,
-                    Get(record, config.FamilyNameAttribute) ?? string.Empty,
+                    firstName,
+                    lastName,
                     Get(record, config.MailAttribute),
                     role == Role.Student ? schoolClass : null,
                     role));

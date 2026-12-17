@@ -4,10 +4,7 @@
 <!-- Temporary notice about the git credentials. Delete this line and the component to remove it. -->
 <app-git-credentials-notice></app-git-credentials-notice>
 
-<app-git-login-strip [route]="gitLoginRoute()" />
-
-@if (stripSettled()) {
-  <div class="home-grid">
+<div class="home-grid">
     <mat-card class="panel panel--main">
       <mat-card-content>
         <h1 class="home-head">{{ 'Hi,' | t }} {{ firstName() }}</h1>
@@ -104,4 +101,3 @@
       <app-homework-calendar [compact]="true" />
     </div>
   </div>
-}

@@ -82,7 +82,7 @@ $color-transparent: transparent;
 $border-width: 0.0625rem;
 $container-max: 80rem;
 $container-narrow: 50rem;
-$navbar-height: 2.5rem;
+$navbar-height: 3rem;
 $subbar-height: 3.5rem;
 $control-height: 3rem;
 $sidebar-width: 18.75rem;
@@ -187,6 +187,10 @@ $viewport-height: 100dvh;
   --sidenav-width: #{$sidenav-width};
   --profile-width: #{$profile-width};
   --transition: #{$transition};
+
+  // The slide of an underline that moves to the picked tab or page (navbar, course sections).
+  --ink-duration: 250ms;
+  --ink-easing: cubic-bezier(0.4, 0, 0.2, 1);
   --icon-sm: #{$icon-sm};
   --icon-md: #{$icon-md};
   --icon-lg: #{$icon-lg};

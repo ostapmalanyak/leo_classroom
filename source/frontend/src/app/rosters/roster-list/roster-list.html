@@ -2,7 +2,7 @@
   <h1>{{ 'Rosters' | t }}</h1>
   @if (session.isAdmin()) {
     <button mat-flat-button color="primary" [disabled]="syncing()" (click)="handleSyncClicked()">
-      {{ (syncing() ? 'Updating rosters...' : 'Test LDAP sync / update rosters') | t }}
+      <app-steady-label [alt]="syncing()" label="Test LDAP sync / update rosters" altLabel="Updating rosters..." />
     </button>
   }
 </header>
@@ -19,7 +19,7 @@
       <input class="input" type="text" [placeholder]="'Name of the new roster' | t" [attr.aria-label]="'Name of the new roster' | t"
              [value]="newName()" (input)="newName.set($any($event.target).value)">
       <button class="btn btn--primary" type="button" [disabled]="creating()" (click)="handleCreateClicked()">
-        {{ (creating() ? 'Creating…' : 'Create roster') | t }}
+        <app-steady-label [alt]="creating()" label="Create roster" altLabel="Creating…" />
       </button>
       <app-loading-bar [loading]="creating()" [message]="'Creating the roster' | t" />
     </div>

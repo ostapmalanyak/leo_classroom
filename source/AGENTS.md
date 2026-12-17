@@ -96,6 +96,8 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   backend contract is checked at the boundary, not assumed.
 - Markdown is rendered through `core/util/markdown.ts`, which sanitises with DOMPurify. Never bind
   untrusted HTML directly.
+- Dates in a template use `DatePipe` from `core/pipes/date-pipe.ts`, never Angular's from `@angular/common`, which
+  is fixed to German at startup. Elsewhere, format with `LanguageService.dateLocale()`.
 - Every wait on the backend shows `<app-loading-bar>` (`app/shared/loading-bar`), never a raw
   `mat-progress-bar` or a spinner in a button; spinners are only for type-ahead searches. Showing it must
   never move the layout. On a page every wait - loading, saving, accepting, searching, a card's action - is
@@ -104,11 +106,26 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   a row of its own there, as wide as the section. A dialog uses `edge`, first in its `.loading-edge` root. Put the status on the button
   ("Accepting…"), not a message that pushes content down. A background poll
   passes `silentRequest()` (`core/services/loading-service.ts`) so it does not keep the global bar lit.
+- **Nothing jumps.** A change of state never moves what is already on screen:
+  - A label that switches text ("Save"/"Saving…", "Copy"/"Copied", "Show"/"Hide") is
+    `<app-steady-label [alt]="…" label="…" altLabel="…" />` (`app/shared/steady-label`), which keeps the
+    width of the longer text. Never a `{{ (x ? 'A' : 'B') | t }}` inside a button.
+  - A validation message under a field keeps its line while empty (hide it with `visibility`, reserve
+    `min-block-size: 1lh`), or takes the place of the hint under the field. Never an `@if` that inserts it.
+  - A box that scrolls and shows its scrollbar has `scrollbar-gutter: stable` (dialogs get it globally).
+  - Content that refreshes keeps showing the old data until the new data arrives; it is not cleared first.
+  - Images have a fixed size; hover and selected states change colors, never size, border width or weight
+    of something inline.
 - Every delete or remove confirmation is `ConfirmDeleteService.confirm()` (`app/shared/confirm-delete-dialog`):
   heading, message, labels, icon and an optional `action` that runs while the dialog stays open. Do not add
   another delete dialog. A red button elsewhere is `.btn .btn--danger`; its label never wraps.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
+- Every user-visible string added or changed in templates and TypeScript (headings, labels, buttons,
+  placeholders, tooltips, empty states, snackbar/error messages, `aria-label`s) **must** go through
+  `TranslatePipe` (`| t`) or `translate(...)` and have a matching German entry in
+  `src/core/services/language-service.ts` in the same commit. Keep English technical/git terms commonly used
+  in German (e.g. Commit, Push, Repository, Branch, Pull Request, Deadline, Forgejo) as-is.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname
   change needs no rebuild.
 
@@ -242,6 +259,8 @@ pick a winner yourself.
 
 - A user-visible change has bumped the version and added its entry in `frontend/CHANGELOG.md` (see
   "Version and changelog").
+- Every new or changed user-visible frontend string uses `| t` / `translate(...)` and has a German
+  translation in `frontend/src/core/services/language-service.ts`.
 - `dotnet build backend/LeoClassroom.slnx` clean, with the warnings-as-errors and Leo analyzers intact -
   fix warnings, do not suppress them.
 - Run the affected `LeoClassroom.Test` and, where the change touches routing, binding or persistence,
