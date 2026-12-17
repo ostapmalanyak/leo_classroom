@@ -40,9 +40,7 @@
         <input [formControl]="name" maxlength="50" autocomplete="off" [attr.aria-label]="'Course name' | t"
                placeholder="Software Engineering 4AHIF">
       </label>
-      @if (nameError()) {
-        <p class="field-error" role="alert">{{ nameError() }}</p>
-      }
+      <p class="field-error" role="alert">{{ nameError() }}</p>
 
       <div class="field">
         <span class="field__label">{{ 'Students' | t }}</span>
@@ -132,7 +130,7 @@
     <div class="actions loading-edge loading-edge--below">
       <button class="cancel-button" type="button" mat-dialog-close>{{ 'Cancel' | t }}</button>
       <button class="create-button" type="button" [disabled]="createIsDisabled()" (click)="create()">
-        {{ (submitting() ? 'Creating…' : 'Create course') | t }}
+        <app-steady-label [alt]="submitting()" label="Create course" altLabel="Creating…" />
       </button>
       <app-loading-bar variant="edge" [loading]="submitting()" [message]="'Creating the course' | t" />
     </div>

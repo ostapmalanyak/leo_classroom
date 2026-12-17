@@ -18,6 +18,7 @@ import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
 import { MarkdownView } from '../../shared/markdown-view/markdown-view';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 /** What the student has to do next; only one of them is ever on screen. */
 type Step = 'archive' | 'accept' | 'clone' | 'push' | 'feedback';
@@ -29,7 +30,7 @@ type CloneProtocol = 'https' | 'ssh';
  */
 @Component({
   selector: 'app-assignment-detail',
-  imports: [MatButton, MatIcon, RouterLink, LoadingBar, DeadlineTimeline, GitLoginStep, MarkdownView, TranslatePipe],
+  imports: [SteadyLabel, MatButton, MatIcon, RouterLink, LoadingBar, DeadlineTimeline, GitLoginStep, MarkdownView, TranslatePipe],
   templateUrl: './assignment-detail.html',
   styleUrl: './assignment-detail.scss'
 })

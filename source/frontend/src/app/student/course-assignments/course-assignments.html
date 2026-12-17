@@ -140,7 +140,7 @@
                   <button type="button" class="btn btn--primary publish-action"
                           [disabled]="publishing() === assignment.id || deleting() === assignment.id"
                           (click)="publish(assignment.id)">
-                    {{ (publishing() === assignment.id ? 'Publishing…' : 'Publish now') | t }}
+                    <app-steady-label [alt]="publishing() === assignment.id" label="Publish now" altLabel="Publishing…" />
                   </button>
                   <button type="button" class="btn btn--icon" [matMenuTriggerFor]="hiddenMenu"
                           [attr.aria-label]="'More actions' | t">

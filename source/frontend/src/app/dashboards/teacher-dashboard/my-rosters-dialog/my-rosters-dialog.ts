@@ -7,6 +7,7 @@ import { LoadingBar } from '../../../shared/loading-bar/loading-bar';
 import { RosterOverview, RosterService } from '../../../../core/services/roster-service';
 import { SnackbarService } from '../../../../core/services/snackbar-service';
 import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../../shared/steady-label/steady-label';
 
 /**
  * The rosters of a teacher in a popup: the place where a class list is created and opened,
@@ -14,7 +15,7 @@ import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
  */
 @Component({
   selector: 'app-my-rosters-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatIcon, LoadingBar, TranslatePipe],
+  imports: [SteadyLabel, MatButtonModule, MatDialogModule, MatIcon, LoadingBar, TranslatePipe],
   templateUrl: './my-rosters-dialog.html',
   styleUrl: './my-rosters-dialog.scss'
 })

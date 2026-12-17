@@ -18,6 +18,7 @@ import { UserRole, UserService, UserSummary } from '../../../core/services/user-
 import { Person, PersonSearch } from '../../shared/person-search/person-search';
 import { translate } from '../../../core/services/language-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 export interface CreateCourseDialogData {
   readonly titleId: string;
@@ -25,7 +26,7 @@ export interface CreateCourseDialogData {
 
 @Component({
   selector: 'app-create-course-dialog',
-  imports: [
+  imports: [SteadyLabel, 
     MatButtonModule, MatDialogModule, MatIconModule, LoadingBar, MatSlideToggle,
     MatTooltipModule, PersonSearch, ReactiveFormsModule, TranslatePipe
   ],
