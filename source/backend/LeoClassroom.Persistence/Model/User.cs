@@ -39,6 +39,8 @@ public class User
     /// </summary>
     public string? GitSetupToken { get; set; }
 
+    public string? DefaultDeadlineTime { get; set; }
+
     /// <summary>
     ///     When set, this user's interface is deliberately broken
     /// </summary>
