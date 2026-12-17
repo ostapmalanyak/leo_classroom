@@ -50,6 +50,9 @@
 # Keycloak__ForgejoClientSecret, and a deployment that has only the scaffolded placeholder must still be
 # able to sign in. Both modes leave git over HTTPS, the REST API and SSH untouched.
 (forgejo_native) {
+	request_header -X-WEBAUTH-USER
+	request_header -X-WEBAUTH-EMAIL
+	request_header -X-WEBAUTH-FULLNAME
 	reverse_proxy forgejo:3000
 }
 

@@ -1193,18 +1193,41 @@ h2[mat-dialog-title] {
   }
 }
 
-// Material lifts a mat-icon into the leading slot of a menu row, so the tick lands before the
-// course icon. It is drawn on every row - empty when the course is not picked - so the names
-// of the menu keep one left edge.
-.course-menu__tick {
+// The one look of a multiple choice: every option where more than one can be picked carries
+// this box, empty or ticked, so it never reads as a single choice. Mark it
+// `.choice-box--on` from the template, or put it after a real checkbox and `:checked` fills it.
+// The tick is drawn, not a mat-icon, so menu and button icon rules cannot resize it.
+.choice-box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   width: 1.125rem;
   height: 1.125rem;
-  font-size: 1.125rem;
-  color: transparent;
+  border: 0.125rem solid var(--color-input-border);
+  border-radius: 0.3rem;
+  transition: background-color var(--transition), border-color var(--transition);
+
+  &::after {
+    content: "";
+    width: 0.3rem;
+    height: 0.6rem;
+    border: solid var(--color-on-accent);
+    border-width: 0 0.125rem 0.125rem 0;
+    transform: translateY(-0.0625rem) rotate(45deg);
+    visibility: hidden;
+  }
 }
 
-.course-menu__tick--on {
-  color: var(--color-accent);
+.choice-box--on,
+:checked ~ .choice-box {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+
+  &::after {
+    visibility: visible;
+  }
 }
 
 .course-menu__label {

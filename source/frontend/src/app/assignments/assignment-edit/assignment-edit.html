@@ -476,11 +476,7 @@
                            [attr.aria-checked]="alsoIn().includes(course.id)"
                            (click)="toggleAlsoIn(course.id)"
                            (keydown)="onShareKey($event, course.id)">
-                        <span class="share__box" aria-hidden="true">
-                          @if (alsoIn().includes(course.id)) {
-                            <mat-icon>check</mat-icon>
-                          }
-                        </span>
+                        <span class="choice-box" [class.choice-box--on]="alsoIn().includes(course.id)" aria-hidden="true"></span>
                         <app-course-icon [courseId]="course.id" [iconSeed]="course.iconSeed ?? null" />
                         <span class="share__text">
                           <span class="share__name">{{ course.title }}</span>
