@@ -12,7 +12,7 @@
     </button>
   </header>
 
-  <mat-dialog-content>
+  <mat-dialog-content data-scroll-hint>
     <div class="dialog-body">
       <section class="live" [attr.aria-label]="'Course preview' | t">
         <div class="live__image">
@@ -68,7 +68,7 @@
             </div>
           }
           @if (selectedRoster() === null && resultsOpen()) {
-            <div id="roster-results" class="results" role="listbox" [attr.aria-label]="'Roster results' | t">
+            <div id="roster-results" class="results" data-scroll-hint role="listbox" [attr.aria-label]="'Roster results' | t">
               @if (searchState() === 'loading') {
                 <div class="status">
                   <span>{{ 'Searching rosters…' | t }}</span>

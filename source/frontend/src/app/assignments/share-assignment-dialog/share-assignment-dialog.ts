@@ -18,7 +18,7 @@ export interface ShareAssignmentDialogData {
     <div class="share-dialog">
       <h2 mat-dialog-title>{{ 'Share to other courses' | t }}</h2>
 
-      <mat-dialog-content>
+      <mat-dialog-content data-scroll-hint>
         @if (data.courses.length === 0) {
           <p>{{ 'You have no other course to share this assignment with.' | t }}</p>
         } @else {

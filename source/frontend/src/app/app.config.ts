@@ -1,7 +1,9 @@
 import {
   ApplicationConfig,
   DEFAULT_CURRENCY_CODE,
+  inject,
   LOCALE_ID,
+  provideAppInitializer,
   provideZonelessChangeDetection
 } from '@angular/core';
 import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
@@ -22,6 +24,7 @@ import {
 import { routes } from './app.routes';
 import { backendOrigin, keycloakConfig } from '../core/auth/auth-config';
 import { loadingInterceptor } from '../core/services/loading-service';
+import { ScrollHints } from '../core/services/scroll-hints';
 
 registerLocaleData(localeDeAt, 'de-AT');
 
@@ -73,6 +76,7 @@ export function createAppConfig(): ApplicationConfig {
       provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
       provideHttpClient(withInterceptors([loadingInterceptor, includeBearerTokenInterceptor])),
       provideDateFnsAdapter(),
+      provideAppInitializer(() => inject(ScrollHints).start()),
       // The interface is English and there is no translation system, but the users are at an Austrian
       // school: dates, numbers and the euro amounts below read natively in de-AT. Change this one line to
       // 'en-US' to format the American way; nothing else depends on it.

@@ -6,7 +6,7 @@
     </button>
   </header>
 
-  <mat-dialog-content>
+  <mat-dialog-content data-scroll-hint>
     @if (data.courses.length === 0) {
       <p class="choose-dialog__empty">{{ 'You have no courses yet. Create one first, then add the assignment.' | t }}</p>
     } @else {

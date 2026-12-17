@@ -374,7 +374,7 @@
               @if (teachers().length === 0) {
                 <p class="empty">{{ 'No teachers listed.' | t }}</p>
               } @else {
-                <div class="participant-list">
+                <div class="participant-list" data-scroll-hint>
                   @for (teacher of teachers(); track teacher.id) {
                     <div class="participant-row">
                       <div class="participant-name">{{ teacher.firstName }} {{ teacher.lastName }}@if (teacher.isOwner) { ({{ 'Owner' | t }}) }</div>
@@ -454,7 +454,7 @@
               @if (students().length === 0) {
                 <p class="empty">{{ 'No students yet.' | t }}</p>
               } @else {
-                <div class="participant-list">
+                <div class="participant-list" data-scroll-hint>
                   @for (student of students(); track student.id) {
                     <div class="participant-row">
                       <span class="participant-avatar" aria-hidden="true">{{ initials(student.firstName, student.lastName) }}</span>

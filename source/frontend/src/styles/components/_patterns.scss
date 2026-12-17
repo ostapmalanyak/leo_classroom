@@ -1643,3 +1643,40 @@ app-markdown-view .markdown-body {
 .help:focus-within .help__tip {
   display: block;
 }
+
+// A box that scrolls fades out at the edge where more content waits (ScrollHints sets the classes on
+// every `data-scroll-hint` element), so a list cut off between two rows does not look complete. The mask
+// only paints: nothing moves.
+[data-scroll-hint] {
+  --scroll-hint-fade: 1.5rem;
+
+  // The faint bar of _reset.scss, but drawn by the page and so always there: with the standard properties set,
+  // Chrome and Safari use the system bar, which macOS hides until the list is scrolled. Without them they draw
+  // the ::-webkit-scrollbar one. Firefox has no such bar and keeps the thin standard one.
+  // !important: a list marked as scrolling shows its bar even where its own styles hide or restyle it.
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--color-input-border) transparent !important;
+  }
+}
+
+.scroll-hint--down {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-hint-fade)), transparent);
+}
+
+.scroll-hint--up {
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--scroll-hint-fade)), transparent);
+}
+
+.scroll-hint--up.scroll-hint--down {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--scroll-hint-fade),
+    #000 calc(100% - var(--scroll-hint-fade)),
+    transparent
+  );
+}

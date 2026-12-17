@@ -92,6 +92,8 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
 
 - HTTP services extend `BackendServiceBase` and expose one method per endpoint; they do not build URLs by
   hand elsewhere.
+- Every element that scrolls on its own carries `data-scroll-hint` (`core/services/scroll-hints.ts`): the edge
+  with more content behind it fades and its faint scrollbar is always shown, so a cut-off list never looks complete.
 - Responses are validated with **zod** (`core/util/zod-schemas.ts`) before they reach a component - the
   backend contract is checked at the boundary, not assumed.
 - Markdown is rendered through `core/util/markdown.ts`, which sanitises with DOMPurify. Never bind
