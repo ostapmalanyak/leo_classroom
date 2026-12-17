@@ -23,7 +23,7 @@ public interface ICourseService
     public ValueTask<IReadOnlyCollection<CourseOverview>> GetCourseOverviewsAsync();
 
     public ValueTask<OneOf<Success<Course>, NotFound, AlreadyExists, Forbidden>>
-        UpdateCourseAsync(long id, string title, bool isReadOnly, bool studentsRetainAccess);
+        UpdateCourseAsync(long id, string title, bool studentsRetainAccess);
 
     public ValueTask<OneOf<Success, NotFound, Forbidden>> DeleteCourseAsync(long id);
 
@@ -251,7 +251,7 @@ internal sealed class CourseService(IUnitOfWork uow, ICurrentUser currentUser, I
     }
 
     public async ValueTask<OneOf<Success<Course>, NotFound, ICourseService.AlreadyExists, Forbidden>>
-        UpdateCourseAsync(long id, string title, bool isReadOnly, bool studentsRetainAccess)
+        UpdateCourseAsync(long id, string title, bool studentsRetainAccess)
     {
         var course = await uow.CourseRepository.GetTrackedByIdAsync(id);
         if (course is null)
@@ -277,7 +277,6 @@ internal sealed class CourseService(IUnitOfWork uow, ICurrentUser currentUser, I
         }
 
         course.Title = title;
-        course.IsReadOnly = isReadOnly;
         course.StudentsRetainAccess = studentsRetainAccess;
         await uow.SaveChangesAsync();
         logger.LogInformation("Course {CourseId} updated", id);

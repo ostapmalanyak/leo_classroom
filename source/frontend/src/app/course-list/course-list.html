@@ -18,15 +18,6 @@
     <td mat-cell *matCellDef="let course">{{ course.memberCount }}</td>
   </ng-container>
 
-  <ng-container matColumnDef="flags">
-    <th mat-header-cell *matHeaderCellDef>{{ 'Read-only' | t }}</th>
-    <td mat-cell *matCellDef="let course">
-      @if (course.isReadOnly) {
-        <mat-icon>lock</mat-icon>
-      }
-    </td>
-  </ng-container>
-
   <ng-container matColumnDef="actions">
     <th mat-header-cell *matHeaderCellDef>{{ 'Actions' | t }}</th>
     <td mat-cell *matCellDef="let course">

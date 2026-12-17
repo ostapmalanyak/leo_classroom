@@ -8,7 +8,6 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
-import { MatIcon } from '@angular/material/icon';
 import { Course, CourseOverview, CourseService } from '../../core/services/course-service';
 import { CourseTeacherService } from '../../core/services/course-teacher-service';
 import { SnackbarService } from '../../core/services/snackbar-service';
@@ -30,7 +29,6 @@ import { SteadyLabel } from '../shared/steady-label/steady-label';
     MatSelect,
     MatOption,
     LoadingBar,
-    MatIcon,
     TranslatePipe
   ],
   templateUrl: './course-list.html',
@@ -44,7 +42,7 @@ export class CourseList implements OnInit {
   private readonly router = inject(Router);
   protected readonly session = inject(SessionService);
 
-  protected readonly displayedColumns: string[] = ['title', 'rosterName', 'memberCount', 'flags', 'actions'];
+  protected readonly displayedColumns: string[] = ['title', 'rosterName', 'memberCount', 'actions'];
   protected readonly courses: WritableSignal<CourseOverview[]> = signal([]);
   protected readonly manageableCourseIds: WritableSignal<ReadonlySet<number>> = signal(new Set());
   protected readonly loading: WritableSignal<boolean> = signal(false);

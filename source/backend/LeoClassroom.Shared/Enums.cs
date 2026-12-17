@@ -110,7 +110,6 @@ public enum AuditAction
     CourseTeacherRemoved = 7,
     AssignmentTeacherAdded = 8,
     AssignmentTeacherRemoved = 9,
-    CourseReadOnlyToggled = 10,
     UserSoftDeleted = 11,
     UserReactivated = 12,
     RejectedSoftDeletedLogin = 13,

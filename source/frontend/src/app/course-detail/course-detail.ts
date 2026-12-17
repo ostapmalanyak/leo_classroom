@@ -43,7 +43,6 @@ export class CourseDetail implements OnInit {
   protected readonly saving: WritableSignal<boolean> = signal(false);
 
   protected readonly title: WritableSignal<string> = signal('');
-  protected readonly isReadOnly: WritableSignal<boolean> = signal(false);
   protected readonly studentsRetainAccess: WritableSignal<boolean> = signal(true);
 
   public async ngOnInit(): Promise<void> {
@@ -66,7 +65,7 @@ export class CourseDetail implements OnInit {
     }
 
     this.saving.set(true);
-    const result = await this.courseService.updateCourse(current.id, this.title().trim(), this.isReadOnly(),
+    const result = await this.courseService.updateCourse(current.id, this.title().trim(),
                                                          this.studentsRetainAccess());
     this.saving.set(false);
 
@@ -109,7 +108,6 @@ export class CourseDetail implements OnInit {
   private applyCourse(course: Course): void {
     this.course.set(course);
     this.title.set(course.title);
-    this.isReadOnly.set(course.isReadOnly);
     this.studentsRetainAccess.set(course.studentsRetainAccess);
   }
 }

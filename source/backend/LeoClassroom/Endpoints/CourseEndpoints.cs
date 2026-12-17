@@ -240,7 +240,7 @@ public static class CourseEndpoints
 
         await transaction.BeginTransactionAsync();
         var result =
-            await service.UpdateCourseAsync(id, request.Title, request.IsReadOnly, request.StudentsRetainAccess);
+            await service.UpdateCourseAsync(id, request.Title, request.StudentsRetainAccess);
 
         return await result.Match(OnUpdatedAsync, OnNotFoundAsync, OnConflictAsync, OnForbiddenAsync);
 
@@ -318,7 +318,7 @@ public sealed record CourseCreateRequest(
         : RosterId!.Value;
 }
 
-public sealed record CourseUpdateRequest(string Title, bool IsReadOnly, bool StudentsRetainAccess)
+public sealed record CourseUpdateRequest(string Title, bool StudentsRetainAccess)
 {
     public sealed class Validator : AbstractValidator<CourseUpdateRequest>
     {
@@ -336,13 +336,12 @@ public sealed record CourseDto(
     string Title,
     long RosterId,
     long OwnerId,
-    bool IsReadOnly,
     bool StudentsRetainAccess,
     Instant CreatedAt,
     string? IconSeed)
 {
     public static CourseDto FromCourse(Course course) =>
-        new(course.Id, course.Title, course.RosterId, course.OwnerId, course.IsReadOnly, course.StudentsRetainAccess,
+        new(course.Id, course.Title, course.RosterId, course.OwnerId, course.StudentsRetainAccess,
             course.CreatedAt, course.IconSeed);
 }
 
