@@ -31,6 +31,13 @@
     text-decoration: none;
   }
 
+  #leo-crumb .leo-crumb__arrow {
+    color: var(--color-text-light-2);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
   #leo-crumb .leo-crumb__logo {
     display: block;
     flex: none;
@@ -205,6 +212,7 @@
   }
 </style>
 <a id="leo-crumb" href="/" target="_self" title="Back to Leo Classroom">
+  <span class="leo-crumb__arrow" aria-hidden="true">&lt;</span>
   <img id="leo-crumb-logo" class="leo-crumb__logo" alt="" aria-hidden="true">
   <span class="leo-crumb__label">Leo Classroom</span>
 </a>
