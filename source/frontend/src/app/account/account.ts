@@ -40,6 +40,8 @@ export class Account implements OnInit {
   protected readonly identity = this.session.identity;
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly resetting: WritableSignal<boolean> = signal(false);
+  protected readonly defaultDeadlineTime = signal('');
+  protected readonly savingDefaultDeadlineTime = signal(false);
 
   /** Only ever set from the response of a reset; never fetched, because the backend does not keep it. */
   protected readonly issued: WritableSignal<IssuedGitCredential | null> = signal(null);
@@ -66,6 +68,7 @@ export class Account implements OnInit {
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
   protected readonly canViewLdapStatus = computed(() =>
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
+  protected readonly canSetDefaultDeadlineTime = this.canViewLdapStatus;
   protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
 
   protected readonly ldapStatus = signal<LdapSyncStatus | null>(null);
@@ -190,11 +193,13 @@ export class Account implements OnInit {
 
   public async ngOnInit(): Promise<void> {
     this.loading.set(true);
+    let loadedMe: Me | null = null;
     try {
-      await this.meService.load();
+      loadedMe = await this.meService.load();
     } finally {
       this.loading.set(false);
     }
+    this.defaultDeadlineTime.set(loadedMe?.defaultDeadlineTime ?? '');
 
     // first visit after provisioning: issue the credential straight away so the student leaves this page
     // with something that works, rather than wondering why cloning asks for a password they never had
@@ -217,6 +222,18 @@ export class Account implements OnInit {
 
     if (this.canPrank()) {
       await this.loadTargets();
+    }
+  }
+
+  protected async saveDefaultDeadlineTime(): Promise<void> {
+    this.savingDefaultDeadlineTime.set(true);
+    try {
+      await this.meService.setDefaultDeadlineTime(this.defaultDeadlineTime() || null);
+      this.snackbar.show('Default deadline time saved');
+    } catch {
+      this.snackbar.show('Could not save the default deadline time');
+    } finally {
+      this.savingDefaultDeadlineTime.set(false);
     }
   }
 

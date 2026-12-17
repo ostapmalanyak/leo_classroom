@@ -3,3 +3,31 @@
 :host {
   @include mixins.component-host;
 }
+
+.default-deadline {
+  align-items: end;
+  border-top: 0.0625rem solid var(--color-border);
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+}
+
+.default-deadline__control {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+@media (width <= 36rem) {
+  .default-deadline {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .default-deadline__control {
+    justify-content: space-between;
+  }
+}

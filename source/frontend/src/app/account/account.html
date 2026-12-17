@@ -31,7 +31,8 @@
       <p>{{ 'Who you are here, and how to authenticate Git with Forgejo.' | t }}</p>
     </header>
 
-    <app-loading-bar [loading]="loading()" [label]="'Loading your account' | t" />
+    <app-loading-bar [loading]="loading() || savingDefaultDeadlineTime()"
+                     [label]="savingDefaultDeadlineTime() ? ('Saving your default deadline time' | t) : ('Loading your account' | t)" />
 
     <section id="profile" class="settings__panel">
       <header class="settings__panel-head">
@@ -67,6 +68,24 @@
           </dd>
         </div>
       </dl>
+
+      @if (canSetDefaultDeadlineTime()) {
+        <div class="default-deadline">
+          <div class="row__text">
+            <label class="row__label" for="default-deadline-time">{{ 'Default deadline time' | t }}</label>
+            <span class="row__hint">{{ 'Used when you create a new assignment with a deadline.' | t }}</span>
+          </div>
+          <div class="default-deadline__control">
+            <input id="default-deadline-time" class="input" type="time"
+                   [value]="defaultDeadlineTime()"
+                   (input)="defaultDeadlineTime.set($any($event.target).value)">
+            <button class="btn btn--secondary" type="button" (click)="saveDefaultDeadlineTime()"
+                    [disabled]="savingDefaultDeadlineTime()">
+              {{ (savingDefaultDeadlineTime() ? 'Saving…' : 'Save') | t }}
+            </button>
+          </div>
+        </div>
+      }
     </section>
 
     <section id="appearance" class="settings__panel">
