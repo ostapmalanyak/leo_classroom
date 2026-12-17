@@ -947,7 +947,7 @@ export class AssignmentEdit implements OnInit {
       this.loading.set(true);
       const courses = await this.courses.getCourses();
       this.otherCourses.set(
-        (courses ?? []).filter(course => course.id !== Number(this.courseId()) && !course.isReadOnly));
+        (courses ?? []).filter(course => course.id !== Number(this.courseId())));
       this.loading.set(false);
       afterNextRender(() => this.titleRef()?.nativeElement.focus(), { injector: this.injector });
 

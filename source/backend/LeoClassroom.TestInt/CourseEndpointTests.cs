@@ -131,7 +131,6 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
 
         created.Title.Should().Be("Algorithms");
         created.RosterId.Should().Be(_rosterId);
-        created.IsReadOnly.Should().BeTrue();
         created.IconSeed.Should().NotBeNull();
         created.IconSeed!.Should().MatchRegex("^[A-Za-z0-9-]{8,64}$");
     }
@@ -517,14 +516,13 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
     {
         var created = await CreateCourseAsOwnerAsync();
 
-        var update = new CourseUpdateRequest("Algorithms II", IsReadOnly: true, StudentsRetainAccess: false);
+        var update = new CourseUpdateRequest("Algorithms II", StudentsRetainAccess: false);
         var response = await ApiClient.PutAsJsonAsync($"api/courses/{created.Id}", update, JsonOptions,
                                                       TestCancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var updated = await response.Content.ReadFromJsonAsync<CourseDto>(JsonOptions, TestCancellationToken);
         updated!.Title.Should().Be("Algorithms II");
-        updated.IsReadOnly.Should().BeTrue();
     }
 
     [Fact]
@@ -533,7 +531,7 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
         var created = await CreateCourseAsOwnerAsync();
 
         AuthenticateAsTeacher(OtherTeacherIf);
-        var update = new CourseUpdateRequest("Hijacked", IsReadOnly: false, StudentsRetainAccess: true);
+        var update = new CourseUpdateRequest("Hijacked", StudentsRetainAccess: true);
         var response = await ApiClient.PutAsJsonAsync($"api/courses/{created.Id}", update, JsonOptions,
                                                       TestCancellationToken);
 
@@ -546,7 +544,7 @@ public sealed class CourseEndpointTests(WebApiTestFixture fixture) : WebApiTestB
         var created = await CreateCourseAsOwnerAsync();
 
         AuthenticateAsAdmin(AdminIf);
-        var update = new CourseUpdateRequest("Admin Edit", IsReadOnly: false, StudentsRetainAccess: true);
+        var update = new CourseUpdateRequest("Admin Edit", StudentsRetainAccess: true);
         var response = await ApiClient.PutAsJsonAsync($"api/courses/{created.Id}", update, JsonOptions,
                                                       TestCancellationToken);
 

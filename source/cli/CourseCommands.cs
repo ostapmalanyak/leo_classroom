@@ -9,8 +9,8 @@ public static class CourseCommands
         new("course ls", "", "Your courses", ListAsync),
         new("course show", "<course>", "A course with its teachers and students", ShowAsync),
         new("course new", "[--title <text>] [--roster <roster>]", "Create a course for a roster", CreateAsync),
-        new("course edit", "<course> [--title <text>] [--read-only <yes|no>] [--students-keep-access <yes|no>]",
-            "Rename a course, or make it read-only", EditAsync),
+        new("course edit", "<course> [--title <text>] [--students-keep-access <yes|no>]",
+            "Rename a course, or let students keep access", EditAsync),
         new("course rm", "<course> [--yes]", "Delete a course with its assignments and repositories",
             DeleteAsync),
         new("course add", "<course> <student>", "Add a student by name or number", AddStudentAsync),
@@ -20,11 +20,10 @@ public static class CourseCommands
     ];
 
     private static async Task ListAsync(BackendClient api, Args args) =>
-        Ui.Table(["ID", "Title", "Roster", "Students", "Read-only"],
+        Ui.Table(["ID", "Title", "Roster", "Students"],
                  (await api.ListAsync("/api/courses")).Select(course => new[]
                  {
-                     course.Id(), course.Text("title"), course.Text("rosterName"), course.Text("memberCount"),
-                     course.YesNo("isReadOnly")
+                     course.Id(), course.Text("title"), course.Text("rosterName"), course.Text("memberCount")
                  }));
 
     private static async Task ShowAsync(BackendClient api, Args args)
@@ -34,7 +33,6 @@ public static class CourseCommands
         IReadOnlyList<JsonNode> students = await StudentsAsync(api, course);
 
         Lookup.Show(("ID", course.Id()), ("Title", course.Text("title")), ("Roster", course.Text("rosterName")),
-                    ("Read-only", course.YesNo("isReadOnly")),
                     ("Students keep access", course.YesNo("studentsRetainAccess")),
                     ("Owner", teachers["owner"] is { } owner ? Lookup.DescribePerson(owner) : null),
                     ("Other teachers", string.Join(", ", CoTeachers(teachers).Select(Lookup.DescribePerson))));
@@ -67,7 +65,6 @@ public static class CourseCommands
         await api.SendAsync(HttpMethod.Put, $"/api/courses/{picked.Id()}", new JsonObject
         {
             ["title"] = title ?? picked.Text("title"),
-            ["isReadOnly"] = args.YesNo("--read-only") ?? picked.Is("isReadOnly"),
             ["studentsRetainAccess"] = args.YesNo("--students-keep-access") ?? picked.Is("studentsRetainAccess")
         });
         Ui.Done("Saved.");

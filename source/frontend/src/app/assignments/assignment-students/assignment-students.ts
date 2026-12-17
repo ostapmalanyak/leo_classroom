@@ -251,7 +251,7 @@ export class AssignmentStudents implements OnInit {
     const picked: number[] | undefined = await firstValueFrom(this.dialog.open(ShareAssignmentDialog, {
       data: {
         title: assignment.title,
-        courses: courses.filter(course => course.id !== assignment.courseId && !course.isReadOnly)
+        courses: courses.filter(course => course.id !== assignment.courseId)
       },
       width: '32rem'
     }).afterClosed());

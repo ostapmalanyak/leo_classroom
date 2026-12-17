@@ -90,7 +90,7 @@ internal sealed class CourseRepository(DbSet<Course> courses) : ICourseRepositor
     {
         List<CourseOverview> overviews = await query.OrderBy(c => c.Title)
                                                     .Select(c => new CourseOverview(c.Id, c.Title, c.IconSeed, c.RosterId,
-                                                                c.Roster.Name, c.Members.Count, c.IsReadOnly,
+                                                                c.Roster.Name, c.Members.Count,
                                                                 c.StudentsRetainAccess))
                                                     .ToListAsync();
 

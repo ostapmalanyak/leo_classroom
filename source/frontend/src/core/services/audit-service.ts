@@ -49,7 +49,6 @@ export enum AuditAction {
   CourseTeacherRemoved = 'CourseTeacherRemoved',
   AssignmentTeacherAdded = 'AssignmentTeacherAdded',
   AssignmentTeacherRemoved = 'AssignmentTeacherRemoved',
-  CourseReadOnlyToggled = 'CourseReadOnlyToggled',
   UserSoftDeleted = 'UserSoftDeleted',
   UserReactivated = 'UserReactivated',
   RejectedSoftDeletedLogin = 'RejectedSoftDeletedLogin',

@@ -278,9 +278,6 @@ namespace LeoClassroom.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.Property<bool>("IsReadOnly")
-                        .HasColumnType("boolean");
-
                     b.Property<long>("OwnerId")
                         .HasColumnType("bigint");
 
