@@ -76,11 +76,51 @@ internal sealed class RepoProvisioningService(
             await forgejo.CreateOrgRepoAsync(org, repoName, autoInit: false, isPrivate: true);
 
         return await created.Match<ValueTask<OneOf<ForgejoRepo, NotFound, ForgejoError>>>(
-            repo => SeedArchiveStarterTemplateAsync(repo.Value, archivePath),
+            repo => SeedAndShareArchiveStarterAsync(courseId, repo.Value, archivePath),
             alreadyExists => ValueTask.FromResult<OneOf<ForgejoRepo, NotFound, ForgejoError>>(
                 new ForgejoError((int) HttpStatusCode.Conflict,
                                 $"starter repository {org}/{repoName} already exists")),
             error => ValueTask.FromResult<OneOf<ForgejoRepo, NotFound, ForgejoError>>(error));
+    }
+
+    private async ValueTask<OneOf<ForgejoRepo, NotFound, ForgejoError>> SeedAndShareArchiveStarterAsync(
+        long courseId, ForgejoRepo repo, string archivePath)
+    {
+        OneOf<ForgejoRepo, NotFound, ForgejoError> seeded = await SeedArchiveStarterTemplateAsync(repo, archivePath);
+
+        return await seeded.Match<ValueTask<OneOf<ForgejoRepo, NotFound, ForgejoError>>>(
+            async ready =>
+            {
+                await GrantCourseTeachersAsync(courseId, ready);
+
+                return ready;
+            },
+            notFound => ValueTask.FromResult<OneOf<ForgejoRepo, NotFound, ForgejoError>>(notFound),
+            error => ValueTask.FromResult<OneOf<ForgejoRepo, NotFound, ForgejoError>>(error));
+    }
+
+    /// <summary>
+    ///     The teachers team sees no repository of the organisation by itself, so the course's teachers get the
+    ///     starter as collaborators. A failure is only logged: the reconciliation sweep grants it again.
+    /// </summary>
+    private async ValueTask GrantCourseTeachersAsync(long courseId, ForgejoRepo starter)
+    {
+        Course? course = await uow.CourseRepository.GetWithTeachersAsync(courseId);
+        string[] ownerAndName = starter.FullName.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (course is null || ownerAndName.Length != 2)
+        {
+            return;
+        }
+
+        string[] teacherIds = [course.Owner.StudentId, .. course.CoTeachers.Select(t => t.StudentId)];
+        foreach (string teacherId in teacherIds)
+        {
+            OneOf<Success, ForgejoError> granted = await forgejo.SetCollaboratorAsync(
+                ownerAndName[0], ownerAndName[1], teacherId, CollaboratorPermission.Write);
+            granted.Switch(
+                success => { },
+                error => ReconciliationService.LogGrantFailure(logger, teacherId, starter.FullName, error));
+        }
     }
 
     private async ValueTask<OneOf<ForgejoRepo, NotFound, ForgejoError>> SeedArchiveStarterTemplateAsync(

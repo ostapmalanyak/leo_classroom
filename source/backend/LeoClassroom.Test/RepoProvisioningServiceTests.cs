@@ -121,6 +121,15 @@ public sealed class RepoProvisioningServiceTests
             git.SeedRepositoryFromDirectoryAsync(template.CloneUrl, Arg.Any<string>(), Arg.Any<CancellationToken>())
                .Returns(new ValueTask<OneOf<Success, GitError>>(new Success()));
 
+            courses.GetWithTeachersAsync(courseId).Returns(new ValueTask<Course?>(new Course
+            {
+                Id = courseId,
+                Title = "Course",
+                Owner = new User { StudentId = "teacher", FirstName = "Teach", LastName = "Er" },
+                CoTeachers = [new User { StudentId = "co-teacher", FirstName = "Co", LastName = "Teacher" }]
+            }));
+            forgejo.SetCollaboratorAsync(org, "starter", Arg.Any<string>(), CollaboratorPermission.Write)
+                   .Returns(new ValueTask<OneOf<Success, ForgejoError>>(new Success()));
             RepoProvisioningService service = CreateService(forgejo, uow, git: git, archiveExtractor: extractor);
 
             var result = await service.CreateArchiveStarterAsync(courseId, "Archive exercise", archivePath);
@@ -131,6 +140,8 @@ public sealed class RepoProvisioningServiceTests
                 false, true);
             await git.Received(1).SeedRepositoryFromDirectoryAsync(
                 template.CloneUrl, Arg.Any<string>(), Arg.Any<CancellationToken>());
+            await forgejo.Received(1).SetCollaboratorAsync(org, "starter", "teacher", CollaboratorPermission.Write);
+            await forgejo.Received(1).SetCollaboratorAsync(org, "starter", "co-teacher", CollaboratorPermission.Write);
         }
         finally
         {

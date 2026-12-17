@@ -14,6 +14,7 @@ public interface IAssignmentRepository
     public ValueTask<Assignment?> GetWithAcceptancesAsync(long id);
     public ValueTask<IReadOnlyCollection<Assignment>> GetByCourseIdAsync(long courseId);
     public ValueTask<Assignment?> GetReconciliationDataAsync(long id);
+    public ValueTask<IReadOnlyCollection<Assignment>> GetWithArchiveStarterAsync();
     public ValueTask<bool> ExistsWithSlugInCourseAsync(string slug, long courseId);
     public ValueTask<bool> DeleteByIdAsync(long id);
     public ValueTask<IReadOnlyCollection<long>> GetIdsWithHardDeadlineAsync();
@@ -90,6 +91,20 @@ internal sealed class AssignmentRepository(DbSet<Assignment> assignments) : IAss
                          .Include(a => a.Course).ThenInclude(c => c.CoTeachers)
                          .Include(a => a.Acceptances).ThenInclude(ac => ac.Student)
                          .FirstOrDefaultAsync(a => a.Id == id);
+
+    public async ValueTask<IReadOnlyCollection<Assignment>> GetWithArchiveStarterAsync()
+    {
+        List<Assignment> found = await assignments.AsNoTracking()
+                                                  .AsSplitQuery()
+                                                  .Include(a => a.Owner)
+                                                  .Include(a => a.CoTeachers)
+                                                  .Include(a => a.Course).ThenInclude(c => c.Owner)
+                                                  .Include(a => a.Course).ThenInclude(c => c.CoTeachers)
+                                                  .Where(a => a.StarterTemplateRepoUrl != null)
+                                                  .ToListAsync();
+
+        return found.AsReadOnly();
+    }
 
     public async ValueTask<bool> ExistsWithSlugInCourseAsync(string slug, long courseId) =>
         await assignments.AsNoTracking().AnyAsync(a => a.CourseId == courseId && a.Slug == slug);

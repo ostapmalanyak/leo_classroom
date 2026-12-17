@@ -2,8 +2,10 @@ using LeoClassroom.Services.Forgejo;
 using LeoClassroom.Persistence.Model;
 using LeoClassroom.Persistence.Repositories;
 using LeoClassroom.Persistence.Util;
+using LeoClassroom.Services.Util;
 using LeoClassroom.Shared;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using OneOf;
 using OneOf.Types;
@@ -44,7 +46,15 @@ public sealed class ReconciliationServiceTests
 
         _assignmentRepo.GetReconciliationDataAsync(AssignmentId).Returns(_ => new ValueTask<Assignment?>(BuildAssignment()));
 
-        _sut = new ReconciliationService(uow, _forgejo, clock, Substitute.For<ILogger<ReconciliationService>>());
+        var forgejoSettings = Options.Create(new ForgejoSettings
+        {
+            BaseUrl = "http://forgejo.test",
+            AdminToken = "token",
+            WebhookSecret = "secret",
+            WebhookTargetUrl = "http://api.test"
+        });
+        _sut = new ReconciliationService(uow, _forgejo, clock, forgejoSettings,
+                                         Substitute.For<ILogger<ReconciliationService>>());
     }
 
     private static Assignment BuildAssignment() => new()
@@ -146,6 +156,74 @@ public sealed class ReconciliationServiceTests
         OneOf<Success, NotFound, ForgejoError> result = await _sut.ReconcileAsync(AssignmentId);
 
         result.ShouldBe<Success>();
+        await _forgejo.DidNotReceive().GetCollaboratorPermissionAsync(
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    private const string StarterName = "starter-a1";
+    private const string CoTeacherIf = "IF_C";
+
+    private static Assignment WithArchiveStarter(Assignment assignment)
+    {
+        assignment.StarterSourceKind = StarterSourceKind.CopyRepo;
+        assignment.StarterTemplateRepoUrl = $"http://forgejo.test/{Org}/{StarterName}.git";
+        assignment.CoTeachers = [new User { StudentId = CoTeacherIf, FirstName = "C", LastName = "C", Role = Role.Teacher }];
+
+        return assignment;
+    }
+
+    private void ArrangeStarterPermission(string teacherIf, OneOf<CollaboratorPermission, NotFound, ForgejoError> actual)
+    {
+        _forgejo.GetCollaboratorPermissionAsync(Org, StarterName, teacherIf)
+                .Returns(new ValueTask<OneOf<CollaboratorPermission, NotFound, ForgejoError>>(actual));
+    }
+
+    [Fact]
+    public async Task ArchiveStarter_TeachersWithoutAccess_GetWrite()
+    {
+        _assignmentRepo.GetReconciliationDataAsync(AssignmentId)
+                       .Returns(new ValueTask<Assignment?>(WithArchiveStarter(BuildAssignment())));
+        ArrangeActual(teacherIsMember: true, studentActual: CollaboratorPermission.Write);
+        ArrangeStarterPermission(TeacherIf, new NotFound());
+        ArrangeStarterPermission(CoTeacherIf, CollaboratorPermission.None);
+        _forgejo.GetCollaboratorPermissionAsync(Org, RepoName, CoTeacherIf)
+                .Returns(new ValueTask<OneOf<CollaboratorPermission, NotFound, ForgejoError>>(
+                    CollaboratorPermission.Write));
+
+        OneOf<Success, NotFound, ForgejoError> result = await _sut.ReconcileAsync(AssignmentId);
+
+        result.ShouldBe<Success>();
+        await _forgejo.Received(1).SetCollaboratorAsync(Org, StarterName, TeacherIf, CollaboratorPermission.Write);
+        await _forgejo.Received(1).SetCollaboratorAsync(Org, StarterName, CoTeacherIf, CollaboratorPermission.Write);
+    }
+
+    [Fact]
+    public async Task GrantArchiveStarterAccess_AddsMissingAccessAndNeverLowersIt()
+    {
+        _assignmentRepo.GetWithArchiveStarterAsync()
+                       .Returns(new ValueTask<IReadOnlyCollection<Assignment>>(
+                           [WithArchiveStarter(BuildAssignment())]));
+        ArrangeStarterPermission(TeacherIf, CollaboratorPermission.Admin);
+        ArrangeStarterPermission(CoTeacherIf, CollaboratorPermission.Read);
+
+        await _sut.GrantArchiveStarterAccessAsync();
+
+        await _forgejo.Received(1).SetCollaboratorAsync(Org, StarterName, CoTeacherIf, CollaboratorPermission.Write);
+        await _forgejo.DidNotReceive().SetCollaboratorAsync(Org, StarterName, TeacherIf,
+                                                            Arg.Any<CollaboratorPermission>());
+        await _forgejo.DidNotReceive().AddTeamMemberAsync(Arg.Any<long>(), Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task GrantArchiveStarterAccess_StarterOnAnotherHost_IsLeftAlone()
+    {
+        Assignment assignment = WithArchiveStarter(BuildAssignment());
+        assignment.StarterTemplateRepoUrl = $"https://elsewhere.example/{Org}/{StarterName}.git";
+        _assignmentRepo.GetWithArchiveStarterAsync()
+                       .Returns(new ValueTask<IReadOnlyCollection<Assignment>>([assignment]));
+
+        await _sut.GrantArchiveStarterAccessAsync();
+
         await _forgejo.DidNotReceive().GetCollaboratorPermissionAsync(
             Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
     }
