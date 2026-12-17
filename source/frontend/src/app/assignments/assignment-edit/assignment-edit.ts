@@ -1206,17 +1206,22 @@ export class AssignmentEdit implements OnInit {
   protected readonly effectiveSnapshot = computed<DownloadSnapshotMode>(() =>
     this.hasDeadline() ? this.snapshotMode() : DownloadSnapshotMode.Head);
 
+  /** Opens the step of the field an issue is about and puts the cursor in it. */
+  protected goToIssue(issue: Issue): void {
+    this.step.set(issue.field === 'title' ? 0 : issue.field === 'url' || issue.field === 'archive' ? 1 : 2);
+    setTimeout(() => {
+      // Before a ZIP is chosen there is no confirm box yet: the drop field is where it goes.
+      const element = document.getElementById(`field-${issue.field}`) ?? document.getElementById('field-url');
+      element?.scrollIntoView({ block: 'center' });
+      element?.focus();
+    });
+  }
+
   /** The save button is always enabled; it points at the first thing that is wrong. */
   protected async handleSaveClicked(): Promise<void> {
     const issues = this.issues();
     if (issues.length > 0) {
-      const first = issues[0];
-      this.step.set(first.field === 'title' ? 0 : first.field === 'url' || first.field === 'archive' ? 1 : 2);
-      setTimeout(() => {
-        const element = document.getElementById(`field-${first.field}`);
-        element?.scrollIntoView({ block: 'center' });
-        element?.focus();
-      });
+      this.goToIssue(issues[0]);
 
       return;
     }
