@@ -5,6 +5,7 @@ using LeoClassroom.Auth;
 using LeoClassroom.Persistence.Model;
 using LeoClassroom.Persistence.Util;
 using LeoClassroom.Services;
+using LeoClassroom.Services.Forgejo;
 using LeoClassroom.Shared;
 using LeoClassroom.Util;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -231,7 +232,7 @@ public static class CourseEndpoints
 
     private static async ValueTask<UpdateResult> UpdateCourseAsync(
         [FromRoute] long id, [FromBody] CourseUpdateRequest request, [FromServices] ICourseService service,
-        [FromServices] ITransactionProvider transaction)
+        [FromServices] ITransactionProvider transaction, [FromServices] ICourseOrgRenamer renamer)
     {
         if (new CourseUpdateRequest.Validator().Check(request) is { } validationProblem)
         {
@@ -247,6 +248,8 @@ public static class CourseEndpoints
         async ValueTask<UpdateResult> OnUpdatedAsync(ServiceSuccess success)
         {
             await transaction.CommitAsync();
+            // after the commit, so that a Forgejo that is down cannot undo the new title; the job tries again later
+            await renamer.SyncAsync(success.Value.Id);
 
             return TypedResults.Ok(CourseDto.FromCourse(success.Value));
         }

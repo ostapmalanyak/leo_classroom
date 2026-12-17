@@ -15,6 +15,7 @@ public interface IForgejoClient
 {
     public ValueTask<OneOf<ForgejoOrg, NotFound, ForgejoError>> GetOrgAsync(string org);
     public ValueTask<OneOf<Success, ForgejoError>> EnsureOrgAsync(string org);
+    public ValueTask<OneOf<Success, ForgejoError>> RenameOrgAsync(string org, string newName);
     public ValueTask<OneOf<Success, ForgejoError>> DeleteOrgAsync(string org);
 
     public ValueTask<OneOf<ForgejoTeam, NotFound, ForgejoError>> GetTeamAsync(string org, string teamName);
@@ -119,6 +120,14 @@ internal sealed class ForgejoClient(
             found => ValueTask.FromResult<OneOf<Success, ForgejoError>>(new Success()),
             notFound => CreateOrgAsync(org),
             error => ValueTask.FromResult<OneOf<Success, ForgejoError>>(error));
+    }
+
+    public async ValueTask<OneOf<Success, ForgejoError>> RenameOrgAsync(string org, string newName)
+    {
+        HttpResponseMessage response =
+            await http.PostAsJsonAsync($"api/v1/orgs/{Escape(org)}/rename", new RenameOrgBody(newName));
+
+        return response.IsSuccessStatusCode ? new Success() : await ErrorAsync(response, "rename organisation");
     }
 
     private async ValueTask<OneOf<Success, ForgejoError>> CreateOrgAsync(string org)

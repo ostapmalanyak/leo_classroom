@@ -80,6 +80,9 @@ public sealed record ForgejoPrBranch(
 internal sealed record CreateOrgBody(
     [property: JsonPropertyName("username")] string Username);
 
+internal sealed record RenameOrgBody(
+    [property: JsonPropertyName("new_name")] string NewName);
+
 internal sealed record CreateTeamBody(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("permission")] string Permission,

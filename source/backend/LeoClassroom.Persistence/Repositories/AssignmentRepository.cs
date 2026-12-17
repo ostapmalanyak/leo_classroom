@@ -21,6 +21,7 @@ public interface IAssignmentRepository
     public ValueTask<IReadOnlyCollection<StudentSubmission>?> GetStudentSubmissionsAsync(long id);
     public ValueTask<IReadOnlyCollection<long>> GetDueForAutoDeleteAsync(Instant now);
     public ValueTask<IReadOnlyCollection<long>> GetDueForPublishAsync(Instant now);
+    public ValueTask<IReadOnlyCollection<Assignment>> GetTrackedWithStarterUrlContainingAsync(string fragment);
     public ValueTask<IReadOnlyCollection<AssignedAssignment>> GetAssignedToStudentAsync(long studentId, Instant now);
     public ValueTask<bool> IsStudentAssignedAsync(long assignmentId, long studentId, Instant now);
     public ValueTask<IReadOnlyCollection<CalendarAssignment>> GetCalendarForStudentAsync(long studentId, Instant now);
@@ -193,6 +194,18 @@ internal sealed class AssignmentRepository(DbSet<Assignment> assignments) : IAss
                                           .ToListAsync();
 
         return ids.AsReadOnly();
+    }
+
+    public async ValueTask<IReadOnlyCollection<Assignment>> GetTrackedWithStarterUrlContainingAsync(string fragment)
+    {
+        string lower = fragment.ToLowerInvariant();
+        List<Assignment> found = await assignments
+                                       .Where(a => (a.StarterRepoUrl != null && a.StarterRepoUrl.ToLower().Contains(lower))
+                                                   || (a.StarterTemplateRepoUrl != null
+                                                       && a.StarterTemplateRepoUrl.ToLower().Contains(lower)))
+                                       .ToListAsync();
+
+        return found.AsReadOnly();
     }
 
     public async ValueTask<IReadOnlyCollection<long>> GetDueForPublishAsync(Instant now)
