@@ -5,6 +5,48 @@ file in its "What's new" dialog, and the version at the top is the version the a
 see the Everyone and Students groups. The rules for adding to it are in `AGENTS.md`, section "Version and
 changelog".
 
+## [1.6.0] - 2026-12-17
+
+### Everyone
+
+#### Added
+- Light mode.
+- German language. Switch it in the footer.
+- Get back to LEO Classroom from Forgejo.
+
+#### Changed
+- Dates are shown in the app's language.
+- Revised git login setup, with steps for Linux, macOS and Windows.
+- Revised calendar.
+- Small UI improvements.
+
+#### Fixed
+- Buttons and messages no longer shift the page, also when you switch language.
+- People without a name show their username instead of a blank.
+- The git login step stays closed once you dismiss it.
+
+### Teachers
+
+#### Added
+- Give each course its own dates when sharing a new assignment.
+- See each issue to fix in the assignment editor, and jump to it.
+- Sort submissions by whether and how much students committed.
+
+#### Changed
+- Renaming a course also renames its Forgejo organisation.
+
+#### Fixed
+- You can edit starter repositories made from a ZIP.
+
+#### Removed
+- Read-only courses.
+- Reminder to set a default deadline time.
+
+### Students
+
+#### Changed
+- Dashboard counts leave out old assignments.
+
 ## [1.5.0] - 2026-12-17
 
 ### Everyone
