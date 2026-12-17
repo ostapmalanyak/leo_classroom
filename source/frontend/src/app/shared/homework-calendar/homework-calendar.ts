@@ -3,6 +3,7 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 import { LocalDate, ZoneId } from '@js-joda/core';
 import { CalendarEntry, AssignmentService } from '../../../core/services/assignment-service';
+import { CourseService } from '../../../core/services/course-service';
 import { SessionService } from '../../../core/auth/session-service';
 import { Role } from '../../../core/auth/roles';
 import { LoadingBar } from '../loading-bar/loading-bar';
@@ -21,10 +22,12 @@ interface CalendarDay {
 })
 export class HomeworkCalendar implements OnInit {
   private readonly service = inject(AssignmentService);
+  private readonly courseService = inject(CourseService);
   private readonly session = inject(SessionService);
   public readonly compact = input(false);
   protected readonly loading: WritableSignal<boolean> = signal(true);
   protected readonly entries: WritableSignal<CalendarEntry[]> = signal([]);
+  private readonly allCourses: WritableSignal<{ id: number; title: string }[]> = signal([]);
   protected readonly courseFilter: WritableSignal<number | 'all'> = signal('all');
   protected readonly selectedDate: WritableSignal<LocalDate | null> = signal(null);
 
@@ -50,6 +53,9 @@ export class HomeworkCalendar implements OnInit {
 
   protected readonly courses = computed(() => {
     const found = new Map<number, string>();
+    for (const course of this.allCourses()) {
+      found.set(course.id, course.title);
+    }
     for (const entry of this.entries()) {
       found.set(entry.courseId, entry.courseTitle);
     }
@@ -105,8 +111,12 @@ export class HomeworkCalendar implements OnInit {
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
 
   public async ngOnInit(): Promise<void> {
-    const entries = await this.service.getCalendar();
+    const [entries, courses] = await Promise.all([
+      this.service.getCalendar(),
+      this.courseService.getCourses()
+    ]);
     this.entries.set(entries ?? []);
+    this.allCourses.set((courses ?? []).map(course => ({ id: course.id, title: course.title })));
     this.loading.set(false);
   }
 
