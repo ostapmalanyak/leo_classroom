@@ -38,14 +38,12 @@
         <mat-menu #courseMenu="matMenu" class="course-menu">
           <button mat-menu-item type="button" (click)="setCourseFilter('all')">
             <span class="calendar-course-option">
-              <mat-icon class="calendar-course-option__check" aria-hidden="true">{{ courseFilter() === 'all' ? 'check' : '' }}</mat-icon>
               <span>All courses</span>
             </span>
           </button>
           @for (course of courses(); track course.id) {
             <button mat-menu-item type="button" (click)="setCourseFilter(course.id.toString())">
               <span class="calendar-course-option">
-                <mat-icon class="calendar-course-option__check" aria-hidden="true">{{ courseFilter() === course.id ? 'check' : '' }}</mat-icon>
                 <app-course-icon size="sm" [courseId]="course.id" [iconSeed]="course.iconSeed" [name]="course.title" />
                 <span class="calendar-course-option__label">{{ course.title }}</span>
               </span>

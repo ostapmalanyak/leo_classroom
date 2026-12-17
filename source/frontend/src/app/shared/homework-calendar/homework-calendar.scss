@@ -243,13 +243,6 @@
   display: inline-flex;
   gap: var(--space-3);
 
-  &__check {
-    color: var(--color-accent);
-    font-size: 1.125rem;
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
   &__label {
     overflow: hidden;
     text-overflow: ellipsis;
