@@ -20,6 +20,9 @@
              [class.is-active]="entry.route === '/' && url().startsWith('/home')"
              [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label | t }}</a>
         }
+        <span class="navbar__ink" aria-hidden="true" [class.navbar__ink--slides]="inkSlides()"
+              [style.opacity]="ink() === null ? 0 : 1" [style.width.px]="ink()?.width ?? 0"
+              [style.transform]="'translateX(' + (ink()?.left ?? 0) + 'px)'"></span>
       </div>
 
       <div class="navbar__actions">
