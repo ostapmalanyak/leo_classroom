@@ -18,7 +18,7 @@
              routerLinkActive="is-active"
              [routerLinkActiveOptions]="{ exact: entry.route === '/' }"
              [class.is-active]="entry.route === '/' && url().startsWith('/home')"
-             [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label | t }}</a>
+             [attr.aria-current]="isCurrent(entry) ? 'page' : null"><app-steady-label [label]="entry.label" /></a>
         }
         <span class="navbar__ink" aria-hidden="true" [class.navbar__ink--slides]="inkSlides()"
               [style.opacity]="ink() === null ? 0 : 1" [style.width.px]="ink()?.width ?? 0"
@@ -53,13 +53,13 @@
       <div class="navbar__panel">
         <!-- On a phone the search moves into the panel with the links. -->
         <button class="navbar-link navbar-link--panel navbar-search--panel" type="button" (click)="openSearch()">
-          {{ 'Search' | t }}
+          <app-steady-label label="Search" />
         </button>
         @for (entry of entries(); track entry.route) {
           <a class="navbar-link navbar-link--panel"
              [routerLink]="entry.route"
              [class.is-active]="isCurrent(entry)"
-             [attr.aria-current]="isCurrent(entry) ? 'page' : null">{{ entry.label | t }}</a>
+             [attr.aria-current]="isCurrent(entry) ? 'page' : null"><app-steady-label [label]="entry.label" /></a>
         }
       </div>
     }
@@ -135,7 +135,7 @@
           <span class="footer__separator" aria-hidden="true"></span>
           <button class="footer__whats-new" type="button" (click)="changelog.open()"
                   [attr.aria-label]="(changelog.hasUnseen() ? 'What\'s new (new changes)' : 'What\'s new') | t">
-            <span class="footer__whats-new-label">{{ "What's new" | t }}</span>
+            <span class="footer__whats-new-label"><app-steady-label label="What's new" /></span>
             @if (changelog.hasUnseen()) {
               <span class="footer__dot" aria-hidden="true"></span>
             }
@@ -143,7 +143,7 @@
         </span>
         <span class="footer__end">
           <span>
-            {{ 'Complaints:' | t }}
+            <app-steady-label label="Complaints:" />
             <a href="mailto:k.polimac@students.htl-leonding.ac.at">k.polimac@students.htl-leonding.ac.at</a>
           </span>
           <!-- Where Forgejo keeps its language switch. Each language is named in itself, so it is never translated,

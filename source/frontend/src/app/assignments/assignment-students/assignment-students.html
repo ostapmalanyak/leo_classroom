@@ -22,8 +22,8 @@
         <mat-icon aria-hidden="true">more_horiz</mat-icon>
       </button>
       <mat-menu #moreMenu="matMenu">
-        <button type="button" mat-menu-item (click)="handleDownloadAllClicked()">{{ 'Download all' | t }}</button>
-        <button type="button" mat-menu-item (click)="handleEditClicked()">{{ 'Edit assignment' | t }}</button>
+        <button type="button" mat-menu-item (click)="handleDownloadAllClicked()"><app-steady-label label="Download all" /></button>
+        <button type="button" mat-menu-item (click)="handleEditClicked()"><app-steady-label label="Edit assignment" /></button>
         <!-- a copy would be born expired, so the server refuses it -->
         <button type="button" mat-menu-item [disabled]="deadlinePassed() || sharing()" (click)="handleShareClicked()">
           <app-steady-label [alt]="sharing()" [label]="deadlinePassed() ? 'Share (deadline has passed)' : 'Share to other courses'" altLabel="Sharing…" />
@@ -127,10 +127,10 @@
               </button>
               <mat-menu #rowMenu="matMenu">
                 <button type="button" mat-menu-item [disabled]="row.repoUrl === null" (click)="openRepository(row)">
-                  {{ 'Open repository' | t }}
+                  <app-steady-label label="Open repository" />
                 </button>
                 <button type="button" mat-menu-item [disabled]="row.acceptanceId === null" (click)="viewAnalytics(row)">
-                  {{ 'Commits & analytics' | t }}
+                  <app-steady-label label="Commits & analytics" />
                 </button>
               </mat-menu>
             </li>
@@ -163,7 +163,7 @@
                 {{ 'Locked' | t }}
               </span>
             } @else {
-              <button type="button" class="btn btn--secondary" (click)="remindAll()">{{ 'Remind all' | t }}</button>
+              <button type="button" class="btn btn--secondary" (click)="remindAll()"><app-steady-label label="Remind all" /></button>
             }
 
             @if (pendingOpen()) {

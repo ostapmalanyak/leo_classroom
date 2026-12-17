@@ -3,6 +3,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 interface CliBinary {
   platform: string;
@@ -12,7 +13,7 @@ interface CliBinary {
 
 @Component({
   selector: 'app-cli-download',
-  imports: [MatCardModule, MatButton, MatIcon, TranslatePipe],
+  imports: [SteadyLabel, MatCardModule, MatButton, MatIcon, TranslatePipe],
   templateUrl: './cli-download.html',
   styleUrl: './cli-download.scss'
 })

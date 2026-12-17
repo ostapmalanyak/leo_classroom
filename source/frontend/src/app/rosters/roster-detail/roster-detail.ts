@@ -18,7 +18,7 @@ const MIN_SEARCH_LENGTH = 2;
 
 @Component({
   selector: 'app-roster-detail',
-  imports: [SteadyLabel, 
+  imports: [SteadyLabel,
     FormsModule,
     RouterLink,
     MatFormField,

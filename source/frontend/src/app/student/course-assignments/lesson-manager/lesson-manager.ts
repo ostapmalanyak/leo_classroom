@@ -10,6 +10,7 @@ import { LoadingBar } from '../../../shared/loading-bar/loading-bar';
 import { CourseLesson, LessonManagerService, LessonParticipant } from '../../../../core/services/lesson-manager-service';
 import { SnackbarService } from '../../../../core/services/snackbar-service';
 import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../../shared/steady-label/steady-label';
 
 // The date field is typed and read as "dd/mm/yyyy HH:mm", the order the school uses. The seconds are
 // optional because the picker behind the field can hand over either form.
@@ -39,7 +40,7 @@ function readStudentView(): StudentView {
 
 @Component({
   selector: 'app-lesson-manager',
-  imports: [DatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, LoadingBar, TranslatePipe],
+  imports: [SteadyLabel, DatePipe, FormsModule, MatButton, MatFormField, MatIcon, MatInput, MatLabel, LoadingBar, TranslatePipe],
   templateUrl: './lesson-manager.html',
   styleUrl: './lesson-manager.scss'
 })

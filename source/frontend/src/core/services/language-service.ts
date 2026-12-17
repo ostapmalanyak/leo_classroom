@@ -827,7 +827,12 @@ export function isGermanLanguage(): boolean {
 }
 
 export function translate(english: string, params?: Record<string, string | number>): string {
-  const base = currentLanguage() === 'de' ? (DE[english] ?? english) : english;
+  return translateTo(currentLanguage(), english, params);
+}
+
+/** The text in the given language rather than the current one, for reserving room for both. */
+export function translateTo(lang: AppLanguage, english: string, params?: Record<string, string | number>): string {
+  const base = lang === 'de' ? (DE[english] ?? english) : english;
   if (!params) {
     return base;
   }

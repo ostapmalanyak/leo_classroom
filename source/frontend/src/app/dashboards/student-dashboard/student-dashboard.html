@@ -54,17 +54,17 @@
                 <!-- The action lives beside the link, never inside it: a button in an anchor is
                      neither valid HTML nor operable by keyboard. -->
                 @if (accepting() === item.assignment.id) {
-                  <button class="btn btn--secondary assignment-action" type="button" disabled>{{ 'Accepting…' | t }}</button>
+                  <button class="btn btn--secondary assignment-action" type="button" disabled><app-steady-label label="Accepting…" /></button>
                 } @else if (settingUp(item.assignment)) {
                   <a class="btn btn--secondary assignment-action"
-                     [routerLink]="['/my-assignments', item.assignment.id]">{{ 'Setting up…' | t }}</a>
+                     [routerLink]="['/my-assignments', item.assignment.id]"><app-steady-label label="Setting up…" /></a>
                 } @else if (item.assignment.accepted === false) {
                   <button class="btn btn--secondary assignment-action" type="button" (click)="accept(item.assignment.id)">
-                    {{ 'Accept' | t }}
+                    <app-steady-label label="Accept" />
                   </button>
                 } @else {
                   <a class="btn btn--secondary assignment-action"
-                     [routerLink]="['/my-assignments', item.assignment.id]">{{ 'Open' | t }}</a>
+                     [routerLink]="['/my-assignments', item.assignment.id]"><app-steady-label label="Open" /></a>
                 }
                 <app-loading-bar [loading]="accepting() === item.assignment.id || settingUp(item.assignment)"
                                  [message]="accepting() === item.assignment.id ? 'Accepting the assignment' : 'Setting up your repository'" />
@@ -89,10 +89,10 @@
 
           <div class="forgejo__actions">
             <a class="btn btn--primary" [href]="forgejoLoginUrl" target="_blank" rel="noopener">
-              {{ 'Open Forgejo' | t }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
+              <app-steady-label label="Open Forgejo" /><mat-icon aria-hidden="true">open_in_new</mat-icon>
             </a>
             @if (me.value()?.gitCredentialManaged === true) {
-              <a class="btn btn--secondary" routerLink="/account">{{ 'Generate git password' | t }}</a>
+              <a class="btn btn--secondary" routerLink="/account"><app-steady-label label="Generate git password" /></a>
             }
           </div>
         </mat-card-content>

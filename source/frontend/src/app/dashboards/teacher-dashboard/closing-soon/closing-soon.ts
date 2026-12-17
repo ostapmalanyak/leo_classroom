@@ -6,6 +6,7 @@ import { NowService } from '../../../../core/services/now-service';
 import { DueUrgency, dueUrgency, shortRemaining } from '../../../../core/util/assignment-state';
 import { translate } from '../../../../core/services/language-service';
 import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../../shared/steady-label/steady-label';
 
 /** An assignment that is still open, with how many of its students have taken it. */
 export interface ClosingAssignment {
@@ -23,7 +24,7 @@ export interface ClosingAssignment {
  */
 @Component({
   selector: 'app-closing-soon',
-  imports: [RouterLink, TranslatePipe],
+  imports: [SteadyLabel, RouterLink, TranslatePipe],
   templateUrl: './closing-soon.html',
   styleUrl: './closing-soon.scss'
 })

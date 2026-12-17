@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, InputSignal, model, ModelSig
 import { FormsModule } from '@angular/forms';
 import { MarkdownView } from '../markdown-view/markdown-view';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../steady-label/steady-label';
 
 /**
  * A markdown field with a Write / Preview switch. One pane at a time: the editor writes,
@@ -10,7 +11,7 @@ import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 @Component({
   selector: 'app-markdown-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MarkdownView, TranslatePipe],
+  imports: [SteadyLabel, FormsModule, MarkdownView, TranslatePipe],
   templateUrl: './markdown-editor.html',
   styleUrl: './markdown-editor.scss'
 })

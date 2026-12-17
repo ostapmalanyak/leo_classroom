@@ -59,7 +59,7 @@
                 </span>
                 @if (isEditable()) {
                   <button class="roster-member__remove" type="button" (click)="handleRemoveMember(user)">
-                    {{ 'Remove' | t }}
+                    <app-steady-label label="Remove" />
                   </button>
                 }
               </li>

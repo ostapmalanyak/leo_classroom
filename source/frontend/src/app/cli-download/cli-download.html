@@ -11,7 +11,7 @@
       <mat-card-content>
         <mat-icon>terminal</mat-icon>
         <span class="platform">{{ b.platform }}</span>
-        <a mat-raised-button color="primary" [href]="b.file" download>{{ 'Download' | t }}</a>
+        <a mat-raised-button color="primary" [href]="b.file" download><app-steady-label label="Download" /></a>
       </mat-card-content>
     </mat-card>
   }

@@ -26,7 +26,7 @@ export interface CreateCourseDialogData {
 
 @Component({
   selector: 'app-create-course-dialog',
-  imports: [SteadyLabel, 
+  imports: [SteadyLabel,
     MatButtonModule, MatDialogModule, MatIconModule, LoadingBar, MatSlideToggle,
     MatTooltipModule, PersonSearch, ReactiveFormsModule, TranslatePipe
   ],

@@ -11,15 +11,15 @@
       <button type="button" role="tab" class="tabs__item"
               [class.is-active]="view() === 'todo'"
               [attr.aria-selected]="view() === 'todo'"
-              (click)="setView('todo')">{{ 'To do ({{count}})' | t: { count: todoCount() } }}</button>
+              (click)="setView('todo')"><app-steady-label [label]="'To do ({{count}})'" [params]="{ count: todoCount() }" /></button>
       <button type="button" role="tab" class="tabs__item"
               [class.is-active]="view() === 'pushed'"
               [attr.aria-selected]="view() === 'pushed'"
-              (click)="setView('pushed')">{{ 'Pushed ({{count}})' | t: { count: pushedCount() } }}</button>
+              (click)="setView('pushed')"><app-steady-label [label]="'Pushed ({{count}})'" [params]="{ count: pushedCount() }" /></button>
       <button type="button" role="tab" class="tabs__item"
               [class.is-active]="view() === 'past-due'"
               [attr.aria-selected]="view() === 'past-due'"
-              (click)="setView('past-due')">{{ 'Past due ({{count}})' | t: { count: pastDueCount() } }}</button>
+              (click)="setView('past-due')"><app-steady-label [label]="'Past due ({{count}})'" [params]="{ count: pastDueCount() }" /></button>
     </div>
 
     @if (courses().length > 1) {
@@ -104,13 +104,13 @@
               </span>
               <div class="assignment-details">
                 @if (accepting() === assignment.id) {
-                  <button class="btn btn--secondary assignment-action" type="button" disabled>{{ 'Accepting…' | t }}</button>
+                  <button class="btn btn--secondary assignment-action" type="button" disabled><app-steady-label label="Accepting…" /></button>
                 } @else if (assignment.settingUp) {
-                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]">{{ 'Setting up…' | t }}</a>
+                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]"><app-steady-label label="Setting up…" /></a>
                 } @else if (assignment.accepted) {
-                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]">{{ 'Open assignment' | t }}</a>
+                  <a class="btn btn--secondary assignment-action" [routerLink]="['/my-assignments', assignment.id]"><app-steady-label label="Open assignment" /></a>
                 } @else {
-                  <button class="btn btn--secondary assignment-action" type="button" (click)="accept(assignment)">{{ 'Accept' | t }}</button>
+                  <button class="btn btn--secondary assignment-action" type="button" (click)="accept(assignment)"><app-steady-label label="Accept" /></button>
                 }
               </div>
             </mat-card-content>

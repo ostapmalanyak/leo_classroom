@@ -21,6 +21,7 @@ import { CourseIcon } from '../../shared/course-icon/course-icon';
 import { GitCredentialsNotice } from '../../shared/git-credentials-notice/git-credentials-notice';
 import { HomeworkCalendar } from '../../shared/homework-calendar/homework-calendar';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 interface NextUpItem {
   assignment: AssignedAssignment;
@@ -40,7 +41,7 @@ interface StatTile {
 
 @Component({
   selector: 'app-student-dashboard',
-  imports: [RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon,
+  imports: [SteadyLabel, RouterLink, MatCard, MatCardContent, MatIcon, LoadingBar, CourseIcon,
     GitCredentialsNotice, HomeworkCalendar, TranslatePipe],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss'
