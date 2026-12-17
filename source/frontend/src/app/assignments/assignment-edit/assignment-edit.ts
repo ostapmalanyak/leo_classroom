@@ -1102,7 +1102,7 @@ export class AssignmentEdit implements OnInit {
         assignmentRequest
       ]);
       this.otherCourses.set(
-        (courses ?? []).filter(course => course.id !== Number(this.courseId()) && !course.isReadOnly));
+        (courses ?? []).filter(course => course.id !== Number(this.courseId())));
       this.preferredDeadlineTime.set(me?.defaultDeadlineTime ?? null);
       this.deadlinePreferenceLoaded.set(me !== null);
       this.deadlineTime.set(me?.defaultDeadlineTime ?? '');
