@@ -87,7 +87,27 @@
                   </a>
                 }
                 @if (day.entries.length > 3) {
-                  <span class="calendar-entry__more">+{{ day.entries.length - 3 }} more</span>
+                  <button class="calendar-entry__more" type="button"
+                          [matMenuTriggerFor]="dayMoreMenu"
+                          (click)="$event.stopPropagation()">
+                    +{{ day.entries.length - 3 }} more
+                  </button>
+                  <mat-menu #dayMoreMenu="matMenu" class="calendar-day-menu">
+                    <div class="calendar-day-menu__head" (click)="$event.stopPropagation()">
+                      {{ day.date.toString() }}
+                    </div>
+                    @for (entry of day.entries; track entry.assignmentId) {
+                      <a mat-menu-item class="calendar-day-menu__item" [routerLink]="assignmentRoute(entry)">
+                        <span class="calendar-day-menu__row">
+                          <span class="calendar-entry__dot" aria-hidden="true"></span>
+                          <span class="calendar-day-menu__text">
+                            <strong>{{ entry.title }}</strong>
+                            <small>{{ entry.courseTitle }}</small>
+                          </span>
+                        </span>
+                      </a>
+                    }
+                  </mat-menu>
                 }
               </div>
             }
