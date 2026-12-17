@@ -16,6 +16,7 @@ import { CourseIcon } from '../shared/course-icon/course-icon';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { ConfirmDeleteService } from '../shared/confirm-delete-dialog/confirm-delete-dialog';
 import { TranslatePipe } from '../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../shared/steady-label/steady-label';
 
 const zone = ZoneId.systemDefault();
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -28,7 +29,7 @@ type StarterRepository = OwnedRepository & { starter: StarterRetention };
  */
 @Component({
   selector: 'app-repositories',
-  imports: [RouterLink, LoadingBar, MatIconModule, MatTooltip, CourseIcon, TranslatePipe],
+  imports: [SteadyLabel, RouterLink, LoadingBar, MatIconModule, MatTooltip, CourseIcon, TranslatePipe],
   templateUrl: './repositories.html',
   styleUrl: './repositories.scss'
 })

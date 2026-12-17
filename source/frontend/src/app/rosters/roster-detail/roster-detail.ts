@@ -11,13 +11,14 @@ import { Person, PersonSearch } from '../../shared/person-search/person-search';
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { ConfirmDeleteService } from '../../shared/confirm-delete-dialog/confirm-delete-dialog';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SEARCH_LENGTH = 2;
 
 @Component({
   selector: 'app-roster-detail',
-  imports: [
+  imports: [SteadyLabel, 
     FormsModule,
     RouterLink,
     MatFormField,

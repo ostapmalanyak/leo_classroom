@@ -9,10 +9,11 @@ import { LdapSyncOutcome, LdapSyncService } from '../../../core/services/ldap-sy
 import { SnackbarService } from '../../../core/services/snackbar-service';
 import { SessionService } from '../../../core/auth/session-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 @Component({
   selector: 'app-roster-list',
-  imports: [
+  imports: [SteadyLabel, 
     MatTableModule,
     MatButton,
     LoadingBar,

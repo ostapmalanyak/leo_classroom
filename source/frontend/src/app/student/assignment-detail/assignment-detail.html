@@ -25,7 +25,7 @@
         <button type="button" mat-flat-button color="primary" [disabled]="downloading()"
                 (click)="handleStarterArchiveDownload()">
           <mat-icon aria-hidden="true">download</mat-icon>
-          {{ (downloading() ? 'Preparing…' : 'Download ZIP') | t }}
+          <app-steady-label [alt]="downloading()" label="Download ZIP" altLabel="Preparing…" />
         </button>
         <app-loading-bar [loading]="downloading()" [message]="'Preparing the ZIP archive' | t" />
         @if (archiveDownloadFailed()) {
@@ -52,7 +52,7 @@
           <div class="next__row">
             @if (provisioning() || accepting()) {
               <button type="button" mat-flat-button color="primary" disabled>
-                {{ (accepting() || downloadOnly() ? 'Accepting…' : 'Setting up your repository…') | t }}
+                <app-steady-label [alt]="accepting() || downloadOnly()" label="Setting up your repository…" altLabel="Accepting…" />
               </button>
               @if (!downloadOnly()) {
                 <span class="next__hint">{{ 'Takes a few seconds. You can leave this page.' | t }}</span>

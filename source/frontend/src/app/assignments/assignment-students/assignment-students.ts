@@ -17,6 +17,7 @@ import { DeadlineTimeline } from '../../shared/deadline-timeline/deadline-timeli
 import { GitLoginStep } from '../../shared/git-login-step/git-login-step';
 import { ShareAssignmentDialog } from '../share-assignment-dialog/share-assignment-dialog';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 type BadgeTone = 'neutral' | 'danger';
 type StudentSort = 'name' | 'committed' | 'not-committed' | 'commits-desc' | 'commits-asc';
@@ -53,7 +54,7 @@ const AVATAR_STACK = 3;
  */
 @Component({
   selector: 'app-assignment-students',
-  imports: [MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep, TranslatePipe],
+  imports: [SteadyLabel, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, LoadingBar, DeadlineTimeline, GitLoginStep, TranslatePipe],
   templateUrl: './assignment-students.html',
   styleUrl: './assignment-students.scss'
 })

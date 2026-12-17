@@ -68,7 +68,7 @@
     </mat-select>
   </mat-form-field>
   <button mat-flat-button color="primary" [disabled]="creating()" (click)="handleCreateClicked()">
-    {{ (creating() ? 'Creating…' : 'Create') | t }}
+    <app-steady-label [alt]="creating()" label="Create" altLabel="Creating…" />
   </button>
   <app-loading-bar [loading]="creating()" [message]="'Creating the course' | t" />
 

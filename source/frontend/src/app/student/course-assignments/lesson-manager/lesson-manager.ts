@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe } from '../../../../core/pipes/date-pipe';
 import { Component, computed, inject, input, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DateTimeFormatter, Instant, LocalDateTime, ZoneId } from '@js-joda/core';

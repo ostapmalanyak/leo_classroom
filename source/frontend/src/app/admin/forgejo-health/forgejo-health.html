@@ -6,7 +6,7 @@
 
 <span>
   <button mat-flat-button color="primary" [disabled]="running()" (click)="run()">
-    {{ (running() ? 'Checking…' : 'Check again') | t }}
+    <app-steady-label [alt]="running()" label="Check again" altLabel="Checking…" />
   </button>
   <app-loading-bar [loading]="running()" [message]="'Checking Forgejo' | t" />
 </span>
