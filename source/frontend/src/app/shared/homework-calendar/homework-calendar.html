@@ -49,8 +49,9 @@
         } @else {
           <div class="calendar-day"
                [class.calendar-day--today]="isToday(day.date)"
-               [class.calendar-day--selected]="selectedDate()?.equals(day.date) === true">
-            <button class="calendar-day__button" type="button" (click)="selectDay(day)"
+               [class.calendar-day--selected]="selectedDate()?.equals(day.date) === true"
+               (click)="selectDay(day)">
+            <button class="calendar-day__button" type="button" (click)="selectDay(day); $event.stopPropagation()"
                     [attr.aria-label]="day.date.toString()">
               <span class="calendar-day__number">{{ day.date.dayOfMonth() }}</span>
               @if (compact() && day.entries.length > 0) {
@@ -62,6 +63,7 @@
               <div class="calendar-day__entries">
                 @for (entry of day.entries.slice(0, 3); track entry.assignmentId) {
                   <a class="calendar-entry" [routerLink]="assignmentRoute(entry)"
+                     (click)="$event.stopPropagation()"
                      [title]="entry.courseTitle + ': ' + entry.title">
                     <span class="calendar-entry__dot" aria-hidden="true"></span>
                     <span>{{ entry.title }}</span>

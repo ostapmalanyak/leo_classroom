@@ -90,6 +90,7 @@
 .calendar-day {
   border-bottom: 0.0625rem solid var(--color-border);
   border-right: 0.0625rem solid var(--color-border);
+  cursor: pointer;
   min-height: 8.5rem;
   position: relative;
 
