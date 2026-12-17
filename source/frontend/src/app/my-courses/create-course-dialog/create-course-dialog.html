@@ -40,7 +40,9 @@
         <input [formControl]="name" maxlength="50" autocomplete="off" [attr.aria-label]="'Course name' | t"
                placeholder="Software Engineering 4AHIF">
       </label>
-      <p class="field-error" role="alert">{{ nameError() }}</p>
+      @if (nameError()) {
+        <p class="field-error" role="alert">{{ nameError() }}</p>
+      }
 
       <div class="field">
         <span class="field__label">{{ 'Students' | t }}</span>

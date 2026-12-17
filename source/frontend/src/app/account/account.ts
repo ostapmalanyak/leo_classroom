@@ -136,6 +136,8 @@ export class Account implements OnInit {
   protected readonly active = signal('profile');
   /** While a picked section scrolls into view, the sections it passes must not take the mark. */
   private followingPick = false;
+  protected readonly highlighted = signal<string | null>(null);
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Everyone a teacher can punish, as the backend last reported them. */
   protected readonly targets = signal<PrankTarget[]>([]);
@@ -354,6 +356,18 @@ export class Account implements OnInit {
     this.followingPick = true;
     // scrollend does not fire when nothing had to move, and not in every browser
     setTimeout(() => this.followingPick = false, 1000);
+    this.highlighted.set(null);
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+      this.highlightTimer = null;
+    }
+    setTimeout(() => {
+      this.highlighted.set(id);
+      this.highlightTimer = setTimeout(() => {
+        this.highlighted.set(null);
+        this.highlightTimer = null;
+      }, 1200);
+    }, 0);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

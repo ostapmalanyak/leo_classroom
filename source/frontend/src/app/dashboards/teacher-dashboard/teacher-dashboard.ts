@@ -1,4 +1,4 @@
-import { Component, computed, viewChild, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { LoadingBar } from '../../shared/loading-bar/loading-bar';
@@ -18,7 +18,6 @@ import { ChooseCourseDialog } from './choose-course-dialog/choose-course-dialog'
 import { MyRostersDialog } from './my-rosters-dialog/my-rosters-dialog';
 import { ClosingAssignment, ClosingSoonList } from './closing-soon/closing-soon';
 import { OverviewTile } from './overview-tile/overview-tile';
-import { GitLoginStrip } from '../../shared/git-login-strip/git-login-strip';
 import { HomeworkCalendar } from '../../shared/homework-calendar/homework-calendar';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
@@ -48,16 +47,11 @@ interface TeacherPastDue {
 @Component({
   selector: 'app-teacher-dashboard',
   imports: [MatCard, MatCardContent, MatIcon, LoadingBar, ActionCard, ClosingSoonList, OverviewTile, RouterLink,
-    GitLoginStrip, HomeworkCalendar, TranslatePipe],
+    HomeworkCalendar, TranslatePipe],
   templateUrl: './teacher-dashboard.html',
   styleUrl: './teacher-dashboard.scss'
 })
 export class TeacherDashboard implements OnInit {
-  private readonly strip = viewChild(GitLoginStrip);
-
-  /** The content waits for the git login strip to decide, so the strip never pushes it down. */
-  protected readonly stripSettled = computed(() => this.strip()?.settled() ?? false);
-
   private readonly assignmentService = inject(AssignmentService);
   private readonly courseService = inject(CourseService);
   private readonly session = inject(SessionService);

@@ -29,5 +29,16 @@
 
   .default-deadline__control {
     justify-content: space-between;
+.settings__panel--highlight {
+  animation: settings-panel-pulse 1.2s ease-out;
+}
+
+@keyframes settings-panel-pulse {
+  0% {
+    box-shadow: 0 0 0 0.125rem var(--color-accent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0.125rem transparent;
   }
 }
