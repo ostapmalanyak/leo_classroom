@@ -147,7 +147,8 @@ heading as "LEO Classroom vX.Y.Z", and "What's new" shows the whole file as a di
 else: `package.json` stays `0.0.0`. `BackendClient.ExpectedApiVersion` and `/api/version` are a separate
 number that tracks the API contract.
 
-**Every change a user could notice bumps the version and adds an entry, in the same commit.** This includes
+**Pull requests never touch `frontend/CHANGELOG.md`.** The entry and the version bump come after the merge,
+as their own change on top of `main`, for every merged pull request a user could notice. That includes
 new features, changed behaviour, changed UI, fixes and removals, for teachers, students, admins or CLI
 users. Refactors, tests, CI, internal docs and other changes nobody can see get no bump and no entry.
 
@@ -160,9 +161,8 @@ change does get an entry, keep it to the one thing the reader notices; don't add
   exists. MINOR (`1.2.1` -> `1.3.0`) for a new feature or a behaviour change users have to notice. MAJOR
   only after the user agrees, for a break: an old CLI stops working, or a workflow people rely on goes away.
   Take the largest bump any part of the change needs.
-- **One bump per change, not per commit.** If your branch already bumped the version for this same piece of
-  work and it is not on `main` yet (`git diff main -- frontend/CHANGELOG.md`), add to that entry and raise
-  its bump if needed. Don't stack a second version on it.
+- **One bump per merged pull request, not per commit.** A pull request that is merged later gets its own
+  release above the earlier ones.
 - **Format.** Add a new block at the top, under the introduction:
 
   ```markdown
