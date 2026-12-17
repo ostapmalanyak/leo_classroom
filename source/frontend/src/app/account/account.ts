@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal, Signal, WritableSignal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe } from '../../core/pipes/date-pipe';
 import { MatButton } from '@angular/material/button';
 import { LoadingBar } from '../shared/loading-bar/loading-bar';
 import { MatIcon } from '@angular/material/icon';
@@ -49,7 +49,6 @@ export class Account implements OnInit {
   /** The archive tree's icon set, kept in this browser and changed here or on the upload page. */
   protected readonly useDefaultIcons = this.iconStyle.useDefault;
   protected readonly lightMode = this.theme.lightMode;
-  protected readonly isGerman = this.lang.isGerman;
 
   protected setDefaultIcons(useDefault: boolean): void {
     this.iconStyle.set(useDefault);
@@ -59,14 +58,11 @@ export class Account implements OnInit {
     this.theme.setLightMode(light);
   }
 
-  protected setGerman(german: boolean): void {
-    this.lang.setLanguage(german ? 'de' : 'en');
-  }
-
   protected readonly isWindows = detectWindows();
   protected readonly canPrank = computed(() => this.me()?.canPrank === true);
-  protected readonly canViewLdapStatus = computed(() =>
+  protected readonly isTeacher = computed(() =>
     this.session.roles().includes(Role.Teacher) || this.session.roles().includes(Role.Admin));
+  protected readonly canViewLdapStatus = this.isTeacher;
   protected readonly isAdmin = computed(() => this.session.roles().includes(Role.Admin));
 
   protected readonly ldapStatus = signal<LdapSyncStatus | null>(null);

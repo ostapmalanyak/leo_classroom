@@ -128,6 +128,10 @@ export class AppShell {
     this.lang.toggle();
   }
 
+  protected setLanguage(language: 'en' | 'de'): void {
+    this.lang.setLanguage(language);
+  }
+
   /** The search button in the bar opens the palette of every page. */
   protected openSearch(): void {
     this.palette.open();

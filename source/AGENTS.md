@@ -96,6 +96,8 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   backend contract is checked at the boundary, not assumed.
 - Markdown is rendered through `core/util/markdown.ts`, which sanitises with DOMPurify. Never bind
   untrusted HTML directly.
+- Dates in a template use `DatePipe` from `core/pipes/date-pipe.ts`, never Angular's from `@angular/common`, which
+  is fixed to German at startup. Elsewhere, format with `LanguageService.dateLocale()`.
 - Every wait on the backend shows `<app-loading-bar>` (`app/shared/loading-bar`), never a raw
   `mat-progress-bar` or a spinner in a button; spinners are only for type-ahead searches. Showing it must
   never move the layout. On a page every wait - loading, saving, accepting, searching, a card's action - is
