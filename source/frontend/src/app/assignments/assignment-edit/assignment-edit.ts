@@ -102,9 +102,6 @@ export class AssignmentEdit implements OnInit {
   protected readonly deadlineDate: WritableSignal<string> = signal('');
   protected readonly deadlineTime: WritableSignal<string> = signal('');
   protected readonly preferredDeadlineTime: WritableSignal<string | null> = signal(null);
-  protected readonly deadlinePreferenceLoaded: WritableSignal<boolean> = signal(false);
-  protected readonly showDefaultDeadlineTip = computed(
-    () => this.id() === undefined && this.deadlinePreferenceLoaded() && this.preferredDeadlineTime() === null);
   protected readonly deadlineKind: WritableSignal<DeadlineKind> = signal(DeadlineKind.None);
   protected readonly hardRevokesRead: WritableSignal<boolean> = signal(false);
   protected readonly starterSource: WritableSignal<StarterSourceKind> = signal(StarterSourceKind.DescriptionOnly);
@@ -1104,7 +1101,6 @@ export class AssignmentEdit implements OnInit {
       this.otherCourses.set(
         (courses ?? []).filter(course => course.id !== Number(this.courseId())));
       this.preferredDeadlineTime.set(me?.defaultDeadlineTime ?? null);
-      this.deadlinePreferenceLoaded.set(me !== null);
       this.deadlineTime.set(me?.defaultDeadlineTime ?? '');
       const lastAssignment = assignments?.reduce<Assignment | null>(
         (latest, assignment) => latest === null || assignment.id > latest.id ? assignment : latest, null) ?? null;

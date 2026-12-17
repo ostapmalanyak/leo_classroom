@@ -18,6 +18,7 @@ changelog".
 - Dates are shown in the app's language.
 - Revised git login setup, with steps for Linux, macOS and Windows.
 - Revised calendar.
+- Small UI improvements.
 
 #### Fixed
 - Buttons and messages no longer shift the page, also when you switch language.
@@ -39,6 +40,7 @@ changelog".
 
 #### Removed
 - Read-only courses.
+- Reminder to set a default deadline time.
 
 ### Students
 

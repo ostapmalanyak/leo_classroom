@@ -644,7 +644,6 @@ const DE: Record<string, string> = {
   'Default deadline time saved': 'Standard-Uhrzeit gespeichert',
   'Could not save the default deadline time': 'Standard-Uhrzeit konnte nicht gespeichert werden',
   'Saving your default deadline time': 'Standard-Uhrzeit wird gespeichert',
-  'You can now choose a default deadline time in your profile settings!': 'Du kannst jetzt in deinen Profileinstellungen eine Standard-Uhrzeit für Abgabefristen festlegen!',
   'Name': 'Name',
   'Username': 'Benutzername',
   'Class': 'Klasse',
