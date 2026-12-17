@@ -10,6 +10,14 @@ import { backendApiBaseUrl } from '../auth/auth-config';
 export type WriteResult<T> = T | 'forbidden' | 'not-found' | 'conflict' | null;
 export type ActionResult = 'ok' | 'forbidden' | 'not-found' | 'conflict' | null;
 
+/** The dates one shared course gets instead of the source's. Instants as ISO strings; a null deadline keeps the source's. */
+export interface ShareDates {
+  readonly courseId: number;
+  readonly deadline: string | null;
+  readonly isPublished: boolean;
+  readonly publishAt: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -118,9 +126,12 @@ export class AssignmentService extends BackendServiceBase {
     return this.action(this.http.post(this.buildUrl(`${id}/publish`), {}));
   }
 
-  /** Puts an independent copy into each of the courses; either every course gets one or none does. */
-  public async share(id: number, courseIds: number[]): Promise<ActionResult> {
-    return this.action(this.http.post(this.buildUrl(`${id}/share`), { courseIds }));
+  /**
+   * Puts an independent copy into each of the courses; either every course gets one or none does. A course named
+   * in `dates` gets those dates, every other one the dates of the assignment it is copied from.
+   */
+  public async share(id: number, courseIds: number[], dates: readonly ShareDates[] = []): Promise<ActionResult> {
+    return this.action(this.http.post(this.buildUrl(`${id}/share`), { courseIds, dates }));
   }
 
   public async remove(id: number): Promise<ActionResult> {

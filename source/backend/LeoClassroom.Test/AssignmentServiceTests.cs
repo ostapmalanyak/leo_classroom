@@ -83,6 +83,32 @@ public sealed class AssignmentServiceTests
     }
 
     [Fact]
+    public async Task Share_WithDatesForOneCourse_GivesOnlyThatCopyItsOwnDates()
+    {
+        Assignment source = SharedSource();
+        source.DeadlineKind = DeadlineKind.Soft;
+        source.Deadline = Instant.FromUtc(2026, 7, 1, 12, 0);
+        _courseRepo.GetWithTeachersAsync(Arg.Any<long>()).Returns(new ValueTask<Course?>(CourseOwnedByCurrent()));
+        Instant otherDeadline = Instant.FromUtc(2026, 7, 8, 12, 0);
+        Instant appears = Instant.FromUtc(2026, 6, 20, 8, 0);
+
+        var result = await _sut.ShareAsync(AssignmentId, [8, 9],
+                                           new Dictionary<long, ShareDates>
+                                           {
+                                               [9] = new(otherDeadline, false, appears)
+                                           });
+
+        var copies = result.ShouldBe<Success<IReadOnlyCollection<Assignment>>>().Value;
+        Assignment same = copies.Single(c => c.CourseId == 8);
+        Assignment own = copies.Single(c => c.CourseId == 9);
+        same.Deadline.Should().Be(source.Deadline);
+        same.PublishAt.Should().BeNull();
+        own.Deadline.Should().Be(otherDeadline);
+        own.IsPublished.Should().BeFalse();
+        own.PublishAt.Should().Be(appears);
+    }
+
+    [Fact]
     public async Task Share_CourseTheCallerDoesNotTeach_IsForbidden()
     {
         SharedSource();
