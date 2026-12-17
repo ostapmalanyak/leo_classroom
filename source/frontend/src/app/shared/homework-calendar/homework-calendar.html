@@ -11,11 +11,15 @@
 
     <div class="calendar-toolbar">
       <button class="calendar-nav" type="button" (click)="previousMonth()" aria-label="Previous month">
-        <span aria-hidden="true">&lt;</span>
+        <svg class="calendar-chevron" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10.5 3L5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
       <h2 class="calendar-month">{{ monthLabel() }}</h2>
       <button class="calendar-nav" type="button" (click)="nextMonth()" aria-label="Next month">
-        <span aria-hidden="true">&gt;</span>
+        <svg class="calendar-chevron" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
     </div>
 

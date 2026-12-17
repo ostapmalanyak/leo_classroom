@@ -63,12 +63,12 @@
   &:hover {
     background: color-mix(in srgb, var(--color-accent) 14%, transparent);
   }
+}
 
-  span {
-    display: inline-block;
-    line-height: 1;
-    transform: scaleY(1.25);
-  }
+.calendar-chevron {
+  block-size: 1.125rem;
+  display: block;
+  inline-size: 1.125rem;
 }
 
 .calendar-weekdays,
