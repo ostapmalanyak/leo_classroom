@@ -37,6 +37,12 @@ public sealed record AssignmentSettings(
     string? ArchivePath = null,
     string? StarterTemplateRepoUrl = null);
 
+/// <summary>
+///     The dates one copy gets instead of the source's: when it closes (null keeps the source's deadline) and when
+///     students see it
+/// </summary>
+public sealed record ShareDates(Instant? Deadline, bool IsPublished, Instant? PublishAt);
+
 /// <summary>The assignment cannot be shared, because the copies would be born past their deadline</summary>
 public readonly record struct DeadlinePassed;
 
@@ -44,8 +50,12 @@ public interface IAssignmentService
 {
     public ValueTask<OneOf<IReadOnlyCollection<Assignment>, NotFound, Forbidden>> GetForCourseAsync(long courseId);
     public ValueTask<OneOf<Success<Assignment>, NotFound, Forbidden, ForgejoError>> CreateAsync(long courseId, AssignmentSettings settings);
-    /// <summary>Puts an independent copy of the assignment into each of the other courses</summary>
-    public ValueTask<ShareResult> ShareAsync(long id, IReadOnlyCollection<long> courseIds);
+    /// <summary>
+    ///     Puts an independent copy of the assignment into each of the other courses, with the source's dates
+    ///     unless <paramref name="dates" /> names other ones for that course
+    /// </summary>
+    public ValueTask<ShareResult> ShareAsync(long id, IReadOnlyCollection<long> courseIds,
+                                             IReadOnlyDictionary<long, ShareDates>? dates = null);
     public ValueTask<OneOf<Success<Assignment>, NotFound, Forbidden>> EditAsync(long id, AssignmentSettings settings);
     public ValueTask<OneOf<Assignment, NotFound, Forbidden>> GetForEditAsync(long id);
     public ValueTask<OneOf<Success, NotFound, Forbidden>> PublishAsync(long id);
@@ -138,7 +148,8 @@ internal sealed class AssignmentService(
         return new Success<Assignment>(assignment);
     }
 
-    public async ValueTask<ShareResult> ShareAsync(long id, IReadOnlyCollection<long> courseIds)
+    public async ValueTask<ShareResult> ShareAsync(long id, IReadOnlyCollection<long> courseIds,
+                                                   IReadOnlyDictionary<long, ShareDates>? dates = null)
     {
         Assignment? source = await uow.AssignmentRepository.GetWithTeachersAsync(id);
         if (source is null)
@@ -167,7 +178,7 @@ internal sealed class AssignmentService(
         foreach (long courseId in courseIds.Distinct().Where(courseId => courseId != source.CourseId))
         {
             // the first failure ends it: the caller's transaction rolls back the copies made before it
-            var created = await CreateAsync(courseId, settings);
+            var created = await CreateAsync(courseId, WithDates(settings, dates?.GetValueOrDefault(courseId)));
             ShareResult? failure = created.Match<ShareResult?>(
                 success =>
                 {
@@ -186,6 +197,17 @@ internal sealed class AssignmentService(
 
         return new Success<IReadOnlyCollection<Assignment>>(copies);
     }
+
+    // an assignment without a deadline has nothing to move, so only its visibility can differ per course
+    private static AssignmentSettings WithDates(AssignmentSettings settings, ShareDates? dates) =>
+        dates is null
+            ? settings
+            : settings with
+            {
+                Deadline = settings.DeadlineKind == DeadlineKind.None ? null : dates.Deadline ?? settings.Deadline,
+                IsPublished = dates.IsPublished,
+                PublishAt = dates.IsPublished ? null : dates.PublishAt
+            };
 
     public async ValueTask<OneOf<Success<Assignment>, NotFound, Forbidden>> EditAsync(long id, AssignmentSettings settings)
     {
