@@ -123,6 +123,11 @@ under `src/app/`, cross-cutting code under `src/core/` (`auth/`, `services/`, `u
   content behind it fades, so a cut-off list never looks complete.
 - Roles derived in the SPA (`core/auth/leo-roles.ts`, from `ldap_entry_dn`) exist **only** to render the
   shell before `/api/me` answers. They authorise nothing; the backend's own derivation does.
+- Every user-visible string added or changed in templates and TypeScript (headings, labels, buttons,
+  placeholders, tooltips, empty states, snackbar/error messages, `aria-label`s) **must** go through
+  `TranslatePipe` (`| t`) or `translate(...)` and have a matching German entry in
+  `src/core/services/language-service.ts` in the same commit. Keep English technical/git terms commonly used
+  in German (e.g. Commit, Push, Repository, Branch, Pull Request, Deadline, Forgejo) as-is.
 - The container writes `/config.json` at boot, so one built image serves every environment and a hostname
   change needs no rebuild.
 
@@ -256,6 +261,8 @@ pick a winner yourself.
 
 - A user-visible change has bumped the version and added its entry in `frontend/CHANGELOG.md` (see
   "Version and changelog").
+- Every new or changed user-visible frontend string uses `| t` / `translate(...)` and has a German
+  translation in `frontend/src/core/services/language-service.ts`.
 - `dotnet build backend/LeoClassroom.slnx` clean, with the warnings-as-errors and Leo analyzers intact -
   fix warnings, do not suppress them.
 - Run the affected `LeoClassroom.Test` and, where the change touches routing, binding or persistence,
