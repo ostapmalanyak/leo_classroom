@@ -16,7 +16,7 @@
 
 <span>
   <button mat-flat-button color="primary" [disabled]="loading() || saving()" (click)="save()">
-    {{ (saving() ? 'Saving…' : 'Save') | t }}
+    <app-steady-label [alt]="saving()" label="Save" altLabel="Saving…" />
   </button>
   <app-loading-bar [loading]="saving()" [message]="'Saving your settings' | t" />
 </span>

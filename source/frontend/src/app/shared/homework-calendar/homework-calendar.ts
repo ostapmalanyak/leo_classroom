@@ -6,6 +6,7 @@ import { CalendarEntry, AssignmentService } from '../../../core/services/assignm
 import { SessionService } from '../../../core/auth/session-service';
 import { Role } from '../../../core/auth/roles';
 import { LoadingBar } from '../loading-bar/loading-bar';
+import { LanguageService } from '../../../core/services/language-service';
 
 interface CalendarDay {
   date: LocalDate;
@@ -28,14 +29,23 @@ export class HomeworkCalendar implements OnInit {
   protected readonly selectedDate: WritableSignal<LocalDate | null> = signal(null);
 
   private readonly zone = ZoneId.systemDefault();
+  private readonly lang = inject(LanguageService);
   protected readonly month: WritableSignal<LocalDate> =
     signal(LocalDate.now(this.zone).withDayOfMonth(1));
 
   protected readonly monthLabel = computed(() => {
     const month = this.month();
 
-    return new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
+    return new Intl.DateTimeFormat(this.lang.dateLocale(), { month: 'long', year: 'numeric' })
       .format(new Date(month.year(), month.monthValue() - 1, 1));
+  });
+
+  /** Monday to Sunday, short, in the language of the app. */
+  protected readonly weekdays = computed(() => {
+    const format = new Intl.DateTimeFormat(this.lang.dateLocale(), { weekday: 'short' });
+
+    // 5 January 2026 is a Monday
+    return [5, 6, 7, 8, 9, 10, 11].map(day => format.format(new Date(2026, 0, day)));
   });
 
   protected readonly courses = computed(() => {

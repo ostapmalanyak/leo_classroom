@@ -398,15 +398,17 @@ public static class AssignmentEndpoints
             ProblemHttpResult>>
         ShareAssignmentAsync([FromRoute] long id, [FromBody] AssignmentShareRequest request,
                              [FromServices] IAssignmentService service,
-                             [FromServices] ITransactionProvider transaction)
+                             [FromServices] ITransactionProvider transaction, [FromServices] IClock clock)
     {
-        if (new AssignmentShareRequest.Validator().Check(request) is { } validationProblem)
+        if (new AssignmentShareRequest.Validator(clock).Check(request) is { } validationProblem)
         {
             return validationProblem;
         }
 
         await transaction.BeginTransactionAsync();
-        var result = await service.ShareAsync(id, request.CourseIds);
+        var result = await service.ShareAsync(
+            id, request.CourseIds,
+            request.Dates?.ToDictionary(d => d.CourseId, d => new ShareDates(d.Deadline, d.IsPublished, d.PublishAt)));
 
         // only the success commits, so a failure for one course leaves no copy in any of them
         return await result.Match<ValueTask<Results<Ok<IReadOnlyCollection<AssignmentDto>>, ValidationProblem,
@@ -543,17 +545,42 @@ public sealed record StarterArchivePreviewDto(string UploadId, string FileName,
 
 public sealed record AcceptLinkDto(long AssignmentId, string AcceptLink);
 
-public sealed record AssignmentShareRequest(IReadOnlyCollection<long> CourseIds)
+/// <summary>Dates is optional: a course it does not name gets the source's dates</summary>
+public sealed record AssignmentShareRequest(
+    IReadOnlyCollection<long> CourseIds,
+    IReadOnlyCollection<AssignmentShareDates>? Dates = null)
 {
     public sealed class Validator : AbstractValidator<AssignmentShareRequest>
     {
-        public Validator()
+        public Validator(IClock clock)
         {
             RuleFor(r => r.CourseIds).NotEmpty();
             RuleForEach(r => r.CourseIds).GreaterThan(0);
+            RuleFor(r => r.Dates)
+                .Must((r, dates) => dates!.All(d => r.CourseIds.Contains(d.CourseId))
+                                    && dates!.Select(d => d.CourseId).Distinct().Count() == dates!.Count)
+                .When(r => r.Dates is not null)
+                .WithMessage("Dates may name each shared course at most once, and only a course being shared.");
+            RuleForEach(r => r.Dates).ChildRules(dates =>
+            {
+                dates.RuleFor(d => d.Deadline)
+                     .GreaterThan(clock.GetCurrentInstant())
+                     .When(d => d.Deadline is not null)
+                     .WithMessage("The deadline has passed. Pick a date in the future.");
+                dates.RuleFor(d => d.PublishAt)
+                     .GreaterThan(clock.GetCurrentInstant())
+                     .When(d => !d.IsPublished && d.PublishAt is not null)
+                     .WithMessage("The publish date has passed. Pick a date in the future.");
+                dates.RuleFor(d => d.PublishAt)
+                     .Must((d, at) => at < d.Deadline)
+                     .When(d => !d.IsPublished && d.PublishAt is not null && d.Deadline is not null)
+                     .WithMessage("The assignment must appear before its deadline.");
+            });
         }
     }
 }
+
+public sealed record AssignmentShareDates(long CourseId, Instant? Deadline, bool IsPublished, Instant? PublishAt);
 
 public sealed record AssignmentTeacherRequest(long UserId)
 {

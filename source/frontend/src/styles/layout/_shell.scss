@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 3rem;
+  min-height: var(--navbar-height);
   padding-inline: var(--space-4);
 }
 
@@ -56,6 +56,7 @@
 // The links are text only and reach the bottom of the bar, so the underline of the
 // current page touches the border of the bar.
 .navbar__links {
+  position: relative;
   align-items: stretch;
   align-self: stretch;
   display: flex;
@@ -87,10 +88,28 @@
     outline-offset: -0.125rem;
   }
 
-  // The current page is bright and wears the accent underline at the bottom of the bar.
+  // The current page is bright; its underline is the .navbar__ink that slides between the links.
   &.is-active {
-    border-bottom-color: var(--color-accent);
     color: var(--color-text-strong);
+  }
+}
+
+// One underline for the whole bar, so it can slide from the last page to the next one the way the
+// course sections' underline does.
+.navbar__ink {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  block-size: 0.125rem;
+  background-color: var(--color-accent);
+  pointer-events: none;
+}
+
+.navbar__ink--slides {
+  transition: transform var(--ink-duration) var(--ink-easing), width var(--ink-duration) var(--ink-easing);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
@@ -272,8 +291,8 @@ button.icon-button {
   }
 }
 
-// The page itself does not scroll: the bar stays on top, the footer stays at the bottom
-// and only the content between them moves.
+// The window does not scroll: the bar stays on top and everything under it, the page and then the footer,
+// scrolls in this box.
 // The top padding is also the room of the page loading bar, which hangs in its middle (see LoadingBar `top`),
 // so it is the same on every screen size.
 .shell-content {
@@ -283,7 +302,7 @@ button.icon-button {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding-block: var(--page-padding-top) var(--space-5);
+  padding-block-start: var(--page-padding-top);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -291,8 +310,12 @@ button.icon-button {
   }
 }
 
+.shell-page {
+  padding-block-end: var(--space-5);
+}
+
 @include mixins.breakpoint-md {
-  .shell-content {
+  .shell-page {
     padding-block-end: var(--space-4);
   }
 }

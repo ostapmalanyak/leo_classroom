@@ -46,7 +46,7 @@
                     [disabled]="isExtending(repo) || !canExtend(repo)"
                     [matTooltip]="(canExtend(repo) ? 'Push the deletion back by a year' : 'Already kept as long as possible') | t"
                     (click)="extend(repo)">
-              {{ (isExtending(repo) ? 'Keeping…' : 'Keep a year') | t }}
+              <app-steady-label [alt]="isExtending(repo)" label="Keep a year" altLabel="Keeping…" />
             </button>
 
             <button class="btn btn--icon repo-row__delete" type="button" [matTooltip]="'Delete now' | t"

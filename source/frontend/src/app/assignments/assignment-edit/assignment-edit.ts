@@ -12,7 +12,7 @@ import { LoadingBar } from '../../shared/loading-bar/loading-bar';
 //shhhhh
 import {
   Assignment, AssignmentService, AssignmentWrite, DeadlineKind, DownloadSnapshotMode, RepositoryPreview,
-  StarterArchivePreview, StarterSourceKind,
+  ShareDates, StarterArchivePreview, StarterSourceKind,
 } from '../../../core/services/assignment-service';
 import { CourseOverview, CourseService } from '../../../core/services/course-service';
 import { IconStyleService } from '../../../core/services/icon-style-service';
@@ -24,12 +24,26 @@ import { MarkdownEditor } from '../../shared/markdown-editor/markdown-editor';
 import { FOLDER_ICONS } from './folder-icons';
 import { translate } from '../../../core/services/language-service';
 import { TranslatePipe } from '../../../core/pipes/translate-pipe';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 /** How many issues the form has: the summary and the save button use it. */
 type Issue = { message: string; field: 'title' | 'date' | 'time' | 'url' | 'publish' | 'archive' };
 
 /** When students get to see the assignment. */
 type Visibility = 'now' | 'date' | 'manual';
+
+/** The dates of one course the assignment is shared into, when they differ from the form's. */
+interface CourseDates {
+  visibility: Visibility;
+  publishDate: string;
+  publishTime: string;
+  deadlineDate: string;
+  deadlineTime: string;
+}
+
+const BASE_STEPS = ['Basics', 'Starter', 'Deadline', 'Lifecycle'];
+/** Index of the Courses step, which exists while other courses are chosen. */
+const COURSES_STEP = 4;
 
 /** One entry of the starter archive tree; folders carry their children. */
 interface ArchiveNode {
@@ -50,7 +64,7 @@ const MAX_YEARS_AHEAD = 5;
  */
 @Component({
   selector: 'app-assignment-edit',
-  imports: [FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet, TranslatePipe],
+  imports: [SteadyLabel, FormsModule, RouterLink, MatIcon, MatSlideToggle, LoadingBar, MarkdownEditor, CourseIcon, NgTemplateOutlet, TranslatePipe],
   templateUrl: './assignment-edit.html',
   styleUrl: './assignment-edit.scss'
 })
@@ -70,7 +84,13 @@ export class AssignmentEdit implements OnInit {
   protected readonly StarterSourceKind = StarterSourceKind;
   protected readonly DownloadSnapshotMode = DownloadSnapshotMode;
   protected readonly maxTitleLength = MAX_TITLE_LENGTH;
-  protected readonly steps = ['Basics', 'Starter', 'Deadline', 'Lifecycle'];
+  /** A new assignment copied into other courses gets a last step that lists every course with its dates. */
+  private readonly stepNames = computed(() =>
+    !this.isEditMode() && this.alsoIn().length > 0 ? [...BASE_STEPS, 'Courses'] : BASE_STEPS);
+
+  protected get steps(): readonly string[] {
+    return this.stepNames();
+  }
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly saving: WritableSignal<boolean> = signal(false);
@@ -112,6 +132,29 @@ export class AssignmentEdit implements OnInit {
   /** The teacher's other courses: a new assignment can be created in them at the same time. */
   protected readonly otherCourses: WritableSignal<CourseOverview[]> = signal([]);
   protected readonly alsoIn: WritableSignal<number[]> = signal([]);
+  protected readonly thisCourse: WritableSignal<CourseOverview | null> = signal(null);
+
+  /** Courses whose dates differ from the form's; every other chosen course follows the form. */
+  protected readonly courseDates: WritableSignal<ReadonlyMap<number, CourseDates>> = signal(new Map());
+
+  /** The chosen courses in the order they were ticked, which is the order the Courses step lists them in. */
+  protected readonly chosenCourses = computed(() => this.alsoIn()
+    .map(id => this.otherCourses().find(course => course.id === id))
+    .filter((course): course is CourseOverview => course !== undefined));
+
+  /** What is wrong with each course's own dates; a course that follows the form has nothing of its own to check. */
+  protected readonly courseErrors = computed(() => {
+    const errors = new Map<number, string>();
+    for (const id of this.alsoIn()) {
+      const dates = this.courseDates().get(id);
+      const error = dates === undefined ? null : this.datesError(dates);
+      if (error !== null) {
+        errors.set(id, error);
+      }
+    }
+
+    return errors;
+  });
 
   /** What the search box holds; the list narrows as it is typed. */
   protected readonly shareQuery = signal('');
@@ -159,6 +202,7 @@ export class AssignmentEdit implements OnInit {
 
   protected clearAlsoIn(): void {
     this.alsoIn.set([]);
+    this.courseDates.set(new Map());
   }
 
   /** The copy list on the last step: a row turns itself on or off, nothing else changes. */
@@ -167,6 +211,104 @@ export class AssignmentEdit implements OnInit {
 
     this.alsoIn.set(
       chosen.includes(courseId) ? chosen.filter(id => id !== courseId) : [...chosen, courseId]);
+    if (!this.alsoIn().includes(courseId)) {
+      this.useFormDates(courseId);
+    }
+  }
+
+  /** Gives a course its own dates, starting from the form's so only what differs has to be changed. */
+  protected customizeDates(courseId: number): void {
+    this.setCourseDates(courseId, {
+      visibility: this.visibility(),
+      publishDate: this.publishDate(),
+      publishTime: this.publishTime(),
+      deadlineDate: this.deadlineDate(),
+      deadlineTime: this.deadlineTime()
+    });
+  }
+
+  protected useFormDates(courseId: number): void {
+    const next = new Map(this.courseDates());
+    next.delete(courseId);
+    this.courseDates.set(next);
+  }
+
+  protected updateCourseDates(courseId: number, change: Partial<CourseDates>): void {
+    const dates = this.courseDates().get(courseId);
+    if (dates !== undefined) {
+      this.setCourseDates(courseId, { ...dates, ...change });
+    }
+  }
+
+  private setCourseDates(courseId: number, dates: CourseDates): void {
+    this.courseDates.set(new Map(this.courseDates()).set(courseId, dates));
+  }
+
+  /** The Appears column for a course with its own dates, worded like the summary's Visibility. */
+  protected appearLabel(dates: CourseDates): string {
+    if (dates.visibility === 'now') {
+      return translate('Visible to students');
+    }
+    if (dates.visibility === 'manual') {
+      return translate('Hidden until you publish');
+    }
+
+    const at = this.parseLocal(dates.publishDate, dates.publishTime);
+
+    return at === null
+      ? translate('Hidden, date missing')
+      : translate('Appears {{date}}, {{time}}', { date: this.messageDate(at), time: dates.publishTime });
+  }
+
+  protected deadlineLabel(dates: CourseDates): string {
+    if (!this.hasDeadline()) {
+      return translate('None');
+    }
+
+    const at = this.parseLocal(dates.deadlineDate, dates.deadlineTime);
+
+    return at === null ? translate('Invalid') : `${this.messageDate(at)}, ${dates.deadlineTime}`;
+  }
+
+  /** The same checks the Deadline step makes, for one course's own dates. */
+  private datesError(dates: CourseDates): string | null {
+    const deadline = this.hasDeadline() ? this.parseLocal(dates.deadlineDate, dates.deadlineTime) : null;
+    if (this.hasDeadline()) {
+      if (deadline === null) {
+        return translate('Pick a date and a time for the deadline.');
+      }
+      if (deadline.getTime() <= Date.now()) {
+        return translate('That date has passed. Pick {{date}} or later.', { date: this.messageDate(new Date()) });
+      }
+    }
+
+    if (dates.visibility !== 'date') {
+      return null;
+    }
+
+    const at = this.parseLocal(dates.publishDate, dates.publishTime);
+    if (at === null) {
+      return translate('Pick a date and a time, or choose to publish it yourself.');
+    }
+    if (at.getTime() <= Date.now()) {
+      return translate('That moment has passed. Pick a time in the future.');
+    }
+
+    return deadline !== null && at.getTime() >= deadline.getTime()
+      ? translate('The assignment must appear before its deadline.')
+      : null;
+  }
+
+  /** What the share request says for a course with its own dates. */
+  private shareDatesOf(courseId: number, dates: CourseDates): ShareDates {
+    return {
+      courseId,
+      deadline: this.hasDeadline() ? this.parseLocal(dates.deadlineDate, dates.deadlineTime)?.toISOString() ?? null : null,
+      isPublished: dates.visibility === 'now',
+      publishAt: dates.visibility === 'date'
+        ? this.parseLocal(dates.publishDate, dates.publishTime)?.toISOString() ?? null
+        : null
+    };
   }
 
   /** Today, so the date input cannot offer a day that has already passed. */
@@ -967,6 +1109,7 @@ export class AssignmentEdit implements OnInit {
       const lastAssignment = assignments?.reduce<Assignment | null>(
         (latest, assignment) => latest === null || assignment.id > latest.id ? assignment : latest, null) ?? null;
       this.title.set(lastAssignment?.title ?? '');
+      this.thisCourse.set((courses ?? []).find(course => course.id === Number(this.courseId())) ?? null);
       this.loading.set(false);
       afterNextRender(() => {
         const title = this.titleRef()?.nativeElement;
@@ -1009,8 +1152,12 @@ export class AssignmentEdit implements OnInit {
     if (step === 2) {
       return this.deadlineError() === null && this.publishError() === null;
     }
+    if (step === COURSES_STEP) {
+      return this.courseErrors().size === 0;
+    }
 
-    return false;
+    // Lifecycle: every choice in it is valid, so it is done once the teacher has moved past it
+    return true;
   }
 
   protected setDeadlineKind(kind: DeadlineKind): void {
@@ -1084,6 +1231,15 @@ export class AssignmentEdit implements OnInit {
   }
 
   private async save(): Promise<void> {
+    // the dates of other courses are checked on their own step, before anything is created
+    const wrongCourse = this.courseErrors().keys().next();
+    if (!wrongCourse.done) {
+      this.goTo(COURSES_STEP);
+      setTimeout(() => document.getElementById(`course-dates-${wrongCourse.value}`)?.scrollIntoView({ block: 'center' }));
+
+      return;
+    }
+
     const body = this.buildWrite();
     const result = this.isEditMode()
       ? await this.service.update(Number(this.id()), body)
@@ -1104,7 +1260,12 @@ export class AssignmentEdit implements OnInit {
       return;
     }
     const others = this.alsoIn();
-    const shared = others.length === 0 ? 'ok' : await this.service.share(result.id, others);
+    const dates = others.flatMap(id => {
+      const own = this.courseDates().get(id);
+
+      return own === undefined ? [] : [this.shareDatesOf(id, own)];
+    });
+    const shared = others.length === 0 ? 'ok' : await this.service.share(result.id, others, dates);
     this.snackbar.show(shared === 'ok'
       ? 'Assignment saved'
       : 'Saved here, but not in the other courses. Share it again from this page.');

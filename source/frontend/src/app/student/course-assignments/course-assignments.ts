@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, OnInit, signal, Signal, WritableSignal } from '@angular/core';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe } from '../../../core/pipes/date-pipe';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -40,6 +41,7 @@ import {
   timestampLabel,
   urgencyMarks
 } from '../../../core/util/assignment-state';
+import { SteadyLabel } from '../../shared/steady-label/steady-label';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SEARCH_LENGTH = 2;
@@ -104,7 +106,7 @@ interface AssignmentSections {
 
 @Component({
   selector: 'app-course-assignments',
-  imports: [
+  imports: [SteadyLabel, 
     DatePipe, NgTemplateOutlet, RouterLink, FormsModule, MatButton, MatIconButton, MatCard,
     MatCardContent, MatFormField, MatLabel, MatIcon, MatInput, MatMenuModule, MatTabsModule,
     CourseDetail, CourseIcon, LoadingBar, LessonManager, TranslatePipe

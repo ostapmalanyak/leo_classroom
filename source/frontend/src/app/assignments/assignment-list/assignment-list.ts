@@ -1,5 +1,5 @@
 import { Component, inject, input, InputSignal, OnInit, signal, WritableSignal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe } from '../../../core/pipes/date-pipe';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
